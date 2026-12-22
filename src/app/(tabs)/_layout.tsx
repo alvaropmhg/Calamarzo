@@ -9,6 +9,7 @@ import { Spacing } from '@/constants/theme';
 import { useEsAncho } from '@/hooks/use-ancho';
 import { useTemaNavegacion } from '@/hooks/use-tema-navegacion';
 import { useTheme } from '@/hooks/use-theme';
+import { SinLeerProvider, useSinLeer } from '@/lib/avisos';
 
 const icono = (nombre: NombreIcono) =>
   function IconoMenu({ color }: { color: ColorValue }) {
@@ -17,8 +18,17 @@ const icono = (nombre: NombreIcono) =>
 
 const ALTO_MENU = 60;
 
-/** Menú principal: abajo en el móvil y a la izquierda en pantallas anchas. */
 export default function MenuLayout() {
+  return (
+    <SinLeerProvider>
+      <Menu />
+    </SinLeerProvider>
+  );
+}
+
+/** Menú principal: abajo en el móvil y a la izquierda en pantallas anchas. */
+function Menu() {
+  const { sinLeer } = useSinLeer();
   const theme = useTheme();
   const insets = useSafeAreaInsets();
   const esAncho = useEsAncho();
@@ -59,6 +69,16 @@ export default function MenuLayout() {
       <Tabs.Screen
         name="calendario"
         options={{ title: 'Calendario', tabBarIcon: icono('calendario') }}
+      />
+      <Tabs.Screen
+        name="avisos"
+        options={{
+          title: 'Avisos',
+          tabBarIcon: icono('campana'),
+          tabBarBadge: sinLeer > 0 ? sinLeer : undefined,
+          tabBarBadgeStyle: { backgroundColor: theme.onInk, color: theme.ink, fontWeight: 700 },
+          tabBarAccessibilityLabel: sinLeer > 0 ? `Avisos, ${sinLeer} sin leer` : 'Avisos',
+        }}
       />
       <Tabs.Screen
         name="perfil"

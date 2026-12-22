@@ -7,6 +7,39 @@ export type Database = {
   };
   public: {
     Tables: {
+      avisos: {
+        Row: {
+          clave: string;
+          created_at: string;
+          grupo_id: string | null;
+          id: number;
+          leido: boolean;
+          mensaje: string;
+          tipo: string;
+          usuario_id: string;
+        };
+        Insert: {
+          clave: string;
+          created_at?: string;
+          grupo_id?: string | null;
+          id?: number;
+          leido?: boolean;
+          mensaje: string;
+          tipo: string;
+          usuario_id: string;
+        };
+        Update: {
+          clave?: string;
+          created_at?: string;
+          grupo_id?: string | null;
+          id?: number;
+          leido?: boolean;
+          mensaje?: string;
+          tipo?: string;
+          usuario_id?: string;
+        };
+        Relationships: [];
+      };
       equipos: {
         Row: {
           id: number;
@@ -532,6 +565,17 @@ export type Database = {
           nombre: string;
           num_miembros: number;
           vidas: number;
+        }[];
+      };
+      mis_logros: {
+        Args: Record<PropertyKey, never>;
+        Returns: {
+          codigo: string;
+          conseguido: string | null;
+          descripcion: string;
+          nombre: string;
+          objetivo: number;
+          valor: number;
         }[];
       };
       mis_estadisticas: {

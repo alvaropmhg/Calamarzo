@@ -1,11 +1,13 @@
-import { router } from 'expo-router';
+import { Link, router } from 'expo-router';
 import type { Metadata } from 'expo-router/server';
 import { useCallback, useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 
 import { Boton } from '@/components/boton';
 import { CabeceraOscura } from '@/components/cabecera-oscura';
 import { Foto } from '@/components/foto';
+import { Icono } from '@/components/icono';
+import { Medalla } from '@/components/medalla';
 import { MensajeError } from '@/components/mensaje-error';
 import { Pantalla } from '@/components/pantalla';
 import { ThemedText } from '@/components/themed-text';
@@ -16,6 +18,7 @@ import { useTheme } from '@/hooks/use-theme';
 import { mensajeDeError } from '@/lib/errores';
 import { porcentajeAcierto } from '@/lib/estadisticas';
 import { rutaFoto } from '@/lib/fotos';
+import { pedirLogros } from '@/lib/logros';
 import { pedirPerfil } from '@/lib/perfil';
 import { useSesion } from '@/lib/sesion';
 import { supabase } from '@/lib/supabase';
@@ -27,6 +30,7 @@ export function generateMetadata(): Metadata {
 const pedirEstadisticas = () => supabase.rpc('mis_estadisticas').single();
 
 export default function PerfilScreen() {
+  const theme = useTheme();
   const { sesion } = useSesion();
   const usuarioId = sesion?.user.id ?? '';
   const pedir = useCallback(() => pedirPerfil(usuarioId), [usuarioId]);
@@ -34,6 +38,7 @@ export default function PerfilScreen() {
   const ruta = rutaFoto('usuarios', usuarioId);
   const { fotos } = useFotos([ruta]);
   const { datos: totales, error } = useConsulta(pedirEstadisticas, 'estadisticas');
+  const { datos: logros, error: errorLogros } = useConsulta(pedirLogros, 'logros');
   const [errorSalir, setErrorSalir] = useState<string | null>(null);
 
   async function cerrarSesion() {
@@ -74,6 +79,37 @@ export default function PerfilScreen() {
         Cuentan los juegos de los grupos en los que sigues.
       </ThemedText>
 
+      <ThemedText type="heading" role="heading" aria-level={2}>
+        Mis logros
+      </ThemedText>
+      <MensajeError>{errorLogros}</MensajeError>
+      {logros && (
+        <Link href="/perfil/logros" asChild>
+          <Pressable
+            style={StyleSheet.flatten([
+              styles.logros,
+              { backgroundColor: theme.backgroundElement, borderColor: theme.border },
+            ])}>
+            <View style={styles.resumen}>
+              <View style={styles.medallas}>
+                {logros.map(({ codigo, conseguido }) => (
+                  <Medalla
+                    key={codigo}
+                    codigo={codigo}
+                    conseguida={conseguido !== null}
+                    lado={30}
+                  />
+                ))}
+              </View>
+              <ThemedText type="small" themeColor="textSecondary">
+                {logros.filter((logro) => logro.conseguido).length} de {logros.length} conseguidos
+              </ThemedText>
+            </View>
+            <Icono nombre="siguiente" lado={20} color="textSecondary" />
+          </Pressable>
+        </Link>
+      )}
+
       <Boton
         titulo="Ajustes del perfil"
         icono="ajustes"
@@ -105,6 +141,16 @@ function Dato({ valor, texto }: { valor?: number | string | null; texto: string 
 const styles = StyleSheet.create({
   persona: { flexDirection: 'row', alignItems: 'center', gap: Spacing.three },
   nombre: { flex: 1 },
+  logros: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: Spacing.three,
+    padding: Spacing.three,
+    borderRadius: Radio.grande,
+    borderWidth: 1,
+  },
+  resumen: { flex: 1, gap: Spacing.two },
+  medallas: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.one },
   datos: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.two },
   dato: {
     flexGrow: 1,
