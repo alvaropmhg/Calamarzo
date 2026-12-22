@@ -17,7 +17,7 @@ export function generateMetadata(): Metadata {
 const REGLAS = [
   {
     titulo: 'Elige un equipo cada jornada',
-    texto: 'No puedes repetir equipo dentro de la misma edición.',
+    texto: 'No puedes repetir equipo en el mismo juego.',
   },
   {
     titulo: 'Si gana, sigues',
@@ -25,7 +25,7 @@ const REGLAS = [
   },
   {
     titulo: 'Si pierde, quedas eliminado',
-    texto: 'Cada grupo juega una edición por temporada.',
+    texto: 'Cuando acaba un juego, tu grupo puede empezar otro.',
   },
 ];
 
