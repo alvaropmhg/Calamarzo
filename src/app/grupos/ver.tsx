@@ -4,13 +4,18 @@ import { useCallback, useState } from 'react';
 
 import { Boton } from '@/components/boton';
 import { ClasificacionGrupo } from '@/components/clasificacion-grupo';
+import { ConFoto } from '@/components/con-foto';
+import { EditarFoto } from '@/components/editar-foto';
+import { Foto } from '@/components/foto';
 import { Interruptor } from '@/components/interruptor';
 import { MensajeError } from '@/components/mensaje-error';
 import { Pantalla } from '@/components/pantalla';
 import { Tarjeta } from '@/components/tarjeta';
 import { ThemedText } from '@/components/themed-text';
 import { useConsulta } from '@/hooks/use-consulta';
+import { useFotos } from '@/hooks/use-fotos';
 import { mensajeDeError } from '@/lib/errores';
+import { quitarFoto, rutaFoto } from '@/lib/fotos';
 import { useSesion } from '@/lib/sesion';
 import { supabase } from '@/lib/supabase';
 
@@ -40,6 +45,11 @@ export default function GrupoScreen() {
     [id]
   );
   const { datos, error } = useConsulta(pedirGrupo);
+  const grupo = datos?.[0];
+  const rutaGrupo = rutaFoto('grupos', id);
+  const { fotos, recargar: recargarFotos } = useFotos(
+    grupo ? [rutaGrupo, ...grupo.miembros_grupo.map((m) => rutaFoto('usuarios', m.usuario_id))] : []
+  );
 
   const abrirJuego = () => router.push({ pathname: '/grupos/juego', params: { id } });
 
@@ -63,6 +73,15 @@ export default function GrupoScreen() {
       return;
     }
     setSaliendo(true);
+    // Al salir la última persona se borra el grupo, y después ya nadie podría borrar su imagen.
+    if (grupo?.miembros_grupo.length === 1 && fotos[rutaGrupo]) {
+      const falloFoto = await quitarFoto(rutaGrupo);
+      if (falloFoto) {
+        setSaliendo(false);
+        setErrorSalir(falloFoto);
+        return;
+      }
+    }
     const { error: fallo } = await supabase
       .from('miembros_grupo')
       .delete()
@@ -90,7 +109,6 @@ export default function GrupoScreen() {
       </Pantalla>
     );
   }
-  const grupo = datos[0];
   if (!grupo) {
     return (
       <Pantalla>
@@ -109,6 +127,17 @@ export default function GrupoScreen() {
       <ThemedText type="subtitle" role="heading" aria-level={1}>
         {grupo.nombre}
       </ThemedText>
+      {administro ? (
+        <EditarFoto
+          ruta={rutaGrupo}
+          uri={fotos[rutaGrupo]}
+          nombre={grupo.nombre}
+          que="imagen"
+          onCambio={recargarFotos}
+        />
+      ) : (
+        <Foto uri={fotos[rutaGrupo]} nombre={grupo.nombre} lado={96} />
+      )}
       {grupo.descripcion !== '' && <ThemedText>{grupo.descripcion}</ThemedText>}
       {enMarcha ? (
         <Boton titulo="Ir al juego" onPress={abrirJuego} />
@@ -143,7 +172,7 @@ export default function GrupoScreen() {
       {!enMarcha && grupo.grupo_ediciones.length > 0 && (
         <Boton titulo="Ver el último juego" secundario onPress={abrirJuego} />
       )}
-      {grupo.grupo_ediciones.length > 0 && <ClasificacionGrupo grupoId={grupo.id} />}
+      {grupo.grupo_ediciones.length > 0 && <ClasificacionGrupo grupoId={grupo.id} fotos={fotos} />}
       <Tarjeta titulo="Código para invitar">
         <ThemedText type="subtitle" selectable>
           {grupo.codigo}
@@ -151,11 +180,16 @@ export default function GrupoScreen() {
       </Tarjeta>
       <Tarjeta titulo={`Jugadores (${grupo.miembros_grupo.length} de ${grupo.max_participantes})`}>
         {grupo.miembros_grupo.map((miembro) => (
-          <ThemedText key={miembro.usuario_id}>
-            {miembro.usuarios.nick}
-            {miembro.usuario_id === sesion?.user.id && ' (tú)'}
-            {miembro.rol === 'admin' && ' · administra el grupo'}
-          </ThemedText>
+          <ConFoto
+            key={miembro.usuario_id}
+            uri={fotos[rutaFoto('usuarios', miembro.usuario_id)]}
+            nombre={miembro.usuarios.nick}>
+            <ThemedText>
+              {miembro.usuarios.nick}
+              {miembro.usuario_id === sesion?.user.id && ' (tú)'}
+              {miembro.rol === 'admin' && ' · administra el grupo'}
+            </ThemedText>
+          </ConFoto>
         ))}
       </Tarjeta>
       <MensajeError>{errorSalir}</MensajeError>

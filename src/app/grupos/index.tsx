@@ -3,11 +3,14 @@ import type { Metadata } from 'expo-router/server';
 import { Pressable } from 'react-native';
 
 import { Boton } from '@/components/boton';
+import { ConFoto } from '@/components/con-foto';
 import { MensajeError } from '@/components/mensaje-error';
 import { Pantalla } from '@/components/pantalla';
 import { Tarjeta } from '@/components/tarjeta';
 import { ThemedText } from '@/components/themed-text';
 import { useConsulta } from '@/hooks/use-consulta';
+import { useFotos } from '@/hooks/use-fotos';
+import { rutaFoto } from '@/lib/fotos';
 import { supabase } from '@/lib/supabase';
 
 export function generateMetadata(): Metadata {
@@ -22,6 +25,7 @@ const pedirMisGrupos = () =>
 
 export default function MisGruposScreen() {
   const { datos: grupos, error } = useConsulta(pedirMisGrupos);
+  const { fotos } = useFotos(grupos?.map((grupo) => rutaFoto('grupos', grupo.id)) ?? []);
 
   return (
     <Pantalla>
@@ -38,9 +42,11 @@ export default function MisGruposScreen() {
         <Link key={grupo.id} href={{ pathname: '/grupos/ver', params: { id: grupo.id } }} asChild>
           <Pressable>
             <Tarjeta titulo={grupo.nombre}>
-              <ThemedText themeColor="textSecondary">
-                {grupo.miembros_grupo[0].count} de {grupo.max_participantes} jugadores
-              </ThemedText>
+              <ConFoto uri={fotos[rutaFoto('grupos', grupo.id)]} nombre={grupo.nombre}>
+                <ThemedText themeColor="textSecondary">
+                  {grupo.miembros_grupo[0].count} de {grupo.max_participantes} jugadores
+                </ThemedText>
+              </ConFoto>
             </Tarjeta>
           </Pressable>
         </Link>

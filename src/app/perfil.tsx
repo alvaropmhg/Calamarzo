@@ -2,13 +2,16 @@ import type { Metadata } from 'expo-router/server';
 import { useCallback, useState } from 'react';
 
 import { Boton } from '@/components/boton';
+import { EditarFoto } from '@/components/editar-foto';
 import { MensajeError } from '@/components/mensaje-error';
 import { Pantalla } from '@/components/pantalla';
 import { Tarjeta } from '@/components/tarjeta';
 import { ThemedText } from '@/components/themed-text';
 import { useConsulta } from '@/hooks/use-consulta';
+import { useFotos } from '@/hooks/use-fotos';
 import { mensajeDeError } from '@/lib/errores';
 import { porcentajeAcierto } from '@/lib/estadisticas';
+import { rutaFoto } from '@/lib/fotos';
 import { useSesion } from '@/lib/sesion';
 import { supabase } from '@/lib/supabase';
 
@@ -26,6 +29,8 @@ export default function PerfilScreen() {
     [usuarioId]
   );
   const { datos: perfil } = useConsulta(pedirPerfil);
+  const ruta = rutaFoto('usuarios', usuarioId);
+  const { fotos, recargar } = useFotos([ruta]);
   const { datos: totales, error } = useConsulta(pedirEstadisticas);
   const [errorSalir, setErrorSalir] = useState<string | null>(null);
 
@@ -40,6 +45,13 @@ export default function PerfilScreen() {
         {perfil?.nick ?? 'Mi perfil'}
       </ThemedText>
       <ThemedText themeColor="textSecondary">{sesion?.user.email}</ThemedText>
+      <EditarFoto
+        ruta={ruta}
+        uri={fotos[ruta]}
+        nombre={perfil?.nick ?? ''}
+        que="foto"
+        onCambio={recargar}
+      />
       <Tarjeta titulo="Mis estadísticas">
         <MensajeError>{error}</MensajeError>
         {totales && (

@@ -4,12 +4,15 @@ import { useState } from 'react';
 
 import { Boton } from '@/components/boton';
 import { Campo } from '@/components/campo';
+import { ConFoto } from '@/components/con-foto';
 import { MensajeError } from '@/components/mensaje-error';
 import { Pantalla } from '@/components/pantalla';
 import { Tarjeta } from '@/components/tarjeta';
 import { ThemedText } from '@/components/themed-text';
 import { useConsulta } from '@/hooks/use-consulta';
+import { useFotos } from '@/hooks/use-fotos';
 import { mensajeDeError } from '@/lib/errores';
+import { rutaFoto } from '@/lib/fotos';
 import { supabase } from '@/lib/supabase';
 
 export function generateMetadata(): Metadata {
@@ -23,6 +26,7 @@ const porId = (id: string) => supabase.rpc('unirse_a_grupo_publico', { p_grupo_i
 
 export default function UnirseScreen() {
   const { datos: publicos, error: errorPublicos } = useConsulta(pedirPublicos);
+  const { fotos } = useFotos(publicos?.map((grupo) => rutaFoto('grupos', grupo.id)) ?? []);
   const [codigo, setCodigo] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [enviando, setEnviando] = useState(false);
@@ -67,9 +71,11 @@ export default function UnirseScreen() {
       {publicos?.map((grupo) => (
         <Tarjeta key={grupo.id} titulo={grupo.nombre}>
           {grupo.descripcion !== '' && <ThemedText>{grupo.descripcion}</ThemedText>}
-          <ThemedText themeColor="textSecondary">
-            {grupo.num_miembros} de {grupo.max_participantes} jugadores
-          </ThemedText>
+          <ConFoto uri={fotos[rutaFoto('grupos', grupo.id)]} nombre={grupo.nombre}>
+            <ThemedText themeColor="textSecondary">
+              {grupo.num_miembros} de {grupo.max_participantes} jugadores
+            </ThemedText>
+          </ConFoto>
           <Boton
             titulo="Unirse"
             aria-label={`Unirse a ${grupo.nombre}`}

@@ -1,16 +1,20 @@
 import { useCallback } from 'react';
 import { StyleSheet, View } from 'react-native';
 
+import { ConFoto } from '@/components/con-foto';
 import { MensajeError } from '@/components/mensaje-error';
 import { Tarjeta } from '@/components/tarjeta';
 import { ThemedText } from '@/components/themed-text';
 import { Spacing } from '@/constants/theme';
 import { useConsulta } from '@/hooks/use-consulta';
 import { porcentajeAcierto } from '@/lib/estadisticas';
+import { rutaFoto } from '@/lib/fotos';
 import { useSesion } from '@/lib/sesion';
 import { supabase } from '@/lib/supabase';
 
-export function ClasificacionGrupo({ grupoId }: { grupoId: string }) {
+type ClasificacionGrupoProps = { grupoId: string; fotos: Record<string, string> };
+
+export function ClasificacionGrupo({ grupoId, fotos }: ClasificacionGrupoProps) {
   const { sesion } = useSesion();
   const pedir = useCallback(
     () => supabase.rpc('clasificacion_grupo', { p_grupo_id: grupoId }),
@@ -27,14 +31,16 @@ export function ClasificacionGrupo({ grupoId }: { grupoId: string }) {
             {i + 1}
           </ThemedText>
           <View style={styles.jugador}>
-            <ThemedText>
-              {fila.nick}
-              {fila.usuario_id === sesion?.user.id && ' (tú)'}
-            </ThemedText>
-            <ThemedText type="small" themeColor="textSecondary">
-              Ganados: {fila.ganados} de {fila.jugados} · Acierto:{' '}
-              {porcentajeAcierto(fila.aciertos, fila.fallos)}
-            </ThemedText>
+            <ConFoto uri={fotos[rutaFoto('usuarios', fila.usuario_id)]} nombre={fila.nick}>
+              <ThemedText>
+                {fila.nick}
+                {fila.usuario_id === sesion?.user.id && ' (tú)'}
+              </ThemedText>
+              <ThemedText type="small" themeColor="textSecondary">
+                Ganados: {fila.ganados} de {fila.jugados} · Acierto:{' '}
+                {porcentajeAcierto(fila.aciertos, fila.fallos)}
+              </ThemedText>
+            </ConFoto>
           </View>
         </View>
       ))}

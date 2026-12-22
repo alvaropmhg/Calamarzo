@@ -1,14 +1,16 @@
 import { useLocalSearchParams } from 'expo-router';
 import type { Metadata } from 'expo-router/server';
 import { useCallback } from 'react';
-import { View } from 'react-native';
 
+import { ConFoto } from '@/components/con-foto';
 import { ElegirEquipo } from '@/components/elegir-equipo';
 import { MensajeError } from '@/components/mensaje-error';
 import { Pantalla } from '@/components/pantalla';
 import { Tarjeta } from '@/components/tarjeta';
 import { ThemedText } from '@/components/themed-text';
 import { useConsulta } from '@/hooks/use-consulta';
+import { useFotos } from '@/hooks/use-fotos';
+import { rutaFoto } from '@/lib/fotos';
 import { pedirJuego, type Edicion, type Participante } from '@/lib/juego';
 import { useSesion } from '@/lib/sesion';
 
@@ -44,6 +46,9 @@ export default function JuegoScreen() {
   const { sesion } = useSesion();
   const pedir = useCallback(() => pedirJuego(id), [id]);
   const { datos, error, recargar } = useConsulta(pedir);
+  const { fotos } = useFotos(
+    datos?.edicion?.participantes.map((p) => rutaFoto('usuarios', p.usuario_id)) ?? []
+  );
 
   if (!datos) {
     return (
@@ -85,7 +90,10 @@ export default function JuegoScreen() {
           Lo que eligen los demás se ve cuando acaba el plazo de cada jornada.
         </ThemedText>
         {ordenar(edicion.participantes).map((participante) => (
-          <View key={participante.id}>
+          <ConFoto
+            key={participante.id}
+            uri={fotos[rutaFoto('usuarios', participante.usuario_id)]}
+            nombre={participante.usuarios.nick}>
             <ThemedText>
               {participante.usuarios.nick}
               {participante.id === yo?.id && ' (tú)'}
@@ -104,7 +112,7 @@ export default function JuegoScreen() {
                   .join(' · ')}
               </ThemedText>
             )}
-          </View>
+          </ConFoto>
         ))}
       </Tarjeta>
       {/* Lo exigen las condiciones de football-data.org. */}
