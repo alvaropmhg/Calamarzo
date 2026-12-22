@@ -366,6 +366,42 @@ export type Database = {
           },
         ];
       };
+      posiciones: {
+        Row: {
+          equipo_id: number;
+          posicion: number;
+          puntos: number;
+          temporada_id: number;
+        };
+        Insert: {
+          equipo_id: number;
+          posicion: number;
+          puntos: number;
+          temporada_id: number;
+        };
+        Update: {
+          equipo_id?: number;
+          posicion?: number;
+          puntos?: number;
+          temporada_id?: number;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'posiciones_equipo_id_fkey';
+            columns: ['equipo_id'];
+            isOneToOne: false;
+            referencedRelation: 'equipos';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'posiciones_temporada_id_fkey';
+            columns: ['temporada_id'];
+            isOneToOne: false;
+            referencedRelation: 'temporadas';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
       selecciones: {
         Row: {
           equipo_id: number;
@@ -450,6 +486,10 @@ export type Database = {
     };
     Views: { [_ in never]: never };
     Functions: {
+      ayuda_equipos: {
+        Args: { p_temporada_id: number };
+        Returns: { equipo_id: number; posicion: number; puntos: number; ultimos: string }[];
+      };
       clasificacion_grupo: {
         Args: { p_grupo_id: string };
         Returns: {

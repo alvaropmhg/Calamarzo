@@ -158,6 +158,7 @@ export function SeccionJuego({ grupo, administro, fotos, onEmpezado }: SeccionJu
       {activa && yo?.estado === 'vivo' && jornada && (
         <ElegirEquipo
           edicionId={edicion.id}
+          temporadaId={edicion.temporada_id}
           jornada={jornada}
           yo={yo}
           conVidas={misVidas > 0}

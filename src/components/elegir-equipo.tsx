@@ -1,20 +1,23 @@
-import { useState } from 'react';
+import { useCallback, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { useAviso } from '@/components/aviso';
+import { AyudaEquipo, textoAyuda } from '@/components/ayuda-equipo';
 import { Boton } from '@/components/boton';
 import { Camiseta } from '@/components/camiseta';
 import { MensajeError } from '@/components/mensaje-error';
 import { Tarjeta } from '@/components/tarjeta';
 import { ThemedText } from '@/components/themed-text';
 import { Spacing } from '@/constants/theme';
+import { useConsulta } from '@/hooks/use-consulta';
 import { mensajeDeError } from '@/lib/errores';
 import { fechaYHora } from '@/lib/fechas';
-import type { Jornada, Participante } from '@/lib/juego';
+import { pedirAyuda, type Jornada, type Participante } from '@/lib/juego';
 import { supabase } from '@/lib/supabase';
 
 type ElegirEquipoProps = {
   edicionId: string;
+  temporadaId: number;
   jornada: Jornada;
   yo: Participante;
   /** Le quedan vidas para volver si falla. */
@@ -22,10 +25,20 @@ type ElegirEquipoProps = {
   onElegido: () => void;
 };
 
-export function ElegirEquipo({ edicionId, jornada, yo, conVidas, onElegido }: ElegirEquipoProps) {
+export function ElegirEquipo({
+  edicionId,
+  temporadaId,
+  jornada,
+  yo,
+  conVidas,
+  onElegido,
+}: ElegirEquipoProps) {
   const avisar = useAviso();
   const [enviando, setEnviando] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
+  const pedir = useCallback(() => pedirAyuda(temporadaId), [temporadaId]);
+  const { datos: ayudas, error: errorAyuda } = useConsulta(pedir, `ayuda:${temporadaId}`);
 
   const elegido = yo.selecciones.find((s) => s.jornada_id === jornada.id);
   const usados = new Set(
@@ -69,6 +82,16 @@ export function ElegirEquipo({ edicionId, jornada, yo, conVidas, onElegido }: El
         </ThemedText>
       )}
       <MensajeError>{error}</MensajeError>
+      {errorAyuda ? (
+        <ThemedText type="small" themeColor="textSecondary">
+          No hemos podido cargar la posición y los resultados de los equipos.
+        </ThemedText>
+      ) : (
+        <ThemedText type="small" themeColor="textSecondary">
+          Debajo de cada equipo ves su posición en la liga y sus últimos cinco partidos: G ganado, E
+          empatado y P perdido. El más reciente está a la derecha.
+        </ThemedText>
+      )}
       {jornada.partidos.map((partido) => (
         <View key={partido.id} style={styles.partido}>
           <ThemedText type="small" themeColor="textSecondary">
@@ -82,10 +105,14 @@ export function ElegirEquipo({ edicionId, jornada, yo, conVidas, onElegido }: El
             {[partido.local, partido.visitante].map((equipo) => {
               const esElegido = equipo.id === elegido?.equipo_id;
               const usado = usados.has(equipo.id);
+              const titulo = `${esElegido ? '✓ ' : ''}${equipo.nombre_corto}${usado ? ' (usado)' : ''}`;
+              const ayuda = ayudas?.find((a) => a.equipo_id === equipo.id);
               return (
                 <View key={equipo.id} style={styles.equipo}>
                   <Boton
-                    titulo={`${esElegido ? '✓ ' : ''}${equipo.nombre_corto}${usado ? ' (usado)' : ''}`}
+                    titulo={titulo}
+                    detalle={ayuda && <AyudaEquipo ayuda={ayuda} elegido={esElegido} />}
+                    aria-label={ayuda && `${titulo}, ${textoAyuda(ayuda)}`}
                     imagen={<Camiseta equipoId={equipo.id} />}
                     aria-pressed={esElegido}
                     tipo={esElegido ? 'principal' : 'secundario'}

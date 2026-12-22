@@ -1,4 +1,4 @@
-// Trae los partidos de cada liga de football-data.org y los guarda en la base de datos.
+// Trae los partidos y la clasificación de cada liga de football-data.org y los guarda en la base de datos.
 // La llama la tarea programada de la base de datos, que se identifica con su propia clave.
 import { createClient } from 'npm:@supabase/supabase-js@2';
 
@@ -32,28 +32,36 @@ Deno.serve(async (peticion) => {
     return Response.json({ error: 'No se pudieron leer las ligas' }, { status: 500 });
   }
 
+  const pedir = async (ruta: string) => {
+    const respuesta = await fetch(`${API}/${ruta}`, { headers: { 'X-Auth-Token': token } });
+    if (!respuesta.ok) {
+      throw new Error(`football-data.org: ${respuesta.status} ${await respuesta.text()}`);
+    }
+    return respuesta.json();
+  };
+  const guardar = async (funcion: string, datos: unknown) => {
+    const { data, error } = await supabase.rpc(funcion, { p_datos: datos });
+    if (error) {
+      throw new Error(error.message);
+    }
+    return data;
+  };
+
   // Si falla una liga, las demás se guardan igual.
   const partidos: Record<string, number> = {};
+  const posiciones: Record<string, number> = {};
   const fallos: string[] = [];
   for (const { codigo } of ligas) {
     try {
-      const respuesta = await fetch(`${API}/${codigo}/matches`, {
-        headers: { 'X-Auth-Token': token },
-      });
-      if (!respuesta.ok) {
-        throw new Error(`football-data.org: ${respuesta.status} ${await respuesta.text()}`);
-      }
-      const { data, error } = await supabase.rpc('actualizar_liga', {
-        p_datos: await respuesta.json(),
-      });
-      if (error) {
-        throw new Error(error.message);
-      }
-      partidos[codigo] = data;
+      partidos[codigo] = await guardar('actualizar_liga', await pedir(`${codigo}/matches`));
+      posiciones[codigo] = await guardar(
+        'actualizar_posiciones',
+        await pedir(`${codigo}/standings`)
+      );
     } catch (error) {
       console.error(`No se pudo actualizar ${codigo}:`, error);
       fallos.push(codigo);
     }
   }
-  return Response.json({ partidos, fallos }, { status: fallos.length > 0 ? 502 : 200 });
+  return Response.json({ partidos, posiciones, fallos }, { status: fallos.length > 0 ? 502 : 200 });
 });

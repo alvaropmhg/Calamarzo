@@ -52,3 +52,9 @@ export type Participante = Edicion['participantes'][number];
 export function plazoVuelta({ vuelta }: Participante) {
   return vuelta?.limite && Date.parse(vuelta.limite) > Date.now() ? vuelta.limite : null;
 }
+
+/** Posición en la liga y últimos resultados de cada equipo. */
+export const pedirAyuda = (temporadaId: number) =>
+  supabase.rpc('ayuda_equipos', { p_temporada_id: temporadaId });
+
+export type Ayuda = NonNullable<Awaited<ReturnType<typeof pedirAyuda>>['data']>[number];

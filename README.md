@@ -27,7 +27,7 @@ Usa [Supabase](https://supabase.com). Para conectar la app:
 
 ### Partidos de las ligas
 
-La función `supabase/functions/sincronizar-liga` trae el calendario y los resultados de
+La función `supabase/functions/sincronizar-liga` trae el calendario, los resultados y la clasificación de
 [football-data.org](https://www.football-data.org) cada 15 minutos. Para activarla:
 
 1. Despliega la función sin verificación de JWT (comprueba su propia clave).

@@ -14,6 +14,8 @@ type BotonProps = Omit<PressableProps, 'children' | 'style'> & {
   icono?: NombreIcono;
   /** Imagen encima del título. */
   imagen?: ReactNode;
+  /** Algo más debajo del título. */
+  detalle?: ReactNode;
   /** Muestra que está trabajando y no deja pulsar otra vez. */
   cargando?: boolean;
   /** Enseña solo el icono; el título queda para los lectores de pantalla. */
@@ -32,6 +34,7 @@ export function Boton({
   tipo = 'principal',
   icono,
   imagen,
+  detalle,
   cargando,
   soloIcono,
   disabled,
@@ -66,6 +69,7 @@ export function Boton({
           {titulo}
         </ThemedText>
       )}
+      {detalle}
     </Pressable>
   );
 }
