@@ -3,6 +3,7 @@ import type { Metadata } from 'expo-router/server';
 import { useCallback, useState } from 'react';
 
 import { useAviso } from '@/components/aviso';
+import { Boton } from '@/components/boton';
 import { Campo } from '@/components/campo';
 import { ElegirFoto } from '@/components/elegir-foto';
 import { Cargando } from '@/components/estado';
@@ -99,6 +100,13 @@ export default function AjustesPerfilScreen() {
         error={error}
         onGuardar={guardar}
       />
+      <Tarjeta titulo="Seguridad">
+        <Boton
+          titulo="Cambiar contraseña"
+          tipo="secundario"
+          onPress={() => router.push('/perfil/contrasena')}
+        />
+      </Tarjeta>
     </Pantalla>
   );
 }

@@ -8,6 +8,7 @@ import { Campo } from '@/components/campo';
 import { Vacio } from '@/components/estado';
 import { MensajeError } from '@/components/mensaje-error';
 import { Pantalla } from '@/components/pantalla';
+import { revisarContrasena } from '@/lib/contrasena';
 import { mensajeDeError } from '@/lib/errores';
 import { revisarNick } from '@/lib/nick';
 import { supabase } from '@/lib/supabase';
@@ -26,13 +27,9 @@ export default function RegistroScreen() {
 
   async function registrar() {
     const nickLimpio = nick.trim();
-    const problema = revisarNick(nickLimpio);
+    const problema = revisarNick(nickLimpio) ?? revisarContrasena(password);
     if (problema) {
       setError(problema);
-      return;
-    }
-    if (password.length < 8) {
-      setError('La contraseña debe tener al menos 8 caracteres.');
       return;
     }
     setError(null);

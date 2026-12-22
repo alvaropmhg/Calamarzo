@@ -8,6 +8,7 @@ const MENSAJES: Record<string, string> = {
   email_address_invalid: 'Ese email no es válido.',
   validation_failed: 'Revisa el email y la contraseña.',
   weak_password: 'Elige una contraseña más difícil de adivinar.',
+  same_password: 'La contraseña nueva debe ser distinta de la actual.',
   over_email_send_rate_limit: 'Hemos enviado demasiados emails. Prueba dentro de un rato.',
   over_request_rate_limit: 'Demasiados intentos. Prueba dentro de un rato.',
 };
