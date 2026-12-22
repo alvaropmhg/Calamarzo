@@ -1,11 +1,11 @@
+import { Redirect, router } from 'expo-router';
 import type { Metadata } from 'expo-router/server';
-import { ScrollView, StyleSheet, View } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { Boton } from '@/components/boton';
+import { Pantalla } from '@/components/pantalla';
+import { Tarjeta } from '@/components/tarjeta';
 import { ThemedText } from '@/components/themed-text';
-import { ThemedView } from '@/components/themed-view';
-import { MaxContentWidth, Spacing } from '@/constants/theme';
-import { useTheme } from '@/hooks/use-theme';
+import { useSesion } from '@/lib/sesion';
 
 export function generateMetadata(): Metadata {
   return {
@@ -30,39 +30,26 @@ const REGLAS = [
 ];
 
 export default function InicioScreen() {
-  const insets = useSafeAreaInsets();
-  const theme = useTheme();
+  const { sesion } = useSesion();
+  if (sesion) {
+    return <Redirect href="/grupos" />;
+  }
 
   return (
-    <ScrollView
-      style={{ backgroundColor: theme.background }}
-      contentContainerStyle={[
-        styles.contenido,
-        { paddingTop: insets.top + Spacing.six, paddingBottom: insets.bottom + Spacing.five },
-      ]}>
-      <View style={styles.columna}>
-        <ThemedText type="title" role="heading" aria-level={1}>
-          Última Ronda
-        </ThemedText>
-        <ThemedText themeColor="textSecondary">
-          Elige un equipo cada jornada y aguanta hasta el final.
-        </ThemedText>
-        {REGLAS.map((regla) => (
-          <ThemedView key={regla.titulo} type="backgroundElement" style={styles.tarjeta}>
-            <ThemedText role="heading" aria-level={2} style={styles.tituloTarjeta}>
-              {regla.titulo}
-            </ThemedText>
-            <ThemedText themeColor="textSecondary">{regla.texto}</ThemedText>
-          </ThemedView>
-        ))}
-      </View>
-    </ScrollView>
+    <Pantalla sinCabecera>
+      <ThemedText type="title" role="heading" aria-level={1}>
+        Última Ronda
+      </ThemedText>
+      <ThemedText themeColor="textSecondary">
+        Elige un equipo cada jornada y aguanta hasta el final.
+      </ThemedText>
+      <Boton titulo="Crear cuenta" onPress={() => router.push('/registro')} />
+      <Boton titulo="Ya tengo cuenta" secundario onPress={() => router.push('/entrar')} />
+      {REGLAS.map((regla) => (
+        <Tarjeta key={regla.titulo} titulo={regla.titulo}>
+          <ThemedText themeColor="textSecondary">{regla.texto}</ThemedText>
+        </Tarjeta>
+      ))}
+    </Pantalla>
   );
 }
-
-const styles = StyleSheet.create({
-  contenido: { flexGrow: 1, alignItems: 'center', paddingHorizontal: Spacing.four },
-  columna: { width: '100%', maxWidth: MaxContentWidth, gap: Spacing.three },
-  tarjeta: { padding: Spacing.four, borderRadius: Spacing.three, gap: Spacing.one },
-  tituloTarjeta: { fontSize: 18, fontWeight: 700 },
-});
