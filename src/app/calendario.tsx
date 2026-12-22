@@ -3,6 +3,7 @@ import { useCallback, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { Boton } from '@/components/boton';
+import { Camiseta } from '@/components/camiseta';
 import { MensajeError } from '@/components/mensaje-error';
 import { Pantalla } from '@/components/pantalla';
 import { ThemedText } from '@/components/themed-text';
@@ -104,8 +105,8 @@ function Partidos({ jornadaId }: { jornadaId: number }) {
         .from('partidos')
         .select(
           `id, fecha, hora_confirmada, estado, goles_local, goles_visitante,
-          local:equipos!partidos_local_id_fkey(nombre_corto),
-          visitante:equipos!partidos_visitante_id_fkey(nombre_corto)`
+          local:equipos!partidos_local_id_fkey(id, nombre_corto),
+          visitante:equipos!partidos_visitante_id_fkey(id, nombre_corto)`
         )
         .eq('jornada_id', jornadaId)
         .order('fecha')
@@ -125,11 +126,13 @@ function Partidos({ jornadaId }: { jornadaId: number }) {
           </ThemedText>
           <View style={styles.marcador}>
             <ThemedText style={styles.local}>{partido.local.nombre_corto}</ThemedText>
+            <Camiseta equipoId={partido.local.id} />
             <ThemedText style={styles.goles}>
               {partido.estado === 'terminado'
                 ? `${partido.goles_local} - ${partido.goles_visitante}`
                 : '-'}
             </ThemedText>
+            <Camiseta equipoId={partido.visitante.id} />
             <ThemedText style={styles.visitante}>{partido.visitante.nombre_corto}</ThemedText>
           </View>
         </ThemedView>
@@ -148,8 +151,8 @@ const styles = StyleSheet.create({
     gap: Spacing.one,
     alignItems: 'center',
   },
-  marcador: { flexDirection: 'row', alignItems: 'center', alignSelf: 'stretch' },
+  marcador: { flexDirection: 'row', alignItems: 'center', alignSelf: 'stretch', gap: Spacing.two },
   local: { flex: 1, textAlign: 'right' },
-  goles: { width: 72, textAlign: 'center', fontWeight: 700 },
+  goles: { width: 48, textAlign: 'center', fontWeight: 700 },
   visitante: { flex: 1 },
 });

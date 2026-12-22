@@ -1,0 +1,39 @@
+export type Diseno = {
+  color: string;
+  /** Color del cuello y del borde de las mangas. */
+  borde: string;
+  mangas?: string;
+  dibujo?: { tipo: 'rayas' | 'franja' | 'banda'; color: string };
+};
+
+const rayas = (color: string) => ({ tipo: 'rayas' as const, color });
+
+/**
+ * Camisetas con los colores de cada equipo, por su id en football-data.org.
+ * Son dibujos propios: los escudos no se pueden usar sin permiso de los clubes.
+ */
+export const CAMISETAS: Record<number, Diseno> = {
+  77: { color: '#FFFFFF', borde: '#111111', dibujo: rayas('#D8202F') }, // Athletic
+  78: { color: '#FFFFFF', borde: '#1F3A8A', mangas: '#CB2A36', dibujo: rayas('#CB2A36') }, // Atlético
+  79: { color: '#C8202F', borde: '#14213D', mangas: '#14213D' }, // Osasuna
+  80: { color: '#FFFFFF', borde: '#C8202F', dibujo: rayas('#1C7DC4') }, // Espanyol
+  81: { color: '#1D3F94', borde: '#F2C230', dibujo: rayas('#A01B45') }, // Barcelona
+  82: { color: '#1B4FA8', borde: '#FFFFFF' }, // Getafe
+  84: { color: '#FFFFFF', borde: '#1C2F5C', mangas: '#5AAEE0', dibujo: rayas('#5AAEE0') }, // Málaga
+  86: { color: '#FFFFFF', borde: '#C9A227' }, // Real Madrid
+  87: { color: '#FFFFFF', borde: '#D8202F', dibujo: { tipo: 'banda', color: '#D8202F' } }, // Rayo
+  88: { color: '#A01B2E', borde: '#FFFFFF', mangas: '#1B3C87', dibujo: rayas('#1B3C87') }, // Levante
+  90: { color: '#FFFFFF', borde: '#0B8A43', dibujo: rayas('#0B8A43') }, // Betis
+  92: { color: '#FFFFFF', borde: '#1553A6', mangas: '#1553A6', dibujo: rayas('#1553A6') }, // Real Sociedad
+  94: { color: '#FFE14A', borde: '#1C4C9C' }, // Villarreal
+  95: { color: '#FFFFFF', borde: '#111111' }, // Valencia
+  263: { color: '#1554B0', borde: '#FFFFFF', dibujo: rayas('#FFFFFF') }, // Alavés
+  285: { color: '#FFFFFF', borde: '#0B7A3B', dibujo: { tipo: 'franja', color: '#0B7A3B' } }, // Elche
+  558: { color: '#8FC6EA', borde: '#D8202F' }, // Celta
+  559: { color: '#FFFFFF', borde: '#D8202F' }, // Sevilla
+  560: { color: '#FFFFFF', borde: '#2B4FA3', dibujo: rayas('#2B4FA3') }, // Deportivo
+  5335: { color: '#FFFFFF', borde: '#111111', mangas: '#0B8A43' }, // Racing
+};
+
+/** Para un equipo que aún no tiene camiseta, por ejemplo uno recién ascendido. */
+export const CAMISETA_NEUTRA: Diseno = { color: '#B0B4BA', borde: '#60646C' };

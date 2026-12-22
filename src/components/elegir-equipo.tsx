@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { Boton } from '@/components/boton';
+import { Camiseta } from '@/components/camiseta';
 import { MensajeError } from '@/components/mensaje-error';
 import { Tarjeta } from '@/components/tarjeta';
 import { ThemedText } from '@/components/themed-text';
@@ -77,6 +78,7 @@ export function ElegirEquipo({ edicionId, jornada, yo, onElegido }: ElegirEquipo
                 <View key={equipo.id} style={styles.equipo}>
                   <Boton
                     titulo={`${esElegido ? '✓ ' : ''}${equipo.nombre_corto}${usado ? ' (usado)' : ''}`}
+                    imagen={<Camiseta equipoId={equipo.id} />}
                     aria-pressed={esElegido}
                     secundario={!esElegido}
                     disabled={

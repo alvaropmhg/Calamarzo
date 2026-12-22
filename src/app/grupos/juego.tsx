@@ -1,13 +1,16 @@
 import { useLocalSearchParams } from 'expo-router';
 import type { Metadata } from 'expo-router/server';
 import { useCallback } from 'react';
+import { StyleSheet, View } from 'react-native';
 
+import { Camiseta } from '@/components/camiseta';
 import { ConFoto } from '@/components/con-foto';
 import { ElegirEquipo } from '@/components/elegir-equipo';
 import { MensajeError } from '@/components/mensaje-error';
 import { Pantalla } from '@/components/pantalla';
 import { Tarjeta } from '@/components/tarjeta';
 import { ThemedText } from '@/components/themed-text';
+import { Spacing } from '@/constants/theme';
 import { useConsulta } from '@/hooks/use-consulta';
 import { useFotos } from '@/hooks/use-fotos';
 import { rutaFoto } from '@/lib/fotos';
@@ -103,14 +106,18 @@ export default function JuegoScreen() {
                 ` · fuera en la jornada ${participante.eliminado_en}`}
             </ThemedText>
             {participante.selecciones.length > 0 && (
-              <ThemedText type="small" themeColor="textSecondary">
+              <View style={styles.selecciones}>
                 {[...participante.selecciones]
                   .sort((a, b) => a.jornadas.numero - b.jornadas.numero)
-                  .map(
-                    (s) => `J${s.jornadas.numero} ${s.equipos.nombre_corto} ${MARCAS[s.resultado]}`
-                  )
-                  .join(' · ')}
-              </ThemedText>
+                  .map((s) => (
+                    <View key={s.jornada_id} style={styles.seleccion}>
+                      <Camiseta equipoId={s.equipo_id} lado={20} />
+                      <ThemedText type="small" themeColor="textSecondary">
+                        J{s.jornadas.numero} {s.equipos.nombre_corto} {MARCAS[s.resultado]}
+                      </ThemedText>
+                    </View>
+                  ))}
+              </View>
             )}
           </ConFoto>
         ))}
@@ -122,3 +129,8 @@ export default function JuegoScreen() {
     </Pantalla>
   );
 }
+
+const styles = StyleSheet.create({
+  selecciones: { flexDirection: 'row', flexWrap: 'wrap', columnGap: Spacing.three },
+  seleccion: { flexDirection: 'row', alignItems: 'center', gap: Spacing.one },
+});

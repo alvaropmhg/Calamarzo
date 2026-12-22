@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import { Pressable, StyleSheet, type PressableProps } from 'react-native';
 
 import { ThemedText } from '@/components/themed-text';
@@ -7,9 +8,11 @@ import { useTheme } from '@/hooks/use-theme';
 type BotonProps = Omit<PressableProps, 'children' | 'style'> & {
   titulo: string;
   secundario?: boolean;
+  /** Imagen encima del título. */
+  imagen?: ReactNode;
 };
 
-export function Boton({ titulo, secundario, disabled, ...props }: BotonProps) {
+export function Boton({ titulo, secundario, imagen, disabled, ...props }: BotonProps) {
   const theme = useTheme();
   return (
     <Pressable
@@ -21,6 +24,7 @@ export function Boton({ titulo, secundario, disabled, ...props }: BotonProps) {
         { backgroundColor: secundario ? theme.backgroundSelected : theme.text },
         (pressed || disabled) && styles.atenuado,
       ]}>
+      {imagen}
       <ThemedText style={styles.texto} themeColor={secundario ? 'text' : 'background'}>
         {titulo}
       </ThemedText>
@@ -36,6 +40,7 @@ const styles = StyleSheet.create({
     borderRadius: Spacing.three,
     alignItems: 'center',
     justifyContent: 'center',
+    gap: Spacing.one,
   },
   atenuado: { opacity: 0.6 },
   texto: { fontWeight: 700, textAlign: 'center' },
