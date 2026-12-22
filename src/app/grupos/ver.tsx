@@ -32,7 +32,7 @@ export default function GrupoScreen() {
       supabase
         .from('grupos')
         .select(
-          'id, nombre, descripcion, codigo, max_participantes, miembros_grupo(usuario_id, rol, usuarios(nick)), grupo_ediciones(id)'
+          'id, nombre, descripcion, codigo, max_participantes, miembros_grupo(usuario_id, rol, usuarios(nick)), grupo_ediciones(estado)'
         )
         .eq('id', id)
         .order('fecha_union', { referencedTable: 'miembros_grupo' }),
@@ -98,6 +98,7 @@ export default function GrupoScreen() {
     );
   }
 
+  const enMarcha = grupo.grupo_ediciones.some((edicion) => edicion.estado === 'activa');
   const administro = grupo.miembros_grupo.some(
     (miembro) => miembro.usuario_id === sesion?.user.id && miembro.rol === 'admin'
   );
@@ -108,7 +109,7 @@ export default function GrupoScreen() {
         {grupo.nombre}
       </ThemedText>
       {grupo.descripcion !== '' && <ThemedText>{grupo.descripcion}</ThemedText>}
-      {grupo.grupo_ediciones.length > 0 ? (
+      {enMarcha ? (
         <Boton titulo="Ir al juego" onPress={abrirJuego} />
       ) : administro ? (
         <Tarjeta titulo="Empezar el juego">
@@ -137,6 +138,9 @@ export default function GrupoScreen() {
         <ThemedText themeColor="textSecondary">
           El juego empezará cuando lo decida quien administra el grupo.
         </ThemedText>
+      )}
+      {!enMarcha && grupo.grupo_ediciones.length > 0 && (
+        <Boton titulo="Ver el último juego" secundario onPress={abrirJuego} />
       )}
       <Tarjeta titulo="Código para invitar">
         <ThemedText type="subtitle" selectable>
