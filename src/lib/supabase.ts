@@ -1,4 +1,4 @@
-import 'expo-sqlite/localStorage/install';
+import '@/lib/instalar-almacen';
 
 import { createClient } from '@supabase/supabase-js';
 import { AppState, Platform } from 'react-native';
