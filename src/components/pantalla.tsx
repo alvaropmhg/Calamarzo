@@ -1,5 +1,6 @@
+import { useHeaderHeight } from 'expo-router/react-navigation';
 import type { PropsWithChildren } from 'react';
-import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, View } from 'react-native';
+import { KeyboardAvoidingView, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { MaxContentWidth, Spacing } from '@/constants/theme';
@@ -9,10 +10,12 @@ import { useTheme } from '@/hooks/use-theme';
 export function Pantalla({ children, sinCabecera }: PropsWithChildren<{ sinCabecera?: boolean }>) {
   const insets = useSafeAreaInsets();
   const theme = useTheme();
+  const altoCabecera = useHeaderHeight();
   return (
     <KeyboardAvoidingView
       style={styles.pagina}
-      behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+      behavior="padding"
+      keyboardVerticalOffset={altoCabecera}>
       <ScrollView
         style={{ backgroundColor: theme.background }}
         keyboardShouldPersistTaps="handled"

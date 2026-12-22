@@ -162,6 +162,45 @@ export type Database = {
         };
         Relationships: [];
       };
+      mensajes: {
+        Row: {
+          created_at: string;
+          grupo_id: string;
+          id: number;
+          texto: string;
+          usuario_id: string;
+        };
+        Insert: {
+          created_at?: string;
+          grupo_id: string;
+          id?: never;
+          texto: string;
+          usuario_id: string;
+        };
+        Update: {
+          created_at?: string;
+          grupo_id?: string;
+          id?: never;
+          texto?: string;
+          usuario_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'mensajes_grupo_id_fkey';
+            columns: ['grupo_id'];
+            isOneToOne: false;
+            referencedRelation: 'grupos';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'mensajes_usuario_id_fkey';
+            columns: ['usuario_id'];
+            isOneToOne: false;
+            referencedRelation: 'usuarios';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
       miembros_grupo: {
         Row: {
           fecha_union: string;

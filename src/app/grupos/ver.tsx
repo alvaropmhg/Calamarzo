@@ -173,6 +173,11 @@ export default function GrupoScreen() {
         <Boton titulo="Ver el último juego" secundario onPress={abrirJuego} />
       )}
       {grupo.grupo_ediciones.length > 0 && <ClasificacionGrupo grupoId={grupo.id} fotos={fotos} />}
+      <Boton
+        titulo="Chat del grupo"
+        secundario
+        onPress={() => router.push({ pathname: '/grupos/chat', params: { id } })}
+      />
       <Tarjeta titulo="Código para invitar">
         <ThemedText type="subtitle" selectable>
           {grupo.codigo}
