@@ -1,98 +1,68 @@
-import * as Device from 'expo-device';
-import { Platform, StyleSheet } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import type { Metadata } from 'expo-router/server';
+import { ScrollView, StyleSheet, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { AnimatedIcon } from '@/components/animated-icon';
-import { HintRow } from '@/components/hint-row';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
-import { WebBadge } from '@/components/web-badge';
-import { BottomTabInset, MaxContentWidth, Spacing } from '@/constants/theme';
+import { MaxContentWidth, Spacing } from '@/constants/theme';
+import { useTheme } from '@/hooks/use-theme';
 
-function getDevMenuHint() {
-  if (Platform.OS === 'web') {
-    return <ThemedText type="small">use browser devtools</ThemedText>;
-  }
-  if (Device.isDevice) {
-    return (
-      <ThemedText type="small">
-        shake device or press <ThemedText type="code">m</ThemedText> in terminal
-      </ThemedText>
-    );
-  }
-  const shortcut = Platform.OS === 'android' ? 'cmd+m (or ctrl+m)' : 'cmd+d';
-  return (
-    <ThemedText type="small">
-      press <ThemedText type="code">{shortcut}</ThemedText>
-    </ThemedText>
-  );
+export function generateMetadata(): Metadata {
+  return {
+    title: 'Última Ronda',
+    description: 'Elige un equipo cada jornada y aguanta hasta el final.',
+  };
 }
 
-export default function HomeScreen() {
+const REGLAS = [
+  {
+    titulo: 'Elige un equipo cada jornada',
+    texto: 'No puedes repetir equipo dentro de la misma edición.',
+  },
+  {
+    titulo: 'Si gana, sigues',
+    texto: 'Cada grupo decide si el empate también te mantiene dentro.',
+  },
+  {
+    titulo: 'Si pierde, quedas eliminado',
+    texto: 'Cada grupo juega una edición por temporada.',
+  },
+];
+
+export default function InicioScreen() {
+  const insets = useSafeAreaInsets();
+  const theme = useTheme();
+
   return (
-    <ThemedView style={styles.container}>
-      <SafeAreaView style={styles.safeArea}>
-        <ThemedView style={styles.heroSection}>
-          <AnimatedIcon />
-          <ThemedText type="title" style={styles.title}>
-            Welcome to&nbsp;Expo
-          </ThemedText>
-        </ThemedView>
-
-        <ThemedText type="code" style={styles.code}>
-          get started
+    <ScrollView
+      style={{ backgroundColor: theme.background }}
+      contentContainerStyle={[
+        styles.contenido,
+        { paddingTop: insets.top + Spacing.six, paddingBottom: insets.bottom + Spacing.five },
+      ]}>
+      <View style={styles.columna}>
+        <ThemedText type="title" role="heading" aria-level={1}>
+          Última Ronda
         </ThemedText>
-
-        <ThemedView type="backgroundElement" style={styles.stepContainer}>
-          <HintRow
-            title="Try editing"
-            hint={<ThemedText type="code">src/app/index.tsx</ThemedText>}
-          />
-          <HintRow title="Dev tools" hint={getDevMenuHint()} />
-          <HintRow
-            title="Fresh start"
-            hint={<ThemedText type="code">npm run reset-project</ThemedText>}
-          />
-        </ThemedView>
-
-        {Platform.OS === 'web' && <WebBadge />}
-      </SafeAreaView>
-    </ThemedView>
+        <ThemedText themeColor="textSecondary">
+          Elige un equipo cada jornada y aguanta hasta el final.
+        </ThemedText>
+        {REGLAS.map((regla) => (
+          <ThemedView key={regla.titulo} type="backgroundElement" style={styles.tarjeta}>
+            <ThemedText role="heading" aria-level={2} style={styles.tituloTarjeta}>
+              {regla.titulo}
+            </ThemedText>
+            <ThemedText themeColor="textSecondary">{regla.texto}</ThemedText>
+          </ThemedView>
+        ))}
+      </View>
+    </ScrollView>
   );
 }
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    justifyContent: 'center',
-    flexDirection: 'row',
-  },
-  safeArea: {
-    flex: 1,
-    paddingHorizontal: Spacing.four,
-    alignItems: 'center',
-    gap: Spacing.three,
-    paddingBottom: BottomTabInset + Spacing.three,
-    maxWidth: MaxContentWidth,
-  },
-  heroSection: {
-    alignItems: 'center',
-    justifyContent: 'center',
-    flex: 1,
-    paddingHorizontal: Spacing.four,
-    gap: Spacing.four,
-  },
-  title: {
-    textAlign: 'center',
-  },
-  code: {
-    textTransform: 'uppercase',
-  },
-  stepContainer: {
-    gap: Spacing.three,
-    alignSelf: 'stretch',
-    paddingHorizontal: Spacing.three,
-    paddingVertical: Spacing.four,
-    borderRadius: Spacing.four,
-  },
+  contenido: { flexGrow: 1, alignItems: 'center', paddingHorizontal: Spacing.four },
+  columna: { width: '100%', maxWidth: MaxContentWidth, gap: Spacing.three },
+  tarjeta: { padding: Spacing.four, borderRadius: Spacing.three, gap: Spacing.one },
+  tituloTarjeta: { fontSize: 18, fontWeight: 700 },
 });
