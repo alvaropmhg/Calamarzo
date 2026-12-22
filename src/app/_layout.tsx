@@ -31,6 +31,7 @@ function Navegacion() {
   return (
     <Stack screenOptions={cabecera}>
       <Stack.Screen name="index" options={{ headerShown: false, title: 'Última Ronda' }} />
+      <Stack.Screen name="invitacion" options={{ title: 'Invitación' }} />
       <Stack.Protected guard={cargando || !sesion}>
         <Stack.Screen name="registro" options={{ title: 'Crear cuenta' }} />
         <Stack.Screen name="entrar" options={{ title: 'Entrar' }} />

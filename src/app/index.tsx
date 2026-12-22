@@ -8,6 +8,7 @@ import { Pantalla } from '@/components/pantalla';
 import { Tarjeta } from '@/components/tarjeta';
 import { ThemedText } from '@/components/themed-text';
 import { Spacing } from '@/constants/theme';
+import { invitacionPendiente } from '@/lib/invitacion';
 import { useSesion } from '@/lib/sesion';
 
 export function generateMetadata(): Metadata {
@@ -35,7 +36,8 @@ const REGLAS = [
 export default function InicioScreen() {
   const { sesion } = useSesion();
   if (sesion) {
-    return <Redirect href="/grupos" />;
+    const codigo = invitacionPendiente.leer();
+    return <Redirect href={codigo ? { pathname: '/invitacion', params: { codigo } } : '/grupos'} />;
   }
 
   return (

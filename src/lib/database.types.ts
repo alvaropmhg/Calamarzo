@@ -584,6 +584,19 @@ export type Database = {
       };
       nick_disponible: { Args: { p_nick: string }; Returns: boolean };
       unirse_a_grupo_publico: { Args: { p_grupo_id: string }; Returns: string };
+      ver_invitacion: {
+        Args: { p_codigo: string };
+        Returns: {
+          descripcion: string;
+          id: string;
+          liga: string;
+          max_participantes: number;
+          nombre: string;
+          num_miembros: number;
+          soy_miembro: boolean;
+          vidas: number;
+        }[];
+      };
       volver_a_entrar: { Args: { p_edicion_id: string }; Returns: undefined };
       unirse_con_codigo: { Args: { p_codigo: string }; Returns: string };
     };

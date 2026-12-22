@@ -12,7 +12,7 @@ import { Pantalla } from '@/components/pantalla';
 import { Tarjeta } from '@/components/tarjeta';
 import { ThemedText } from '@/components/themed-text';
 import { Spacing } from '@/constants/theme';
-import { compartirCodigo } from '@/lib/compartir';
+import { compartirInvitacion, compartirPorWhatsApp } from '@/lib/compartir';
 import { mensajeDeError } from '@/lib/errores';
 import { quitarFoto, rutaFoto } from '@/lib/fotos';
 import type { Grupo } from '@/lib/grupos';
@@ -32,11 +32,19 @@ export function SeccionGrupo({ grupo, fotos }: SeccionGrupoProps) {
 
   async function compartir() {
     try {
-      if (await compartirCodigo(grupo.codigo, grupo.nombre)) {
-        avisar('Código copiado');
+      if (await compartirInvitacion(grupo)) {
+        avisar('Enlace copiado');
       }
     } catch {
-      avisar('No se ha podido copiar. Selecciona el código y cópialo.');
+      avisar('No se ha podido compartir. Selecciona el código y cópialo.');
+    }
+  }
+
+  async function abrirWhatsApp() {
+    try {
+      await compartirPorWhatsApp(grupo);
+    } catch {
+      avisar('No se ha podido abrir WhatsApp.');
     }
   }
 
@@ -74,18 +82,20 @@ export function SeccionGrupo({ grupo, fotos }: SeccionGrupoProps) {
       {grupo.descripcion !== '' && <ThemedText>{grupo.descripcion}</ThemedText>}
       <Tarjeta titulo="Invita a tus amigos">
         <ThemedText type="small" themeColor="textSecondary">
-          Con este código pueden entrar en el grupo.
+          Envíales el enlace para unirse o dales este código.
         </ThemedText>
         <View style={styles.codigo}>
           <ThemedText type="subtitle" selectable style={styles.letras}>
             {grupo.codigo}
           </ThemedText>
           <Boton
-            titulo={Platform.OS === 'web' ? 'Copiar' : 'Compartir'}
+            titulo={Platform.OS === 'web' ? 'Copiar enlace' : 'Compartir'}
             icono="copiar"
+            tipo="secundario"
             onPress={compartir}
           />
         </View>
+        <Boton titulo="Compartir por WhatsApp" icono="chat" onPress={abrirWhatsApp} />
       </Tarjeta>
       <Tarjeta titulo={`Jugadores (${grupo.miembros_grupo.length} de ${grupo.max_participantes})`}>
         {grupo.miembros_grupo.map((miembro) => (

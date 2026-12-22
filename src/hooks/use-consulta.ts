@@ -11,8 +11,13 @@ type Respuesta = { data: unknown; error: { code?: string; message: string } | nu
  * Pide datos cada vez que se abre la pantalla, cuando ya hay sesión, y al llamar a `recargar`.
  * `consulta` debe ser estable: una función de fuera del componente o con useCallback.
  * `clave` identifica los datos, para enseñar los últimos mientras llegan los nuevos.
+ * Con `sinSesion` también pide los datos a quien no ha entrado.
  */
-export function useConsulta<R extends Respuesta>(consulta: () => PromiseLike<R>, clave: string) {
+export function useConsulta<R extends Respuesta>(
+  consulta: () => PromiseLike<R>,
+  clave: string,
+  { sinSesion = false } = {}
+) {
   const { sesion } = useSesion();
   const usuarioId = sesion?.user.id;
   const [recibidos, setRecibidos] = useState<{ clave: string; datos: R['data'] } | null>(null);
@@ -21,7 +26,7 @@ export function useConsulta<R extends Respuesta>(consulta: () => PromiseLike<R>,
 
   useFocusEffect(
     useCallback(() => {
-      if (!usuarioId) {
+      if (!usuarioId && !sinSesion) {
         return;
       }
       let vigente = true;
@@ -40,7 +45,7 @@ export function useConsulta<R extends Respuesta>(consulta: () => PromiseLike<R>,
       };
       // `version` solo sirve para repetir la consulta.
       // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [consulta, clave, usuarioId, version])
+    }, [consulta, clave, usuarioId, sinSesion, version])
   );
 
   const recargar = useCallback(() => setVersion((v) => v + 1), []);
