@@ -32,6 +32,26 @@ export const CAMISETAS: Record<number, Diseno> = {
   558: { color: '#8FC6EA', borde: '#D8202F' }, // Celta
   559: { color: '#FFFFFF', borde: '#D8202F' }, // Sevilla
   560: { color: '#FFFFFF', borde: '#2B4FA3', dibujo: rayas('#2B4FA3') }, // Deportivo
+  57: { color: '#E0202B', borde: '#FFFFFF', mangas: '#FFFFFF' }, // Arsenal
+  58: { color: '#7A1F3D', borde: '#F2C230', mangas: '#95BFE5' }, // Aston Villa
+  61: { color: '#0B4BA0', borde: '#FFFFFF' }, // Chelsea
+  62: { color: '#1F4FA8', borde: '#F2C230' }, // Everton
+  63: { color: '#FFFFFF', borde: '#111111', mangas: '#111111' }, // Fulham
+  64: { color: '#C4122F', borde: '#F2C230' }, // Liverpool
+  65: { color: '#6CABDD', borde: '#FFFFFF' }, // Manchester City
+  66: { color: '#DA291C', borde: '#111111' }, // Manchester United
+  67: { color: '#FFFFFF', borde: '#111111', dibujo: rayas('#111111') }, // Newcastle
+  71: { color: '#FFFFFF', borde: '#111111', dibujo: rayas('#E0202B') }, // Sunderland
+  73: { color: '#FFFFFF', borde: '#132257' }, // Tottenham
+  322: { color: '#F5A12D', borde: '#111111', dibujo: rayas('#111111') }, // Hull City
+  341: { color: '#FFFFFF', borde: '#F2C230' }, // Leeds United
+  349: { color: '#2A52BE', borde: '#FFFFFF', mangas: '#FFFFFF' }, // Ipswich Town
+  351: { color: '#D3122B', borde: '#FFFFFF' }, // Nottingham Forest
+  354: { color: '#1B458F', borde: '#F2C230', dibujo: rayas('#C4122E') }, // Crystal Palace
+  397: { color: '#FFFFFF', borde: '#0057B8', mangas: '#0057B8', dibujo: rayas('#0057B8') }, // Brighton
+  402: { color: '#FFFFFF', borde: '#111111', mangas: '#D8202F', dibujo: rayas('#D8202F') }, // Brentford
+  1044: { color: '#111111', borde: '#D8202F', dibujo: rayas('#D8202F') }, // Bournemouth
+  1076: { color: '#7CC0EC', borde: '#1C2F5C' }, // Coventry City
   5335: { color: '#FFFFFF', borde: '#111111', mangas: '#0B8A43' }, // Racing
 };
 

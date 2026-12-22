@@ -108,7 +108,7 @@ export default function GrupoScreen() {
         onCambiar={(nueva) => router.setParams({ seccion: nueva })}
       />
       {actual === 'juego' && (
-        <SeccionJuego grupoId={id} administro={administro} fotos={fotos} onEmpezado={recargar} />
+        <SeccionJuego grupo={grupo} administro={administro} fotos={fotos} onEmpezado={recargar} />
       )}
       {actual === 'clasificacion' && <SeccionClasificacion grupo={grupo} fotos={fotos} />}
       {actual === 'chat' && <SeccionChat grupoId={id} administro={administro} />}

@@ -17,8 +17,10 @@ import { ThemedText } from '@/components/themed-text';
 import { Spacing } from '@/constants/theme';
 import { useConsulta } from '@/hooks/use-consulta';
 import { mensajeDeError } from '@/lib/errores';
+import { fechaYHora } from '@/lib/fechas';
 import { rutaFoto } from '@/lib/fotos';
-import { pedirJuego, type Edicion, type Participante } from '@/lib/juego';
+import { textoVidas, type Grupo } from '@/lib/grupos';
+import { pedirJuego, plazoVuelta, type Edicion, type Participante } from '@/lib/juego';
 import { useSesion } from '@/lib/sesion';
 import { supabase } from '@/lib/supabase';
 
@@ -46,6 +48,12 @@ function textoEstado(edicion: Edicion, yo: Participante | undefined) {
         ganadores > 1 ? 'Compartes la victoria con otros jugadores.' : 'Nadie aguantó más que tú.',
     };
   }
+  if (yo.estado === 'eliminado' && edicion.estado === 'activa' && plazoVuelta(yo)) {
+    return {
+      titulo: 'Has caído, pero puedes volver',
+      texto: `Fallaste la jornada ${yo.eliminado_en} y te quedan vidas.`,
+    };
+  }
   if (yo.estado === 'eliminado') {
     return { titulo: 'Has quedado fuera', texto: `Caíste en la jornada ${yo.eliminado_en}.` };
   }
@@ -64,18 +72,22 @@ function EstadoParticipante({ participante }: { participante: Participante }) {
     case 'vivo':
       return <Etiqueta tono="bien">Sigue</Etiqueta>;
     default:
+      if (plazoVuelta(participante)) {
+        return <Etiqueta tono="oro">Puede volver</Etiqueta>;
+      }
       return <Etiqueta tono="mal">{`Fuera en la J${participante.eliminado_en}`}</Etiqueta>;
   }
 }
 
 type SeccionJuegoProps = {
-  grupoId: string;
+  grupo: Grupo;
   administro: boolean;
   fotos: Record<string, string>;
   onEmpezado: () => void;
 };
 
-export function SeccionJuego({ grupoId, administro, fotos, onEmpezado }: SeccionJuegoProps) {
+export function SeccionJuego({ grupo, administro, fotos, onEmpezado }: SeccionJuegoProps) {
+  const grupoId = grupo.id;
   const { sesion } = useSesion();
   const pedir = useCallback(() => pedirJuego(grupoId), [grupoId]);
   const { datos, error, recargar } = useConsulta(pedir, `juego:${grupoId}`);
@@ -87,7 +99,7 @@ export function SeccionJuego({ grupoId, administro, fotos, onEmpezado }: Seccion
   const activa = edicion?.estado === 'activa';
   const empezar = !activa && administro && (
     <EmpezarJuego
-      grupoId={grupoId}
+      grupo={grupo}
       otro={edicion !== null}
       onEmpezado={() => {
         recargar();
@@ -113,6 +125,8 @@ export function SeccionJuego({ grupoId, administro, fotos, onEmpezado }: Seccion
 
   const yo = edicion.participantes.find((p) => p.usuario_id === sesion?.user.id);
   const { titulo, texto } = textoEstado(edicion, yo);
+  const misVidas = yo ? edicion.vidas - yo.perdonadas.length : 0;
+  const plazo = activa && yo?.estado === 'eliminado' ? plazoVuelta(yo) : null;
   const vivos = edicion.participantes.filter((p) => p.estado === 'vivo').length;
 
   return (
@@ -122,7 +136,8 @@ export function SeccionJuego({ grupoId, administro, fotos, onEmpezado }: Seccion
         <ThemedText type="small" themeColor="primary" style={styles.sobre}>
           {activa
             ? `${vivos} de ${edicion.participantes.length} siguen en juego`
-            : 'Último juego terminado'}
+            : 'Último juego terminado'}{' '}
+          · {edicion.temporadas.ligas.nombre}
         </ThemedText>
         <ThemedText type="subtitle" role="heading" aria-level={2} themeColor="onInk">
           {titulo}
@@ -130,10 +145,24 @@ export function SeccionJuego({ grupoId, administro, fotos, onEmpezado }: Seccion
         <ThemedText themeColor="onInkSecondary" style={styles.resumen}>
           {texto}
         </ThemedText>
+        {activa && yo && edicion.vidas > 0 && (
+          <ThemedText type="small" themeColor="onInkSecondary">
+            Te quedan {misVidas} de {textoVidas(edicion.vidas)}
+          </ThemedText>
+        )}
       </CabeceraOscura>
+      {plazo && (
+        <VolverAEntrar edicionId={edicion.id} plazo={plazo} vidas={misVidas} onVuelto={recargar} />
+      )}
       {empezar}
       {activa && yo?.estado === 'vivo' && jornada && (
-        <ElegirEquipo edicionId={edicion.id} jornada={jornada} yo={yo} onElegido={recargar} />
+        <ElegirEquipo
+          edicionId={edicion.id}
+          jornada={jornada}
+          yo={yo}
+          conVidas={misVidas > 0}
+          onElegido={recargar}
+        />
       )}
       <Tarjeta titulo="Jugadores">
         <ThemedText type="small" themeColor="textSecondary">
@@ -148,6 +177,11 @@ export function SeccionJuego({ grupoId, administro, fotos, onEmpezado }: Seccion
                 {participante.usuarios.nick}
                 {participante.id === yo?.id && ' (tú)'}
               </ThemedText>
+              {edicion.vidas > 0 && (
+                <ThemedText type="small" themeColor="textSecondary">
+                  Vidas gastadas: {participante.perdonadas.length} de {edicion.vidas}
+                </ThemedText>
+              )}
               {participante.selecciones.length > 0 && (
                 <View style={styles.selecciones}>
                   {[...participante.selecciones]
@@ -175,9 +209,49 @@ export function SeccionJuego({ grupoId, administro, fotos, onEmpezado }: Seccion
   );
 }
 
-type EmpezarJuegoProps = { grupoId: string; otro: boolean; onEmpezado: () => void };
+type VolverAEntrarProps = {
+  edicionId: string;
+  plazo: string;
+  vidas: number;
+  onVuelto: () => void;
+};
 
-function EmpezarJuego({ grupoId, otro, onEmpezado }: EmpezarJuegoProps) {
+function VolverAEntrar({ edicionId, plazo, vidas, onVuelto }: VolverAEntrarProps) {
+  const avisar = useAviso();
+  const [enviando, setEnviando] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  async function volver() {
+    setError(null);
+    setEnviando(true);
+    const { error: fallo } = await supabase.rpc('volver_a_entrar', { p_edicion_id: edicionId });
+    setEnviando(false);
+    if (fallo) {
+      setError(mensajeDeError(fallo));
+    } else {
+      avisar('Has vuelto a entrar');
+    }
+    onVuelto();
+  }
+
+  return (
+    <Tarjeta titulo="Segunda oportunidad">
+      <ThemedText>
+        Tienes hasta el {fechaYHora(plazo)} para volver y elegir equipo. Si no, quedarás fuera.
+      </ThemedText>
+      <ThemedText themeColor="textSecondary">
+        Gastarás una vida y te {vidas === 2 ? 'quedará' : 'quedarán'} {vidas - 1}. No puedes repetir
+        los equipos que ya usaste.
+      </ThemedText>
+      <MensajeError>{error}</MensajeError>
+      <Boton titulo="Volver a entrar" cargando={enviando} onPress={volver} />
+    </Tarjeta>
+  );
+}
+
+type EmpezarJuegoProps = { grupo: Grupo; otro: boolean; onEmpezado: () => void };
+
+function EmpezarJuego({ grupo, otro, onEmpezado }: EmpezarJuegoProps) {
   const avisar = useAviso();
   const [valeEmpate, setValeEmpate] = useState(false);
   const [empezando, setEmpezando] = useState(false);
@@ -187,7 +261,7 @@ function EmpezarJuego({ grupoId, otro, onEmpezado }: EmpezarJuegoProps) {
     setError(null);
     setEmpezando(true);
     const { error: fallo } = await supabase.rpc('empezar_edicion', {
-      p_grupo_id: grupoId,
+      p_grupo_id: grupo.id,
       p_permite_empate: valeEmpate,
     });
     setEmpezando(false);
@@ -202,8 +276,14 @@ function EmpezarJuego({ grupoId, otro, onEmpezado }: EmpezarJuegoProps) {
   return (
     <Tarjeta titulo={otro ? 'Empezar otro juego' : 'Empezar el juego'}>
       <ThemedText themeColor="textSecondary">
-        Empieza en la próxima jornada de LaLiga. Quien entre en el grupo antes de que cierre esa
-        jornada también jugará.
+        Empieza en la próxima jornada de {grupo.ligas.nombre}. Quien entre en el grupo antes de que
+        cierre esa jornada también jugará.
+      </ThemedText>
+      <ThemedText themeColor="textSecondary">
+        {grupo.vidas > 0
+          ? `Cada jugador tiene ${textoVidas(grupo.vidas)} para volver si cae.`
+          : 'Se juega sin segunda oportunidad.'}{' '}
+        La liga y las vidas se cambian en los ajustes del grupo.
       </ThemedText>
       <Interruptor
         etiqueta="El empate también vale"

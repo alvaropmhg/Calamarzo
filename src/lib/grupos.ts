@@ -1,7 +1,24 @@
 import { supabase } from '@/lib/supabase';
 
 /** Lo que se escribe en el formulario de un grupo. */
-export type DatosGrupo = { nombre: string; descripcion: string; maximo: string; publico: boolean };
+export type DatosGrupo = {
+  nombre: string;
+  descripcion: string;
+  maximo: string;
+  publico: boolean;
+  /** Código de la liga del próximo juego. */
+  liga: string;
+  /** Veces que cada jugador puede volver a entrar. Con 0 no hay segunda oportunidad. */
+  vidas: number;
+};
+
+export const MAX_VIDAS = 5;
+
+/** Por ejemplo: "1 vida" o "3 vidas". */
+export const textoVidas = (vidas: number) => `${vidas} ${vidas === 1 ? 'vida' : 'vidas'}`;
+
+/** Las ligas que puede elegir un grupo. */
+export const pedirLigas = () => supabase.from('ligas').select('codigo, nombre').order('nombre');
 
 /** La base de datos aplica los mismos límites. Devuelve un mensaje si algo no vale. */
 export function revisarGrupo({ nombre, maximo }: DatosGrupo) {
@@ -20,7 +37,7 @@ export const pedirGrupo = (id: string) =>
   supabase
     .from('grupos')
     .select(
-      'id, nombre, descripcion, tipo, codigo, max_participantes, miembros_grupo(usuario_id, rol, usuarios(nick)), grupo_ediciones(estado)'
+      'id, nombre, descripcion, tipo, codigo, max_participantes, liga, vidas, ligas(nombre), miembros_grupo(usuario_id, rol, usuarios(nick)), grupo_ediciones(estado)'
     )
     .eq('id', id)
     .order('fecha_union', { referencedTable: 'miembros_grupo' });

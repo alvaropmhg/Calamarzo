@@ -27,6 +27,7 @@ export type Database = {
       };
       grupo_ediciones: {
         Row: {
+          vidas: number;
           created_at: string;
           estado: string;
           grupo_id: string;
@@ -36,6 +37,7 @@ export type Database = {
           temporada_id: number;
         };
         Insert: {
+          vidas?: number;
           created_at?: string;
           estado?: string;
           grupo_id: string;
@@ -45,6 +47,7 @@ export type Database = {
           temporada_id: number;
         };
         Update: {
+          vidas?: number;
           created_at?: string;
           estado?: string;
           grupo_id?: string;
@@ -79,6 +82,8 @@ export type Database = {
       };
       grupos: {
         Row: {
+          liga: string;
+          vidas: number;
           codigo: string;
           creador_id: string | null;
           created_at: string;
@@ -89,6 +94,8 @@ export type Database = {
           tipo: string;
         };
         Insert: {
+          liga?: string;
+          vidas?: number;
           codigo: string;
           creador_id?: string | null;
           created_at?: string;
@@ -99,6 +106,8 @@ export type Database = {
           tipo: string;
         };
         Update: {
+          liga?: string;
+          vidas?: number;
           codigo?: string;
           creador_id?: string | null;
           created_at?: string;
@@ -109,6 +118,13 @@ export type Database = {
           tipo?: string;
         };
         Relationships: [
+          {
+            foreignKeyName: 'grupos_liga_fkey';
+            columns: ['liga'];
+            isOneToOne: false;
+            referencedRelation: 'ligas';
+            referencedColumns: ['codigo'];
+          },
           {
             foreignKeyName: 'grupos_creador_id_fkey';
             columns: ['creador_id'];
@@ -149,14 +165,17 @@ export type Database = {
       };
       ligas: {
         Row: {
+          activa: boolean;
           codigo: string;
           nombre: string;
         };
         Insert: {
+          activa?: boolean;
           codigo: string;
           nombre: string;
         };
         Update: {
+          activa?: boolean;
           codigo?: string;
           nombre?: string;
         };
@@ -239,6 +258,8 @@ export type Database = {
       };
       participantes: {
         Row: {
+          perdonadas: number[];
+          vuelta_id: number | null;
           edicion_id: string;
           eliminado_en: number | null;
           estado: string;
@@ -246,6 +267,8 @@ export type Database = {
           usuario_id: string;
         };
         Insert: {
+          perdonadas?: number[];
+          vuelta_id?: number | null;
           edicion_id: string;
           eliminado_en?: number | null;
           estado?: string;
@@ -253,6 +276,8 @@ export type Database = {
           usuario_id: string;
         };
         Update: {
+          perdonadas?: number[];
+          vuelta_id?: number | null;
           edicion_id?: string;
           eliminado_en?: number | null;
           estado?: string;
@@ -260,6 +285,13 @@ export type Database = {
           usuario_id?: string;
         };
         Relationships: [
+          {
+            foreignKeyName: 'participantes_vuelta_id_fkey';
+            columns: ['vuelta_id'];
+            isOneToOne: false;
+            referencedRelation: 'jornadas';
+            referencedColumns: ['id'];
+          },
           {
             foreignKeyName: 'participantes_edicion_id_fkey';
             columns: ['edicion_id'];
@@ -427,14 +459,18 @@ export type Database = {
           jugados: number;
           nick: string;
           usuario_id: string;
+          vidas: number | null;
+          vidas_gastadas: number | null;
         }[];
       };
       crear_grupo: {
         Args: {
           p_descripcion: string;
+          p_liga?: string;
           p_max_participantes: number;
           p_nombre: string;
           p_tipo: string;
+          p_vidas?: number;
         };
         Returns: string;
       };
@@ -451,9 +487,11 @@ export type Database = {
         Returns: {
           descripcion: string;
           id: string;
+          liga: string;
           max_participantes: number;
           nombre: string;
           num_miembros: number;
+          vidas: number;
         }[];
       };
       mis_estadisticas: {
@@ -462,6 +500,7 @@ export type Database = {
       };
       nick_disponible: { Args: { p_nick: string }; Returns: boolean };
       unirse_a_grupo_publico: { Args: { p_grupo_id: string }; Returns: string };
+      volver_a_entrar: { Args: { p_edicion_id: string }; Returns: undefined };
       unirse_con_codigo: { Args: { p_codigo: string }; Returns: string };
     };
     Enums: { [_ in never]: never };

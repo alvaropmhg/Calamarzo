@@ -5,6 +5,7 @@ import { useState } from 'react';
 import { useAviso } from '@/components/aviso';
 import { Boton } from '@/components/boton';
 import { CamposGrupo } from '@/components/campos-grupo';
+import { CamposJuego } from '@/components/campos-juego';
 import { MensajeError } from '@/components/mensaje-error';
 import { Pantalla } from '@/components/pantalla';
 import { Tarjeta } from '@/components/tarjeta';
@@ -23,6 +24,8 @@ export default function NuevoGrupoScreen() {
     descripcion: '',
     maximo: '20',
     publico: false,
+    liga: 'PD',
+    vidas: 1,
   });
   const [error, setError] = useState<string | null>(null);
   const [enviando, setEnviando] = useState(false);
@@ -39,6 +42,8 @@ export default function NuevoGrupoScreen() {
       p_descripcion: datos.descripcion,
       p_tipo: datos.publico ? 'publico' : 'privado',
       p_max_participantes: Number(datos.maximo),
+      p_liga: datos.liga,
+      p_vidas: datos.vidas,
     });
     setEnviando(false);
     if (fallo) {
@@ -51,8 +56,11 @@ export default function NuevoGrupoScreen() {
 
   return (
     <Pantalla estrecha>
-      <Tarjeta>
+      <Tarjeta titulo="El grupo">
         <CamposGrupo datos={datos} onCambio={setDatos} />
+      </Tarjeta>
+      <Tarjeta titulo="El juego">
+        <CamposJuego datos={datos} onCambio={setDatos} />
       </Tarjeta>
       <MensajeError>{error}</MensajeError>
       <Boton titulo={enviando ? 'Creando…' : 'Crear grupo'} cargando={enviando} onPress={crear} />

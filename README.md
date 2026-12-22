@@ -25,7 +25,7 @@ Usa [Supabase](https://supabase.com). Para conectar la app:
 1. Aplica en tu proyecto los archivos de `supabase/migrations/`, en orden.
 2. Copia `.env.example` como `.env.local` y pon la dirección y la clave publicable del proyecto.
 
-### Partidos de LaLiga
+### Partidos de las ligas
 
 La función `supabase/functions/sincronizar-liga` trae el calendario y los resultados de
 [football-data.org](https://www.football-data.org) cada 15 minutos. Para activarla:
@@ -34,6 +34,9 @@ La función `supabase/functions/sincronizar-liga` trae el calendario y los resul
 2. Guarda la clave de football-data.org como secreto `FOOTBALL_DATA_TOKEN` de las funciones.
 3. Guarda la dirección del proyecto en Vault:
    `select vault.create_secret('https://<proyecto>.supabase.co', 'url_proyecto');`
+
+Para añadir otra liga, inserta su código de football-data.org en la tabla `ligas`. Cuando tenga los
+partidos cargados y las camisetas en `src/lib/camisetas.ts`, pon `activa` a `true` para mostrarla.
 
 ## Comprobar y publicar
 

@@ -17,10 +17,12 @@ type ElegirEquipoProps = {
   edicionId: string;
   jornada: Jornada;
   yo: Participante;
+  /** Le quedan vidas para volver si falla. */
+  conVidas: boolean;
   onElegido: () => void;
 };
 
-export function ElegirEquipo({ edicionId, jornada, yo, onElegido }: ElegirEquipoProps) {
+export function ElegirEquipo({ edicionId, jornada, yo, conVidas, onElegido }: ElegirEquipoProps) {
   const avisar = useAviso();
   const [enviando, setEnviando] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -55,14 +57,15 @@ export function ElegirEquipo({ edicionId, jornada, yo, onElegido }: ElegirEquipo
       )}
       {jornada.partidos.some((partido) => !partido.hora_confirmada) && (
         <ThemedText themeColor="textSecondary">
-          LaLiga aún no ha confirmado todos los horarios, así que la hora límite puede adelantarse.
+          La liga aún no ha confirmado todos los horarios, así que la hora límite puede adelantarse.
         </ThemedText>
       )}
       {elegido ? (
         <ThemedText style={styles.elegido}>Has elegido: {elegido.equipos.nombre_corto}</ThemedText>
       ) : (
         <ThemedText themeColor="error">
-          Todavía no has elegido. Si no lo haces a tiempo, quedarás fuera.
+          Todavía no has elegido. Si no lo haces a tiempo,{' '}
+          {conVidas ? 'caerás y tendrás que gastar una vida para volver.' : 'quedarás fuera.'}
         </ThemedText>
       )}
       <MensajeError>{error}</MensajeError>

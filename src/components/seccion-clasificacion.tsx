@@ -67,6 +67,11 @@ export function SeccionClasificacion({ grupo, fotos }: SeccionClasificacionProps
                   <ThemedText type="small" themeColor="textSecondary">
                     Acierto: {porcentajeAcierto(fila.aciertos, fila.fallos)}
                   </ThemedText>
+                  {fila.vidas !== null && fila.vidas > 0 && (
+                    <ThemedText type="small" themeColor="textSecondary">
+                      Vidas gastadas: {fila.vidas_gastadas}
+                    </ThemedText>
+                  )}
                 </ConFoto>
                 <View style={styles.ganados}>
                   <ThemedText type="heading">{fila.ganados}</ThemedText>

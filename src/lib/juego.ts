@@ -5,8 +5,10 @@ export async function pedirJuego(grupoId: string) {
   const { data: edicion, error } = await supabase
     .from('grupo_ediciones')
     .select(
-      `id, estado, permite_empate, temporada_id, inicio:jornadas(numero),
-      participantes(id, usuario_id, estado, eliminado_en, usuarios(nick),
+      `id, estado, permite_empate, vidas, temporada_id, inicio:jornadas!grupo_ediciones_jornada_inicio_id_fkey(numero),
+      temporadas(ligas(nombre)),
+      participantes(id, usuario_id, estado, eliminado_en, perdonadas, usuarios(nick),
+        vuelta:jornadas!participantes_vuelta_id_fkey(numero, limite),
         selecciones(jornada_id, equipo_id, resultado, equipos(nombre_corto), jornadas(numero)))`
     )
     .eq('grupo_id', grupoId)
@@ -45,3 +47,8 @@ type Juego = NonNullable<Awaited<ReturnType<typeof pedirJuego>>['data']>;
 export type Edicion = NonNullable<Juego['edicion']>;
 export type Jornada = NonNullable<Juego['jornada']>;
 export type Participante = Edicion['participantes'][number];
+
+/** Hasta cuándo puede volver a entrar quien ha caído. null si ya no puede. */
+export function plazoVuelta({ vuelta }: Participante) {
+  return vuelta?.limite && Date.parse(vuelta.limite) > Date.now() ? vuelta.limite : null;
+}

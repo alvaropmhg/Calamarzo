@@ -6,6 +6,7 @@ import { Boton } from '@/components/boton';
 import { Camiseta } from '@/components/camiseta';
 import { Cargando } from '@/components/estado';
 import { MensajeError } from '@/components/mensaje-error';
+import { Opciones } from '@/components/opciones';
 import { Pantalla } from '@/components/pantalla';
 import { Tarjeta } from '@/components/tarjeta';
 import { ThemedText } from '@/components/themed-text';
@@ -15,17 +16,17 @@ import { dia, hora } from '@/lib/fechas';
 import { supabase } from '@/lib/supabase';
 
 export function generateMetadata(): Metadata {
-  return { title: 'Calendario de LaLiga | Última Ronda' };
+  return { title: 'Calendario | Última Ronda' };
 }
 
-const pedirJornadas = () =>
+/** Las temporadas de todas las ligas, primero la más reciente. */
+const pedirTemporadas = () =>
   supabase
     .from('temporadas')
-    .select('jornadas(id, numero, limite)')
+
+    .select('id, liga, ligas(nombre), jornadas(id, numero, limite)')
     .order('fecha_inicio', { ascending: false })
-    .order('numero', { referencedTable: 'jornadas' })
-    .limit(1)
-    .maybeSingle();
+    .order('numero', { referencedTable: 'jornadas' });
 
 const TRES_DIAS = 3 * 24 * 60 * 60 * 1000;
 
@@ -37,10 +38,12 @@ function posicionActual(jornadas: { limite: string | null }[]) {
 }
 
 export default function CalendarioScreen() {
-  const { datos, error } = useConsulta(pedirJornadas, 'jornadas');
+  const { datos, error } = useConsulta(pedirTemporadas, 'temporadas');
+  const [liga, setLiga] = useState('PD');
   const [elegida, setElegida] = useState<number | null>(null);
+  const temporada = datos?.find((t) => t.liga === liga);
 
-  if (!datos || datos.jornadas.length === 0) {
+  if (!datos || !temporada) {
     return (
       <Pantalla>
         <MensajeError>{error}</MensajeError>
@@ -48,12 +51,26 @@ export default function CalendarioScreen() {
       </Pantalla>
     );
   }
-  const { jornadas } = datos;
+  const { jornadas } = temporada;
+  const ligas = [...new Map(datos.map((t) => [t.liga, t.ligas.nombre]))]
+    .map(([valor, titulo]) => ({ valor, titulo }))
+    .sort((a, b) => a.titulo.localeCompare(b.titulo));
   const posicion = elegida ?? posicionActual(jornadas);
   const jornada = jornadas[posicion];
 
   return (
     <Pantalla>
+      {ligas.length > 1 && (
+        <Opciones
+          etiqueta="Liga"
+          opciones={ligas}
+          valor={liga}
+          onCambio={(nueva) => {
+            setLiga(nueva);
+            setElegida(null);
+          }}
+        />
+      )}
       <View style={styles.selector}>
         <Boton
           titulo="Jornada anterior"

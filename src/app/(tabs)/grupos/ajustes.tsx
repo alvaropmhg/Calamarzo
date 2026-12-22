@@ -4,12 +4,14 @@ import { useCallback, useState } from 'react';
 
 import { useAviso } from '@/components/aviso';
 import { CamposGrupo } from '@/components/campos-grupo';
+import { CamposJuego } from '@/components/campos-juego';
 import { ElegirFoto } from '@/components/elegir-foto';
 import { Cargando } from '@/components/estado';
 import { Guardar } from '@/components/guardar';
 import { MensajeError } from '@/components/mensaje-error';
 import { Pantalla } from '@/components/pantalla';
 import { Tarjeta } from '@/components/tarjeta';
+import { ThemedText } from '@/components/themed-text';
 import { useConsulta } from '@/hooks/use-consulta';
 import { useFotos } from '@/hooks/use-fotos';
 import { mensajeDeError } from '@/lib/errores';
@@ -55,18 +57,23 @@ export default function AjustesGrupoScreen() {
     );
   }
 
+  const enJuego = grupo.grupo_ediciones.some((edicion) => edicion.estado === 'activa');
   const guardados: DatosGrupo = {
     nombre: grupo.nombre,
     descripcion: grupo.descripcion,
     maximo: String(grupo.max_participantes),
     publico: grupo.tipo === 'publico',
+    liga: grupo.liga,
+    vidas: grupo.vidas,
   };
   const datos = nuevos ?? guardados;
   const datosCambiados =
     datos.nombre.trim() !== guardados.nombre ||
     datos.descripcion.trim() !== guardados.descripcion ||
     datos.maximo !== guardados.maximo ||
-    datos.publico !== guardados.publico;
+    datos.publico !== guardados.publico ||
+    datos.liga !== guardados.liga ||
+    datos.vidas !== guardados.vidas;
 
   async function guardar() {
     const problema = revisarGrupo(datos);
@@ -83,6 +90,8 @@ export default function AjustesGrupoScreen() {
           descripcion: datos.descripcion.trim(),
           tipo: datos.publico ? 'publico' : 'privado',
           max_participantes: Number(datos.maximo),
+          liga: datos.liga,
+          vidas: datos.vidas,
         })
         .eq('id', id);
       if (fallo) {
@@ -108,6 +117,14 @@ export default function AjustesGrupoScreen() {
       </Tarjeta>
       <Tarjeta titulo="Datos del grupo">
         <CamposGrupo datos={datos} onCambio={setNuevos} />
+      </Tarjeta>
+      <Tarjeta titulo={enJuego ? 'Próximo juego' : 'El juego'}>
+        {enJuego && (
+          <ThemedText type="small" themeColor="textSecondary">
+            El juego en marcha no cambia. Esto valdrá para el siguiente.
+          </ThemedText>
+        )}
+        <CamposJuego datos={datos} onCambio={setNuevos} />
       </Tarjeta>
       <Guardar
         hayCambios={datosCambiados || foto !== null}

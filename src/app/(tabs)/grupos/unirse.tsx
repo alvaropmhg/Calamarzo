@@ -15,6 +15,7 @@ import { useConsulta } from '@/hooks/use-consulta';
 import { useFotos } from '@/hooks/use-fotos';
 import { mensajeDeError } from '@/lib/errores';
 import { rutaFoto } from '@/lib/fotos';
+import { textoVidas } from '@/lib/grupos';
 import { supabase } from '@/lib/supabase';
 
 export function generateMetadata(): Metadata {
@@ -82,6 +83,9 @@ export default function UnirseScreen() {
           <ConFoto uri={fotos[rutaFoto('grupos', grupo.id)]} nombre={grupo.nombre}>
             <ThemedText themeColor="textSecondary">
               {grupo.num_miembros} de {grupo.max_participantes} jugadores
+            </ThemedText>
+            <ThemedText type="small" themeColor="textSecondary">
+              {grupo.liga} · {grupo.vidas > 0 ? textoVidas(grupo.vidas) : 'Sin vidas'}
             </ThemedText>
           </ConFoto>
           <Boton

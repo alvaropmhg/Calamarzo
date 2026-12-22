@@ -1,8 +1,8 @@
-// Trae los partidos de LaLiga de football-data.org y los guarda en la base de datos.
+// Trae los partidos de cada liga de football-data.org y los guarda en la base de datos.
 // La llama la tarea programada de la base de datos, que se identifica con su propia clave.
 import { createClient } from 'npm:@supabase/supabase-js@2';
 
-const PARTIDOS = 'https://api.football-data.org/v4/competitions/PD/matches';
+const API = 'https://api.football-data.org/v4/competitions';
 
 Deno.serve(async (peticion) => {
   const supabase = createClient(
@@ -26,18 +26,34 @@ Deno.serve(async (peticion) => {
     return Response.json({ error: 'Falta FOOTBALL_DATA_TOKEN' }, { status: 503 });
   }
 
-  const respuesta = await fetch(PARTIDOS, { headers: { 'X-Auth-Token': token } });
-  if (!respuesta.ok) {
-    console.error('football-data.org respondió', respuesta.status, await respuesta.text());
-    return Response.json({ error: `football-data.org: ${respuesta.status}` }, { status: 502 });
+  const { data: ligas, error: errorLigas } = await supabase.from('ligas').select('codigo');
+  if (errorLigas) {
+    console.error('No se pudieron leer las ligas:', errorLigas.message);
+    return Response.json({ error: 'No se pudieron leer las ligas' }, { status: 500 });
   }
 
-  const { data: partidos, error } = await supabase.rpc('actualizar_liga', {
-    p_datos: await respuesta.json(),
-  });
-  if (error) {
-    console.error('No se pudieron guardar los partidos:', error.message);
-    return Response.json({ error: 'No se pudieron guardar los partidos' }, { status: 500 });
+  // Si falla una liga, las demás se guardan igual.
+  const partidos: Record<string, number> = {};
+  const fallos: string[] = [];
+  for (const { codigo } of ligas) {
+    try {
+      const respuesta = await fetch(`${API}/${codigo}/matches`, {
+        headers: { 'X-Auth-Token': token },
+      });
+      if (!respuesta.ok) {
+        throw new Error(`football-data.org: ${respuesta.status} ${await respuesta.text()}`);
+      }
+      const { data, error } = await supabase.rpc('actualizar_liga', {
+        p_datos: await respuesta.json(),
+      });
+      if (error) {
+        throw new Error(error.message);
+      }
+      partidos[codigo] = data;
+    } catch (error) {
+      console.error(`No se pudo actualizar ${codigo}:`, error);
+      fallos.push(codigo);
+    }
   }
-  return Response.json({ partidos });
+  return Response.json({ partidos, fallos }, { status: fallos.length > 0 ? 502 : 200 });
 });
