@@ -1,0 +1,47 @@
+import { supabase } from '@/lib/supabase';
+
+/** Pide el juego más reciente de un grupo y la jornada en la que se puede elegir ahora. */
+export async function pedirJuego(grupoId: string) {
+  const { data: edicion, error } = await supabase
+    .from('grupo_ediciones')
+    .select(
+      `id, estado, permite_empate, temporada_id, inicio:jornadas(numero),
+      participantes(id, usuario_id, estado, eliminado_en, usuarios(nick),
+        selecciones(jornada_id, equipo_id, resultado, equipos(nombre_corto), jornadas(numero)))`
+    )
+    .eq('grupo_id', grupoId)
+    .order('created_at', { ascending: false })
+    .limit(1)
+    .maybeSingle();
+  if (error) {
+    return { data: null, error };
+  }
+  if (!edicion) {
+    return { data: { edicion: null, jornada: null }, error: null };
+  }
+
+  const { data: jornada, error: errorJornada } = await supabase
+    .from('jornadas')
+    .select(
+      `id, numero, limite,
+      partidos(id, fecha, hora_confirmada, estado,
+        local:equipos!partidos_local_id_fkey(id, nombre_corto),
+        visitante:equipos!partidos_visitante_id_fkey(id, nombre_corto))`
+    )
+    .eq('temporada_id', edicion.temporada_id)
+    .gte('numero', edicion.inicio.numero)
+    .gt('limite', new Date().toISOString())
+    .order('limite')
+    .order('fecha', { referencedTable: 'partidos' })
+    .limit(1)
+    .maybeSingle();
+  if (errorJornada) {
+    return { data: null, error: errorJornada };
+  }
+  return { data: { edicion, jornada }, error: null };
+}
+
+type Juego = NonNullable<Awaited<ReturnType<typeof pedirJuego>>['data']>;
+export type Edicion = NonNullable<Juego['edicion']>;
+export type Jornada = NonNullable<Juego['jornada']>;
+export type Participante = Edicion['participantes'][number];

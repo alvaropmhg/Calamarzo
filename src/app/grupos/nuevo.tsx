@@ -1,14 +1,12 @@
 import { router } from 'expo-router';
 import type { Metadata } from 'expo-router/server';
 import { useState } from 'react';
-import { Switch, View } from 'react-native';
 
 import { Boton } from '@/components/boton';
 import { Campo } from '@/components/campo';
+import { Interruptor } from '@/components/interruptor';
 import { MensajeError } from '@/components/mensaje-error';
 import { Pantalla } from '@/components/pantalla';
-import { ThemedText } from '@/components/themed-text';
-import { Spacing } from '@/constants/theme';
 import { mensajeDeError } from '@/lib/errores';
 import { supabase } from '@/lib/supabase';
 
@@ -67,15 +65,12 @@ export default function NuevoGrupoScreen() {
         inputMode="numeric"
         maxLength={3}
       />
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: Spacing.three }}>
-        <Switch aria-label="Grupo público" value={publico} onValueChange={setPublico} />
-        <View style={{ flex: 1 }}>
-          <ThemedText type="smallBold">Grupo público</ThemedText>
-          <ThemedText type="small" themeColor="textSecondary">
-            {publico ? 'Cualquiera puede encontrarlo y unirse.' : 'Solo se entra con el código.'}
-          </ThemedText>
-        </View>
-      </View>
+      <Interruptor
+        etiqueta="Grupo público"
+        ayuda={publico ? 'Cualquiera puede encontrarlo y unirse.' : 'Solo se entra con el código.'}
+        value={publico}
+        onValueChange={setPublico}
+      />
       <MensajeError>{error}</MensajeError>
       <Boton titulo={enviando ? 'Creando…' : 'Crear grupo'} disabled={enviando} onPress={crear} />
     </Pantalla>

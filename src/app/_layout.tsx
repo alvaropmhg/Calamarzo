@@ -29,6 +29,7 @@ function Navegacion() {
         <Stack.Screen name="grupos/nuevo" options={{ title: 'Crear grupo' }} />
         <Stack.Screen name="grupos/unirse" options={{ title: 'Unirse a un grupo' }} />
         <Stack.Screen name="grupos/ver" options={{ title: 'Grupo' }} />
+        <Stack.Screen name="grupos/juego" options={{ title: 'Juego' }} />
       </Stack.Protected>
     </Stack>
   );

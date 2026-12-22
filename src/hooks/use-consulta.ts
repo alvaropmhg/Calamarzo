@@ -4,16 +4,17 @@ import { useCallback, useState } from 'react';
 import { mensajeDeError } from '@/lib/errores';
 import { useSesion } from '@/lib/sesion';
 
-type Respuesta<T> = { data: T | null; error: { code?: string; message: string } | null };
+type Respuesta = { data: unknown; error: { code?: string; message: string } | null };
 
 /**
- * Pide datos cada vez que se abre la pantalla, cuando ya hay sesión.
+ * Pide datos cada vez que se abre la pantalla, cuando ya hay sesión, y al llamar a `recargar`.
  * `consulta` debe ser estable: una función de fuera del componente o con useCallback.
  */
-export function useConsulta<T>(consulta: () => PromiseLike<Respuesta<T>>) {
+export function useConsulta<R extends Respuesta>(consulta: () => PromiseLike<R>) {
   const { sesion } = useSesion();
   const usuarioId = sesion?.user.id;
-  const [datos, setDatos] = useState<T | null>(null);
+  const [datos, setDatos] = useState<R['data'] | null>(null);
+  const [version, setVersion] = useState(0);
   const [error, setError] = useState<string | null>(null);
 
   useFocusEffect(
@@ -34,8 +35,12 @@ export function useConsulta<T>(consulta: () => PromiseLike<Respuesta<T>>) {
       return () => {
         vigente = false;
       };
-    }, [consulta, usuarioId])
+      // `version` solo sirve para repetir la consulta.
+      // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [consulta, usuarioId, version])
   );
 
-  return { datos, error };
+  const recargar = useCallback(() => setVersion((v) => v + 1), []);
+
+  return { datos, error, recargar };
 }

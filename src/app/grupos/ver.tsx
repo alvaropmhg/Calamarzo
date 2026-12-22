@@ -3,6 +3,7 @@ import type { Metadata } from 'expo-router/server';
 import { useCallback, useState } from 'react';
 
 import { Boton } from '@/components/boton';
+import { Interruptor } from '@/components/interruptor';
 import { MensajeError } from '@/components/mensaje-error';
 import { Pantalla } from '@/components/pantalla';
 import { Tarjeta } from '@/components/tarjeta';
@@ -22,19 +23,39 @@ export default function GrupoScreen() {
   const [confirmando, setConfirmando] = useState(false);
   const [saliendo, setSaliendo] = useState(false);
   const [errorSalir, setErrorSalir] = useState<string | null>(null);
+  const [valeEmpate, setValeEmpate] = useState(false);
+  const [empezando, setEmpezando] = useState(false);
+  const [errorEmpezar, setErrorEmpezar] = useState<string | null>(null);
 
   const pedirGrupo = useCallback(
     () =>
       supabase
         .from('grupos')
         .select(
-          'id, nombre, descripcion, codigo, max_participantes, miembros_grupo(usuario_id, rol, usuarios(nick))'
+          'id, nombre, descripcion, codigo, max_participantes, miembros_grupo(usuario_id, rol, usuarios(nick)), grupo_ediciones(id)'
         )
         .eq('id', id)
         .order('fecha_union', { referencedTable: 'miembros_grupo' }),
     [id]
   );
   const { datos, error } = useConsulta(pedirGrupo);
+
+  const abrirJuego = () => router.push({ pathname: '/grupos/juego', params: { id } });
+
+  async function empezar() {
+    setErrorEmpezar(null);
+    setEmpezando(true);
+    const { error: fallo } = await supabase.rpc('empezar_edicion', {
+      p_grupo_id: id,
+      p_permite_empate: valeEmpate,
+    });
+    setEmpezando(false);
+    if (fallo) {
+      setErrorEmpezar(mensajeDeError(fallo));
+      return;
+    }
+    abrirJuego();
+  }
 
   async function salir() {
     if (!sesion) {
@@ -77,12 +98,46 @@ export default function GrupoScreen() {
     );
   }
 
+  const administro = grupo.miembros_grupo.some(
+    (miembro) => miembro.usuario_id === sesion?.user.id && miembro.rol === 'admin'
+  );
+
   return (
     <Pantalla>
       <ThemedText type="subtitle" role="heading" aria-level={1}>
         {grupo.nombre}
       </ThemedText>
       {grupo.descripcion !== '' && <ThemedText>{grupo.descripcion}</ThemedText>}
+      {grupo.grupo_ediciones.length > 0 ? (
+        <Boton titulo="Ir al juego" onPress={abrirJuego} />
+      ) : administro ? (
+        <Tarjeta titulo="Empezar el juego">
+          <ThemedText themeColor="textSecondary">
+            Empieza en la próxima jornada de LaLiga. Quien entre en el grupo antes de que cierre esa
+            jornada también jugará.
+          </ThemedText>
+          <Interruptor
+            etiqueta="El empate también vale"
+            ayuda={
+              valeEmpate
+                ? 'Se sigue si el equipo gana o empata.'
+                : 'Solo se sigue si el equipo gana.'
+            }
+            value={valeEmpate}
+            onValueChange={setValeEmpate}
+          />
+          <MensajeError>{errorEmpezar}</MensajeError>
+          <Boton
+            titulo={empezando ? 'Empezando…' : 'Empezar el juego'}
+            disabled={empezando}
+            onPress={empezar}
+          />
+        </Tarjeta>
+      ) : (
+        <ThemedText themeColor="textSecondary">
+          El juego empezará cuando lo decida quien administra el grupo.
+        </ThemedText>
+      )}
       <Tarjeta titulo="Código para invitar">
         <ThemedText type="subtitle" selectable>
           {grupo.codigo}

@@ -7,6 +7,76 @@ export type Database = {
   };
   public: {
     Tables: {
+      equipos: {
+        Row: {
+          id: number;
+          nombre: string;
+          nombre_corto: string;
+        };
+        Insert: {
+          id: number;
+          nombre: string;
+          nombre_corto: string;
+        };
+        Update: {
+          id?: number;
+          nombre?: string;
+          nombre_corto?: string;
+        };
+        Relationships: [];
+      };
+      grupo_ediciones: {
+        Row: {
+          created_at: string;
+          estado: string;
+          grupo_id: string;
+          id: string;
+          jornada_inicio_id: number;
+          permite_empate: boolean;
+          temporada_id: number;
+        };
+        Insert: {
+          created_at?: string;
+          estado?: string;
+          grupo_id: string;
+          id?: string;
+          jornada_inicio_id: number;
+          permite_empate: boolean;
+          temporada_id: number;
+        };
+        Update: {
+          created_at?: string;
+          estado?: string;
+          grupo_id?: string;
+          id?: string;
+          jornada_inicio_id?: number;
+          permite_empate?: boolean;
+          temporada_id?: number;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'grupo_ediciones_grupo_id_fkey';
+            columns: ['grupo_id'];
+            isOneToOne: false;
+            referencedRelation: 'grupos';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'grupo_ediciones_jornada_inicio_id_fkey';
+            columns: ['jornada_inicio_id'];
+            isOneToOne: false;
+            referencedRelation: 'jornadas';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'grupo_ediciones_temporada_id_fkey';
+            columns: ['temporada_id'];
+            isOneToOne: false;
+            referencedRelation: 'temporadas';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
       grupos: {
         Row: {
           codigo: string;
@@ -48,6 +118,50 @@ export type Database = {
           },
         ];
       };
+      jornadas: {
+        Row: {
+          id: number;
+          limite: string | null;
+          numero: number;
+          temporada_id: number;
+        };
+        Insert: {
+          id?: never;
+          limite?: string | null;
+          numero: number;
+          temporada_id: number;
+        };
+        Update: {
+          id?: never;
+          limite?: string | null;
+          numero?: number;
+          temporada_id?: number;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'jornadas_temporada_id_fkey';
+            columns: ['temporada_id'];
+            isOneToOne: false;
+            referencedRelation: 'temporadas';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      ligas: {
+        Row: {
+          codigo: string;
+          nombre: string;
+        };
+        Insert: {
+          codigo: string;
+          nombre: string;
+        };
+        Update: {
+          codigo?: string;
+          nombre?: string;
+        };
+        Relationships: [];
+      };
       miembros_grupo: {
         Row: {
           fecha_union: string;
@@ -84,6 +198,178 @@ export type Database = {
           },
         ];
       };
+      participantes: {
+        Row: {
+          edicion_id: string;
+          eliminado_en: number | null;
+          estado: string;
+          id: string;
+          usuario_id: string;
+        };
+        Insert: {
+          edicion_id: string;
+          eliminado_en?: number | null;
+          estado?: string;
+          id?: string;
+          usuario_id: string;
+        };
+        Update: {
+          edicion_id?: string;
+          eliminado_en?: number | null;
+          estado?: string;
+          id?: string;
+          usuario_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'participantes_edicion_id_fkey';
+            columns: ['edicion_id'];
+            isOneToOne: false;
+            referencedRelation: 'grupo_ediciones';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'participantes_usuario_id_fkey';
+            columns: ['usuario_id'];
+            isOneToOne: false;
+            referencedRelation: 'usuarios';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      partidos: {
+        Row: {
+          estado: string;
+          fecha: string;
+          goles_local: number | null;
+          goles_visitante: number | null;
+          hora_confirmada: boolean;
+          id: number;
+          jornada_id: number;
+          local_id: number;
+          visitante_id: number;
+        };
+        Insert: {
+          estado: string;
+          fecha: string;
+          goles_local?: number | null;
+          goles_visitante?: number | null;
+          hora_confirmada: boolean;
+          id: number;
+          jornada_id: number;
+          local_id: number;
+          visitante_id: number;
+        };
+        Update: {
+          estado?: string;
+          fecha?: string;
+          goles_local?: number | null;
+          goles_visitante?: number | null;
+          hora_confirmada?: boolean;
+          id?: number;
+          jornada_id?: number;
+          local_id?: number;
+          visitante_id?: number;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'partidos_jornada_id_fkey';
+            columns: ['jornada_id'];
+            isOneToOne: false;
+            referencedRelation: 'jornadas';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'partidos_local_id_fkey';
+            columns: ['local_id'];
+            isOneToOne: false;
+            referencedRelation: 'equipos';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'partidos_visitante_id_fkey';
+            columns: ['visitante_id'];
+            isOneToOne: false;
+            referencedRelation: 'equipos';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      selecciones: {
+        Row: {
+          equipo_id: number;
+          fecha_eleccion: string;
+          jornada_id: number;
+          participante_id: string;
+          resultado: string;
+        };
+        Insert: {
+          equipo_id: number;
+          fecha_eleccion?: string;
+          jornada_id: number;
+          participante_id: string;
+          resultado?: string;
+        };
+        Update: {
+          equipo_id?: number;
+          fecha_eleccion?: string;
+          jornada_id?: number;
+          participante_id?: string;
+          resultado?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'selecciones_equipo_id_fkey';
+            columns: ['equipo_id'];
+            isOneToOne: false;
+            referencedRelation: 'equipos';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'selecciones_jornada_id_fkey';
+            columns: ['jornada_id'];
+            isOneToOne: false;
+            referencedRelation: 'jornadas';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'selecciones_participante_id_fkey';
+            columns: ['participante_id'];
+            isOneToOne: false;
+            referencedRelation: 'participantes';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      temporadas: {
+        Row: {
+          fecha_fin: string;
+          fecha_inicio: string;
+          id: number;
+          liga: string;
+        };
+        Insert: {
+          fecha_fin: string;
+          fecha_inicio: string;
+          id: number;
+          liga: string;
+        };
+        Update: {
+          fecha_fin?: string;
+          fecha_inicio?: string;
+          id?: number;
+          liga?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'temporadas_liga_fkey';
+            columns: ['liga'];
+            isOneToOne: false;
+            referencedRelation: 'ligas';
+            referencedColumns: ['codigo'];
+          },
+        ];
+      };
       usuarios: {
         Row: { created_at: string; id: string; nick: string };
         Insert: { created_at?: string; id: string; nick: string };
@@ -100,6 +386,14 @@ export type Database = {
           p_nombre: string;
           p_tipo: string;
         };
+        Returns: string;
+      };
+      elegir_equipo: {
+        Args: { p_edicion_id: string; p_equipo_id: number };
+        Returns: undefined;
+      };
+      empezar_edicion: {
+        Args: { p_grupo_id: string; p_permite_empate: boolean };
         Returns: string;
       };
       grupos_publicos: {
