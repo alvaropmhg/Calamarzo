@@ -1,13 +1,15 @@
+import { router } from 'expo-router';
 import type { Metadata } from 'expo-router/server';
 import { useState } from 'react';
 import { Platform } from 'react-native';
 
 import { Boton } from '@/components/boton';
 import { Campo } from '@/components/campo';
+import { Vacio } from '@/components/estado';
 import { MensajeError } from '@/components/mensaje-error';
 import { Pantalla } from '@/components/pantalla';
-import { ThemedText } from '@/components/themed-text';
 import { mensajeDeError } from '@/lib/errores';
+import { revisarNick } from '@/lib/nick';
 import { supabase } from '@/lib/supabase';
 
 export function generateMetadata(): Metadata {
@@ -24,9 +26,9 @@ export default function RegistroScreen() {
 
   async function registrar() {
     const nickLimpio = nick.trim();
-    // La base de datos aplica la misma regla.
-    if (!/^[\p{L}\p{N}_.-]{3,20}$/u.test(nickLimpio)) {
-      setError('El nick debe tener de 3 a 20 letras, números, puntos o guiones, sin espacios.');
+    const problema = revisarNick(nickLimpio);
+    if (problema) {
+      setError(problema);
       return;
     }
     if (password.length < 8) {
@@ -59,17 +61,18 @@ export default function RegistroScreen() {
 
   if (emailPendiente) {
     return (
-      <Pantalla>
-        <ThemedText type="subtitle">Confirma tu email</ThemedText>
-        <ThemedText themeColor="textSecondary">
-          Hemos enviado un enlace a {emailPendiente}. Ábrelo para activar tu cuenta.
-        </ThemedText>
+      <Pantalla estrecha>
+        <Vacio
+          icono="enviar"
+          titulo="Confirma tu email"
+          texto={`Hemos enviado un enlace a ${emailPendiente}. Ábrelo para activar tu cuenta.`}
+        />
       </Pantalla>
     );
   }
 
   return (
-    <Pantalla>
+    <Pantalla estrecha>
       <Campo
         etiqueta="Nick"
         ayuda="Es el nombre que verán los demás jugadores."
@@ -100,9 +103,10 @@ export default function RegistroScreen() {
       <MensajeError>{error}</MensajeError>
       <Boton
         titulo={enviando ? 'Creando cuenta…' : 'Crear cuenta'}
-        disabled={enviando}
+        cargando={enviando}
         onPress={registrar}
       />
+      <Boton titulo="Ya tengo cuenta" tipo="secundario" onPress={() => router.replace('/entrar')} />
     </Pantalla>
   );
 }

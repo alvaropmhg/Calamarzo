@@ -12,13 +12,13 @@ export function ConFoto({
 }: PropsWithChildren<{ uri?: string; nombre: string }>) {
   return (
     <View style={styles.fila}>
-      <Foto uri={uri} nombre={nombre} />
+      <Foto uri={uri} nombre={nombre} lado={40} />
       <View style={styles.texto}>{children}</View>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  fila: { flexDirection: 'row', alignItems: 'center', gap: Spacing.two },
+  fila: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: Spacing.three - Spacing.one },
   texto: { flex: 1 },
 });

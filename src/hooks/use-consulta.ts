@@ -2,6 +2,7 @@ import { useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
 
 import { mensajeDeError } from '@/lib/errores';
+import { memoria } from '@/lib/memoria';
 import { useSesion } from '@/lib/sesion';
 
 type Respuesta = { data: unknown; error: { code?: string; message: string } | null };
@@ -9,11 +10,12 @@ type Respuesta = { data: unknown; error: { code?: string; message: string } | nu
 /**
  * Pide datos cada vez que se abre la pantalla, cuando ya hay sesión, y al llamar a `recargar`.
  * `consulta` debe ser estable: una función de fuera del componente o con useCallback.
+ * `clave` identifica los datos, para enseñar los últimos mientras llegan los nuevos.
  */
-export function useConsulta<R extends Respuesta>(consulta: () => PromiseLike<R>) {
+export function useConsulta<R extends Respuesta>(consulta: () => PromiseLike<R>, clave: string) {
   const { sesion } = useSesion();
   const usuarioId = sesion?.user.id;
-  const [datos, setDatos] = useState<R['data'] | null>(null);
+  const [recibidos, setRecibidos] = useState<{ clave: string; datos: R['data'] } | null>(null);
   const [version, setVersion] = useState(0);
   const [error, setError] = useState<string | null>(null);
 
@@ -29,7 +31,8 @@ export function useConsulta<R extends Respuesta>(consulta: () => PromiseLike<R>)
         }
         setError(respuesta.error ? mensajeDeError(respuesta.error) : null);
         if (!respuesta.error) {
-          setDatos(respuesta.data);
+          memoria.set(clave, respuesta.data);
+          setRecibidos({ clave, datos: respuesta.data });
         }
       });
       return () => {
@@ -37,10 +40,12 @@ export function useConsulta<R extends Respuesta>(consulta: () => PromiseLike<R>)
       };
       // `version` solo sirve para repetir la consulta.
       // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [consulta, usuarioId, version])
+    }, [consulta, clave, usuarioId, version])
   );
 
   const recargar = useCallback(() => setVersion((v) => v + 1), []);
 
+  const datos: R['data'] | null =
+    recibidos?.clave === clave ? recibidos.datos : ((memoria.get(clave) as R['data']) ?? null);
   return { datos, error, recargar };
 }

@@ -1,0 +1,131 @@
+import { router, Stack, useLocalSearchParams } from 'expo-router';
+import type { Metadata } from 'expo-router/server';
+import { useCallback } from 'react';
+import { Pressable, StyleSheet, View } from 'react-native';
+
+import { Cargando, Vacio } from '@/components/estado';
+import { Foto } from '@/components/foto';
+import { Icono } from '@/components/icono';
+import { MensajeError } from '@/components/mensaje-error';
+import { Pantalla } from '@/components/pantalla';
+import { SeccionChat } from '@/components/seccion-chat';
+import { SeccionClasificacion } from '@/components/seccion-clasificacion';
+import { SeccionGrupo } from '@/components/seccion-grupo';
+import { SeccionJuego } from '@/components/seccion-juego';
+import { Segmentos } from '@/components/segmentos';
+import { ThemedText } from '@/components/themed-text';
+import { Spacing } from '@/constants/theme';
+import { useConsulta } from '@/hooks/use-consulta';
+import { useFotos } from '@/hooks/use-fotos';
+import { rutaFoto } from '@/lib/fotos';
+import { pedirGrupo } from '@/lib/grupos';
+import { useSesion } from '@/lib/sesion';
+
+export function generateMetadata(): Metadata {
+  return { title: 'Grupo | Última Ronda' };
+}
+
+const SECCIONES = [
+  { id: 'juego', titulo: 'Juego', icono: 'listo' },
+  { id: 'clasificacion', titulo: 'Ranking', icono: 'trofeo' },
+  { id: 'chat', titulo: 'Chat', icono: 'chat' },
+  { id: 'grupo', titulo: 'Grupo', icono: 'grupos' },
+] as const;
+
+type Seccion = (typeof SECCIONES)[number]['id'];
+
+export default function GrupoScreen() {
+  const { id = '', seccion } = useLocalSearchParams<{ id?: string; seccion?: string }>();
+  const { sesion } = useSesion();
+  const pedir = useCallback(() => pedirGrupo(id), [id]);
+  const { datos: grupos, error, recargar } = useConsulta(pedir, `grupo:${id}`);
+  const grupo = grupos?.[0];
+  const rutaGrupo = rutaFoto('grupos', id);
+  const { fotos } = useFotos(
+    grupo ? [rutaGrupo, ...grupo.miembros_grupo.map((m) => rutaFoto('usuarios', m.usuario_id))] : []
+  );
+
+  if (!grupo) {
+    return (
+      <Pantalla>
+        {error ? (
+          <MensajeError>{error}</MensajeError>
+        ) : grupos ? (
+          <Vacio
+            icono="grupos"
+            titulo="No encontramos este grupo"
+            texto="No existe o no formas parte de él."
+          />
+        ) : (
+          <Cargando />
+        )}
+      </Pantalla>
+    );
+  }
+
+  const administro = grupo.miembros_grupo.some(
+    (miembro) => miembro.usuario_id === sesion?.user.id && miembro.rol === 'admin'
+  );
+  // La sección va en la dirección, para no perderla al recargar la página.
+  const actual: Seccion = SECCIONES.find((s) => s.id === seccion)?.id ?? 'juego';
+
+  return (
+    <View style={styles.pagina}>
+      <Stack.Screen
+        options={{
+          title: grupo.nombre,
+          headerTitle: () => (
+            <View style={styles.titulo}>
+              <Foto uri={fotos[rutaGrupo]} nombre={grupo.nombre} />
+              <ThemedText
+                type="heading"
+                role="heading"
+                aria-level={1}
+                themeColor="onInk"
+                numberOfLines={1}
+                style={styles.nombre}>
+                {grupo.nombre}
+              </ThemedText>
+            </View>
+          ),
+          headerRight: administro
+            ? () => (
+                <Pressable
+                  role="button"
+                  aria-label="Ajustes del grupo"
+                  hitSlop={Spacing.two}
+                  style={styles.ajustes}
+                  onPress={() => router.push({ pathname: '/grupos/ajustes', params: { id } })}>
+                  <Icono nombre="ajustes" color="onInk" />
+                </Pressable>
+              )
+            : undefined,
+        }}
+      />
+      <Segmentos
+        opciones={[...SECCIONES]}
+        actual={actual}
+        onCambiar={(nueva) => router.setParams({ seccion: nueva })}
+      />
+      {actual === 'juego' && (
+        <SeccionJuego grupoId={id} administro={administro} fotos={fotos} onEmpezado={recargar} />
+      )}
+      {actual === 'clasificacion' && <SeccionClasificacion grupo={grupo} fotos={fotos} />}
+      {actual === 'chat' && <SeccionChat grupoId={id} administro={administro} />}
+      {actual === 'grupo' && <SeccionGrupo grupo={grupo} fotos={fotos} />}
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  pagina: { flex: 1 },
+  titulo: { flexDirection: 'row', alignItems: 'center', gap: Spacing.two, maxWidth: 240 },
+  nombre: { flexShrink: 1 },
+  ajustes: {
+    width: 44,
+    height: 44,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginRight: Spacing.two,
+  },
+});

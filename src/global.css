@@ -7,3 +7,47 @@
   --font-rounded: 'SF Pro Rounded', 'Hiragino Maru Gothic ProN', Meiryo, 'MS PGothic', sans-serif;
   --font-serif: Georgia, 'Times New Roman', serif;
 }
+
+/* Solo web: respuesta al pasar el ratón, al usar el teclado y al cambiar de pantalla. */
+[role='button'],
+[role='tab'],
+a {
+  transition:
+    background-color 0.15s ease,
+    border-color 0.15s ease,
+    opacity 0.15s ease,
+    transform 0.1s ease;
+}
+
+[role='button']:not([aria-disabled='true']):hover,
+[role='tab']:hover {
+  filter: brightness(0.95);
+}
+
+:focus-visible {
+  outline: 2px solid #6f9d12;
+  outline-offset: 2px;
+}
+
+[data-entrada='true'] {
+  animation: entrada 0.22s ease-out;
+}
+
+@keyframes entrada {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [role='button'],
+  [role='tab'],
+  a {
+    transition: none;
+  }
+
+  [data-entrada='true'] {
+    animation: none;
+  }
+}

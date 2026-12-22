@@ -1,22 +1,35 @@
 import type { PropsWithChildren } from 'react';
-import { StyleSheet } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
 import { ThemedText } from '@/components/themed-text';
-import { ThemedView } from '@/components/themed-view';
-import { Spacing } from '@/constants/theme';
+import { Radio, Spacing } from '@/constants/theme';
+import { useTheme } from '@/hooks/use-theme';
 
-export function Tarjeta({ titulo, children }: PropsWithChildren<{ titulo: string }>) {
+type TarjetaProps = PropsWithChildren<{ titulo?: string }>;
+
+export function Tarjeta({ titulo, children }: TarjetaProps) {
+  const theme = useTheme();
   return (
-    <ThemedView type="backgroundElement" style={styles.tarjeta}>
-      <ThemedText role="heading" aria-level={2} style={styles.titulo}>
-        {titulo}
-      </ThemedText>
+    <View
+      style={[
+        styles.tarjeta,
+        { backgroundColor: theme.backgroundElement, borderColor: theme.border },
+      ]}>
+      {titulo && (
+        <ThemedText type="heading" role="heading" aria-level={2}>
+          {titulo}
+        </ThemedText>
+      )}
       {children}
-    </ThemedView>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
-  tarjeta: { padding: Spacing.four, borderRadius: Spacing.three, gap: Spacing.two },
-  titulo: { fontSize: 18, fontWeight: 700 },
+  tarjeta: {
+    padding: Spacing.three + Spacing.one,
+    borderRadius: Radio.grande,
+    borderWidth: 1,
+    gap: Spacing.three - Spacing.one,
+  },
 });

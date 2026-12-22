@@ -1,6 +1,5 @@
-import { useFocusEffect, useLocalSearchParams } from 'expo-router';
+import { useFocusEffect } from 'expo-router';
 import { useHeaderHeight } from 'expo-router/react-navigation';
-import type { Metadata } from 'expo-router/server';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   KeyboardAvoidingView,
@@ -10,14 +9,13 @@ import {
   View,
   type ScrollViewInstance,
 } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Boton } from '@/components/boton';
+import { Cargando, Vacio } from '@/components/estado';
 import { MensajeChat } from '@/components/mensaje-chat';
 import { MensajeError } from '@/components/mensaje-error';
 import { Pantalla } from '@/components/pantalla';
-import { ThemedText } from '@/components/themed-text';
-import { MaxContentWidth, Spacing } from '@/constants/theme';
+import { MaxContentWidth, Radio, Spacing } from '@/constants/theme';
 import { useConsulta } from '@/hooks/use-consulta';
 import { useFotos } from '@/hooks/use-fotos';
 import { useTheme } from '@/hooks/use-theme';
@@ -27,18 +25,14 @@ import { rutaFoto } from '@/lib/fotos';
 import { useSesion } from '@/lib/sesion';
 import { supabase } from '@/lib/supabase';
 
-export function generateMetadata(): Metadata {
-  return { title: 'Chat | Última Ronda' };
-}
-
 const TANDA = 50;
 
-export default function ChatScreen() {
-  const { id = '' } = useLocalSearchParams<{ id?: string }>();
+type SeccionChatProps = { grupoId: string; administro: boolean };
+
+export function SeccionChat({ grupoId, administro }: SeccionChatProps) {
   const { sesion } = useSesion();
   const usuarioId = sesion?.user.id ?? '';
   const theme = useTheme();
-  const insets = useSafeAreaInsets();
   const altoCabecera = useHeaderHeight();
   const lista = useRef<ScrollViewInstance>(null);
   const [cuantos, setCuantos] = useState(TANDA);
@@ -46,15 +40,15 @@ export default function ChatScreen() {
   const [enviando, setEnviando] = useState(false);
   const [errorEnviar, setErrorEnviar] = useState<string | null>(null);
 
-  const pedir = useCallback(() => pedirChat(id, usuarioId, cuantos), [id, usuarioId, cuantos]);
-  const { datos, error, recargar } = useConsulta(pedir);
+  const pedir = useCallback(() => pedirChat(grupoId, cuantos), [grupoId, cuantos]);
+  const { datos, error, recargar } = useConsulta(pedir, `chat:${grupoId}`);
   const autores = [...new Set(datos?.mensajes.map((m) => m.usuario_id))].sort();
   const { fotos } = useFotos(autores.map((autor) => rutaFoto('usuarios', autor)));
 
   useFocusEffect(
     useCallback(
-      () => (usuarioId ? escucharChat(id, recargar) : undefined),
-      [id, usuarioId, recargar]
+      () => (usuarioId ? escucharChat(grupoId, recargar) : undefined),
+      [grupoId, usuarioId, recargar]
     )
   );
 
@@ -74,7 +68,7 @@ export default function ChatScreen() {
     setEnviando(true);
     const { error: fallo } = await supabase
       .from('mensajes')
-      .insert({ grupo_id: id, usuario_id: usuarioId, texto: texto.trim() });
+      .insert({ grupo_id: grupoId, usuario_id: usuarioId, texto: texto.trim() });
     setEnviando(false);
     if (fallo) {
       setErrorEnviar(mensajeDeError(fallo));
@@ -94,19 +88,10 @@ export default function ChatScreen() {
     }
   }
 
-  if (!datos?.miembro) {
-    return (
-      <Pantalla>
-        <MensajeError>{error}</MensajeError>
-        {!error && (
-          <ThemedText themeColor="textSecondary">
-            {datos ? 'Este grupo no existe o no formas parte de él.' : 'Cargando…'}
-          </ThemedText>
-        )}
-      </Pantalla>
-    );
+  if (!datos) {
+    return <Pantalla>{error ? <MensajeError>{error}</MensajeError> : <Cargando />}</Pantalla>;
   }
-  const { miembro, mensajes, hayAnteriores } = datos;
+  const { mensajes, hayAnteriores } = datos;
 
   return (
     <KeyboardAvoidingView
@@ -119,20 +104,19 @@ export default function ChatScreen() {
         keyboardShouldPersistTaps="handled"
         contentContainerStyle={styles.contenido}>
         <View style={styles.columna}>
-          <ThemedText role="heading" aria-level={1} type="smallBold">
-            {miembro.grupos.nombre}
-          </ThemedText>
           {hayAnteriores && (
             <Boton
               titulo="Ver mensajes anteriores"
-              secundario
+              tipo="secundario"
               onPress={() => setCuantos(cuantos + TANDA)}
             />
           )}
           {mensajes.length === 0 && (
-            <ThemedText themeColor="textSecondary">
-              Todavía no hay mensajes. Escribe el primero.
-            </ThemedText>
+            <Vacio
+              icono="chat"
+              titulo="Todavía no hay mensajes"
+              texto="Escribe el primero. Solo lo verá la gente del grupo."
+            />
           )}
           {mensajes.map((mensaje) => {
             const esMio = mensaje.usuario_id === usuarioId;
@@ -142,7 +126,7 @@ export default function ChatScreen() {
                 mensaje={mensaje}
                 esMio={esMio}
                 foto={fotos[rutaFoto('usuarios', mensaje.usuario_id)]}
-                onBorrar={esMio || miembro.rol === 'admin' ? () => borrar(mensaje.id) : undefined}
+                onBorrar={esMio || administro ? () => borrar(mensaje.id) : undefined}
               />
             );
           })}
@@ -151,7 +135,7 @@ export default function ChatScreen() {
       <View
         style={[
           styles.pie,
-          { borderColor: theme.backgroundSelected, paddingBottom: insets.bottom + Spacing.two },
+          { borderColor: theme.border, backgroundColor: theme.backgroundElement },
         ]}>
         <View style={styles.columna}>
           <MensajeError>{errorEnviar ?? error}</MensajeError>
@@ -166,9 +150,18 @@ export default function ChatScreen() {
               submitBehavior="submit"
               returnKeyType="send"
               onSubmitEditing={enviar}
-              style={[styles.entrada, { color: theme.text, borderColor: theme.textSecondary }]}
+              style={[
+                styles.entrada,
+                { color: theme.text, backgroundColor: theme.background, borderColor: theme.border },
+              ]}
             />
-            <Boton titulo="Enviar" disabled={enviando || !texto.trim()} onPress={enviar} />
+            <Boton
+              titulo="Enviar"
+              icono="enviar"
+              soloIcono
+              disabled={enviando || !texto.trim()}
+              onPress={enviar}
+            />
           </View>
         </View>
       </View>
@@ -184,7 +177,7 @@ const styles = StyleSheet.create({
   pie: {
     alignItems: 'center',
     borderTopWidth: 1,
-    paddingTop: Spacing.two,
+    paddingVertical: Spacing.two,
     paddingHorizontal: Spacing.three,
   },
   escribir: { flexDirection: 'row', gap: Spacing.two },
@@ -193,7 +186,7 @@ const styles = StyleSheet.create({
     minWidth: 0,
     minHeight: 48,
     borderWidth: 1,
-    borderRadius: Spacing.three,
+    borderRadius: Radio.medio,
     paddingHorizontal: Spacing.three,
     // Con menos de 16, el iPhone amplía la página al escribir.
     fontSize: 16,

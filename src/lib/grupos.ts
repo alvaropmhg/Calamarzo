@@ -1,0 +1,28 @@
+import { supabase } from '@/lib/supabase';
+
+/** Lo que se escribe en el formulario de un grupo. */
+export type DatosGrupo = { nombre: string; descripcion: string; maximo: string; publico: boolean };
+
+/** La base de datos aplica los mismos límites. Devuelve un mensaje si algo no vale. */
+export function revisarGrupo({ nombre, maximo }: DatosGrupo) {
+  const max = Number(maximo);
+  if (nombre.trim().length < 3) {
+    return 'El nombre debe tener al menos 3 letras.';
+  }
+  if (!Number.isInteger(max) || max < 2 || max > 500) {
+    return 'El máximo de jugadores debe estar entre 2 y 500.';
+  }
+  return null;
+}
+
+/** Pide un grupo con sus miembros. La lista llega vacía si no existe o no soy miembro. */
+export const pedirGrupo = (id: string) =>
+  supabase
+    .from('grupos')
+    .select(
+      'id, nombre, descripcion, tipo, codigo, max_participantes, miembros_grupo(usuario_id, rol, usuarios(nick)), grupo_ediciones(estado)'
+    )
+    .eq('id', id)
+    .order('fecha_union', { referencedTable: 'miembros_grupo' });
+
+export type Grupo = NonNullable<Awaited<ReturnType<typeof pedirGrupo>>['data']>[number];

@@ -1,32 +1,57 @@
-/**
- * Below are the colors that are used in the app. The colors are defined in the light and dark mode.
- * There are many other ways to style your app. For example, [Nativewind](https://www.nativewind.dev/), [Tamagui](https://tamagui.dev/), [unistyles](https://unistyl.es/), etc.
- */
+/** Colores, letras y espacios de toda la app. Cambiar aquí el estilo lo cambia en todas partes. */
 
 import '@/global.css';
 
 import { Platform } from 'react-native';
 
+/** Cabecera, menú y bloques destacados: iguales en el modo claro y en el oscuro. */
+const marca = {
+  ink: '#10160C',
+  inkBorder: '#2A3322',
+  onInk: '#F6F9F1',
+  onInkSecondary: '#AEB8A3',
+  primary: '#BDF22C',
+  onPrimary: '#10160C',
+} as const;
+
 export const Colors = {
   light: {
-    text: '#000000',
-    background: '#ffffff',
-    backgroundElement: '#F0F0F3',
-    backgroundSelected: '#E0E1E6',
-    textSecondary: '#60646C',
+    ...marca,
+    text: '#12180E',
+    textSecondary: '#59624F',
+    background: '#F3F5EF',
+    backgroundElement: '#FFFFFF',
+    backgroundSelected: '#E7EBE0',
+    border: '#DBE0D3',
+    // El lima no se lee sobre blanco: este es para textos e iconos.
+    accent: '#456900',
+    primarySoft: '#EAF9C3',
+    gold: '#7A5700',
+    goldSoft: '#FBEFCB',
     error: '#B3261E',
+    errorSoft: '#FBE4E1',
   },
   dark: {
-    text: '#ffffff',
-    background: '#000000',
-    backgroundElement: '#212225',
-    backgroundSelected: '#2E3135',
-    textSecondary: '#B0B4BA',
+    ...marca,
+    text: '#F6F9F1',
+    textSecondary: '#AEB8A3',
+    background: '#0A0E07',
+    backgroundElement: '#171E12',
+    backgroundSelected: '#273020',
+    border: '#2A3322',
+    accent: '#BDF22C',
+    primarySoft: '#26350C',
+    gold: '#F2CE6B',
+    goldSoft: '#3A2F12',
     error: '#FFB4AB',
+    errorSoft: '#43201D',
   },
 } as const;
 
 export type ThemeColor = keyof typeof Colors.light & keyof typeof Colors.dark;
+
+/** Letra de los títulos y marcadores. Se carga en el diseño raíz. */
+export const FuenteTitulo = 'BarlowCondensed_800ExtraBold';
 
 export const Fonts = Platform.select({
   ios: {
@@ -63,5 +88,6 @@ export const Spacing = {
   six: 64,
 } as const;
 
-export const BottomTabInset = Platform.select({ ios: 50, android: 80 }) ?? 0;
-export const MaxContentWidth = 800;
+export const Radio = { pequeno: 10, medio: 14, grande: 20 } as const;
+
+export const MaxContentWidth = 720;

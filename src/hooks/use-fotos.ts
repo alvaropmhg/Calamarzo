@@ -8,6 +8,6 @@ export function useFotos(rutas: string[]) {
   // Un texto, para que la consulta solo cambie si cambian las rutas.
   const clave = rutas.join(',');
   const pedir = useCallback(() => pedirFotos(clave ? clave.split(',') : []), [clave]);
-  const { datos, recargar } = useConsulta(pedir);
+  const { datos, recargar } = useConsulta(pedir, `fotos:${clave}`);
   return { fotos: datos ?? {}, recargar };
 }

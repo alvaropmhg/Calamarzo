@@ -2,9 +2,11 @@ import { router } from 'expo-router';
 import type { Metadata } from 'expo-router/server';
 import { useState } from 'react';
 
+import { useAviso } from '@/components/aviso';
 import { Boton } from '@/components/boton';
 import { Campo } from '@/components/campo';
 import { ConFoto } from '@/components/con-foto';
+import { Cargando } from '@/components/estado';
 import { MensajeError } from '@/components/mensaje-error';
 import { Pantalla } from '@/components/pantalla';
 import { Tarjeta } from '@/components/tarjeta';
@@ -25,7 +27,8 @@ const porCodigo = (codigo: string) => supabase.rpc('unirse_con_codigo', { p_codi
 const porId = (id: string) => supabase.rpc('unirse_a_grupo_publico', { p_grupo_id: id });
 
 export default function UnirseScreen() {
-  const { datos: publicos, error: errorPublicos } = useConsulta(pedirPublicos);
+  const avisar = useAviso();
+  const { datos: publicos, error: errorPublicos } = useConsulta(pedirPublicos, 'publicos');
   const { fotos } = useFotos(publicos?.map((grupo) => rutaFoto('grupos', grupo.id)) ?? []);
   const [codigo, setCodigo] = useState('');
   const [error, setError] = useState<string | null>(null);
@@ -40,6 +43,7 @@ export default function UnirseScreen() {
       setError(mensajeDeError(fallo));
       return;
     }
+    avisar('Ya estás en el grupo');
     router.replace({ pathname: '/grupos/ver', params: { id } });
   }
 
@@ -47,24 +51,28 @@ export default function UnirseScreen() {
 
   return (
     <Pantalla>
-      <Campo
-        etiqueta="Código del grupo"
-        value={codigo}
-        onChangeText={setCodigo}
-        autoCapitalize="characters"
-        autoCorrect={false}
-        onSubmitEditing={unirseConCodigo}
-      />
+      <Tarjeta titulo="Tengo un código">
+        <Campo
+          etiqueta="Código del grupo"
+          ayuda="Son 8 letras y números. Te lo da alguien del grupo."
+          value={codigo}
+          onChangeText={setCodigo}
+          autoCapitalize="characters"
+          autoCorrect={false}
+          onSubmitEditing={unirseConCodigo}
+        />
+        <Boton
+          titulo="Unirse con código"
+          disabled={enviando || !codigo.trim()}
+          onPress={unirseConCodigo}
+        />
+      </Tarjeta>
       <MensajeError>{error}</MensajeError>
-      <Boton
-        titulo="Unirse con código"
-        disabled={enviando || !codigo.trim()}
-        onPress={unirseConCodigo}
-      />
-      <ThemedText role="heading" aria-level={2} type="subtitle">
+      <ThemedText role="heading" aria-level={2} type="heading">
         Grupos públicos
       </ThemedText>
       <MensajeError>{errorPublicos}</MensajeError>
+      {!publicos && !errorPublicos && <Cargando />}
       {publicos?.length === 0 && (
         <ThemedText themeColor="textSecondary">Ahora no hay grupos públicos.</ThemedText>
       )}
@@ -79,7 +87,7 @@ export default function UnirseScreen() {
           <Boton
             titulo="Unirse"
             aria-label={`Unirse a ${grupo.nombre}`}
-            secundario
+            tipo="secundario"
             disabled={enviando || grupo.num_miembros >= grupo.max_participantes}
             onPress={() => unirse(porId(grupo.id))}
           />

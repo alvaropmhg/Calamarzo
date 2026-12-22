@@ -1,10 +1,13 @@
 import { Redirect, router } from 'expo-router';
 import type { Metadata } from 'expo-router/server';
+import { StyleSheet, View } from 'react-native';
 
 import { Boton } from '@/components/boton';
+import { CabeceraOscura } from '@/components/cabecera-oscura';
 import { Pantalla } from '@/components/pantalla';
 import { Tarjeta } from '@/components/tarjeta';
 import { ThemedText } from '@/components/themed-text';
+import { Spacing } from '@/constants/theme';
 import { useSesion } from '@/lib/sesion';
 
 export function generateMetadata(): Metadata {
@@ -36,20 +39,48 @@ export default function InicioScreen() {
   }
 
   return (
-    <Pantalla sinCabecera>
-      <ThemedText type="title" role="heading" aria-level={1}>
-        Última Ronda
-      </ThemedText>
-      <ThemedText themeColor="textSecondary">
-        Elige un equipo cada jornada y aguanta hasta el final.
-      </ThemedText>
-      <Boton titulo="Crear cuenta" onPress={() => router.push('/registro')} />
-      <Boton titulo="Ya tengo cuenta" secundario onPress={() => router.push('/entrar')} />
-      {REGLAS.map((regla) => (
-        <Tarjeta key={regla.titulo} titulo={regla.titulo}>
-          <ThemedText themeColor="textSecondary">{regla.texto}</ThemedText>
-        </Tarjeta>
-      ))}
+    <Pantalla sinCabecera estrecha>
+      <CabeceraOscura>
+        <ThemedText
+          type="title"
+          role="heading"
+          aria-level={1}
+          themeColor="primary"
+          style={styles.titulo}>
+          Última{'\n'}Ronda
+        </ThemedText>
+        <ThemedText themeColor="onInk" style={styles.lema}>
+          Elige un equipo cada jornada y aguanta hasta el final.
+        </ThemedText>
+        <View style={styles.botones}>
+          <Boton titulo="Crear cuenta" onPress={() => router.push('/registro')} />
+          <Boton titulo="Ya tengo cuenta" tipo="oscuro" onPress={() => router.push('/entrar')} />
+        </View>
+      </CabeceraOscura>
+      <Tarjeta titulo="Cómo se juega">
+        {REGLAS.map((regla, i) => (
+          <View key={regla.titulo} style={styles.regla}>
+            <ThemedText type="subtitle" themeColor="accent" style={styles.numero}>
+              {i + 1}
+            </ThemedText>
+            <View style={styles.textos}>
+              <ThemedText type="smallBold">{regla.titulo}</ThemedText>
+              <ThemedText type="small" themeColor="textSecondary">
+                {regla.texto}
+              </ThemedText>
+            </View>
+          </View>
+        ))}
+      </Tarjeta>
     </Pantalla>
   );
 }
+
+const styles = StyleSheet.create({
+  titulo: { fontSize: 72, lineHeight: 68, textTransform: 'uppercase' },
+  lema: { maxWidth: 260 },
+  botones: { gap: Spacing.two, marginTop: Spacing.three },
+  regla: { flexDirection: 'row', alignItems: 'center', gap: Spacing.three },
+  numero: { width: 24, textAlign: 'center' },
+  textos: { flex: 1 },
+});

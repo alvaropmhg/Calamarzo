@@ -56,7 +56,7 @@ async function prepararFoto(uri: string) {
 }
 
 /** Guarda la foto en su ruta. Devuelve un mensaje si algo falla. */
-export async function subirFoto(ruta: string, uri: string) {
+async function subirFoto(ruta: string, uri: string) {
   let contenido: ArrayBuffer;
   try {
     contenido = await prepararFoto(uri);
@@ -74,4 +74,15 @@ export async function subirFoto(ruta: string, uri: string) {
 export async function quitarFoto(ruta: string) {
   const { error } = await almacen().remove([ruta]);
   return error ? 'No se ha podido quitar la foto. Prueba otra vez.' : null;
+}
+
+/** Cambio sin guardar: una foto nueva, quitar la que hay, o ninguno. */
+export type CambioFoto = { uri: string } | 'quitar' | null;
+
+/** Aplica el cambio. Devuelve un mensaje si algo falla. */
+export async function guardarFoto(ruta: string, cambio: CambioFoto) {
+  if (!cambio) {
+    return null;
+  }
+  return cambio === 'quitar' ? quitarFoto(ruta) : subirFoto(ruta, cambio.uri);
 }

@@ -1,3 +1,4 @@
+import { router } from 'expo-router';
 import type { Metadata } from 'expo-router/server';
 import { useState } from 'react';
 
@@ -33,7 +34,7 @@ export default function EntrarScreen() {
   }
 
   return (
-    <Pantalla>
+    <Pantalla estrecha>
       <Campo
         etiqueta="Email"
         value={email}
@@ -52,7 +53,8 @@ export default function EntrarScreen() {
         onSubmitEditing={entrar}
       />
       <MensajeError>{error}</MensajeError>
-      <Boton titulo={enviando ? 'Entrando…' : 'Entrar'} disabled={enviando} onPress={entrar} />
+      <Boton titulo={enviando ? 'Entrando…' : 'Entrar'} cargando={enviando} onPress={entrar} />
+      <Boton titulo="Crear cuenta" tipo="secundario" onPress={() => router.replace('/registro')} />
     </Pantalla>
   );
 }

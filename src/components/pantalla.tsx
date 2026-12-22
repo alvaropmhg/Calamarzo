@@ -6,8 +6,15 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { MaxContentWidth, Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 
-/** Página con desplazamiento y contenido centrado. `sinCabecera` deja sitio a la barra del móvil. */
-export function Pantalla({ children, sinCabecera }: PropsWithChildren<{ sinCabecera?: boolean }>) {
+type PantallaProps = PropsWithChildren<{
+  /** Deja sitio a la barra del móvil. */
+  sinCabecera?: boolean;
+  /** Más estrecha, para formularios. */
+  estrecha?: boolean;
+}>;
+
+/** Página con desplazamiento y contenido centrado. */
+export function Pantalla({ children, sinCabecera, estrecha }: PantallaProps) {
   const insets = useSafeAreaInsets();
   const theme = useTheme();
   const altoCabecera = useHeaderHeight();
@@ -22,18 +29,24 @@ export function Pantalla({ children, sinCabecera }: PropsWithChildren<{ sinCabec
         contentContainerStyle={[
           styles.contenido,
           {
-            paddingTop: sinCabecera ? insets.top + Spacing.six : Spacing.four,
+            paddingTop: sinCabecera ? insets.top + Spacing.six : Spacing.three + Spacing.one,
             paddingBottom: insets.bottom + Spacing.five,
           },
         ]}>
-        <View style={styles.columna}>{children}</View>
+        <View style={[styles.columna, estrecha && styles.estrecha]} {...entrada}>
+          {children}
+        </View>
       </ScrollView>
     </KeyboardAvoidingView>
   );
 }
 
+/** En la web, global.css anima la entrada de lo que lleva esta marca. */
+const entrada = { dataSet: { entrada: 'true' } };
+
 const styles = StyleSheet.create({
   pagina: { flex: 1 },
-  contenido: { flexGrow: 1, alignItems: 'center', paddingHorizontal: Spacing.four },
+  contenido: { flexGrow: 1, alignItems: 'center', paddingHorizontal: Spacing.three },
   columna: { width: '100%', maxWidth: MaxContentWidth, gap: Spacing.three },
+  estrecha: { maxWidth: 480 },
 });

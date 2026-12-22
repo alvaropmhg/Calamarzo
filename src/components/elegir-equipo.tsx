@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
+import { useAviso } from '@/components/aviso';
 import { Boton } from '@/components/boton';
 import { Camiseta } from '@/components/camiseta';
 import { MensajeError } from '@/components/mensaje-error';
@@ -20,6 +21,7 @@ type ElegirEquipoProps = {
 };
 
 export function ElegirEquipo({ edicionId, jornada, yo, onElegido }: ElegirEquipoProps) {
+  const avisar = useAviso();
   const [enviando, setEnviando] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -28,7 +30,7 @@ export function ElegirEquipo({ edicionId, jornada, yo, onElegido }: ElegirEquipo
     yo.selecciones.filter((s) => s.jornada_id !== jornada.id).map((s) => s.equipo_id)
   );
 
-  async function elegir(equipoId: number) {
+  async function elegir(equipoId: number, nombre: string) {
     setError(null);
     setEnviando(true);
     const { error: fallo } = await supabase.rpc('elegir_equipo', {
@@ -39,6 +41,7 @@ export function ElegirEquipo({ edicionId, jornada, yo, onElegido }: ElegirEquipo
     if (fallo) {
       setError(mensajeDeError(fallo));
     } else {
+      avisar(`Has elegido: ${nombre}`);
       onElegido();
     }
   }
@@ -55,11 +58,13 @@ export function ElegirEquipo({ edicionId, jornada, yo, onElegido }: ElegirEquipo
           LaLiga aún no ha confirmado todos los horarios, así que la hora límite puede adelantarse.
         </ThemedText>
       )}
-      <ThemedText>
-        {elegido
-          ? `Has elegido: ${elegido.equipos.nombre_corto}`
-          : 'Todavía no has elegido. Si no lo haces a tiempo, quedarás fuera.'}
-      </ThemedText>
+      {elegido ? (
+        <ThemedText style={styles.elegido}>Has elegido: {elegido.equipos.nombre_corto}</ThemedText>
+      ) : (
+        <ThemedText themeColor="error">
+          Todavía no has elegido. Si no lo haces a tiempo, quedarás fuera.
+        </ThemedText>
+      )}
       <MensajeError>{error}</MensajeError>
       {jornada.partidos.map((partido) => (
         <View key={partido.id} style={styles.partido}>
@@ -80,14 +85,14 @@ export function ElegirEquipo({ edicionId, jornada, yo, onElegido }: ElegirEquipo
                     titulo={`${esElegido ? '✓ ' : ''}${equipo.nombre_corto}${usado ? ' (usado)' : ''}`}
                     imagen={<Camiseta equipoId={equipo.id} />}
                     aria-pressed={esElegido}
-                    secundario={!esElegido}
+                    tipo={esElegido ? 'principal' : 'secundario'}
                     disabled={
                       enviando ||
                       usado ||
                       partido.estado !== 'pendiente' ||
                       new Date(partido.fecha) <= new Date()
                     }
-                    onPress={() => elegir(equipo.id)}
+                    onPress={() => elegir(equipo.id, equipo.nombre_corto)}
                   />
                 </View>
               );
@@ -100,6 +105,7 @@ export function ElegirEquipo({ edicionId, jornada, yo, onElegido }: ElegirEquipo
 }
 
 const styles = StyleSheet.create({
+  elegido: { fontWeight: 600 },
   partido: { gap: Spacing.one },
   equipos: { flexDirection: 'row', gap: Spacing.two },
   equipo: { flex: 1 },

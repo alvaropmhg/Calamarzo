@@ -4,13 +4,14 @@ import { StyleSheet, View } from 'react-native';
 
 import { Boton } from '@/components/boton';
 import { Camiseta } from '@/components/camiseta';
+import { Cargando } from '@/components/estado';
 import { MensajeError } from '@/components/mensaje-error';
 import { Pantalla } from '@/components/pantalla';
+import { Tarjeta } from '@/components/tarjeta';
 import { ThemedText } from '@/components/themed-text';
-import { ThemedView } from '@/components/themed-view';
 import { Spacing } from '@/constants/theme';
 import { useConsulta } from '@/hooks/use-consulta';
-import { fechaYHora } from '@/lib/fechas';
+import { dia, hora } from '@/lib/fechas';
 import { supabase } from '@/lib/supabase';
 
 export function generateMetadata(): Metadata {
@@ -36,14 +37,14 @@ function posicionActual(jornadas: { limite: string | null }[]) {
 }
 
 export default function CalendarioScreen() {
-  const { datos, error } = useConsulta(pedirJornadas);
+  const { datos, error } = useConsulta(pedirJornadas, 'jornadas');
   const [elegida, setElegida] = useState<number | null>(null);
 
   if (!datos || datos.jornadas.length === 0) {
     return (
       <Pantalla>
         <MensajeError>{error}</MensajeError>
-        {!error && <ThemedText themeColor="textSecondary">Cargando…</ThemedText>}
+        {!error && <Cargando />}
       </Pantalla>
     );
   }
@@ -55,19 +56,21 @@ export default function CalendarioScreen() {
     <Pantalla>
       <View style={styles.selector}>
         <Boton
-          titulo="‹"
-          aria-label="Jornada anterior"
-          secundario
+          titulo="Jornada anterior"
+          icono="anterior"
+          soloIcono
+          tipo="secundario"
           disabled={posicion === 0}
           onPress={() => setElegida(posicion - 1)}
         />
-        <ThemedText role="heading" aria-level={1} style={styles.titulo}>
+        <ThemedText type="subtitle" role="heading" aria-level={1} style={styles.titulo}>
           Jornada {jornada.numero}
         </ThemedText>
         <Boton
-          titulo="›"
-          aria-label="Jornada siguiente"
-          secundario
+          titulo="Jornada siguiente"
+          icono="siguiente"
+          soloIcono
+          tipo="secundario"
           disabled={posicion === jornadas.length - 1}
           onPress={() => setElegida(posicion + 1)}
         />
@@ -81,12 +84,19 @@ export default function CalendarioScreen() {
   );
 }
 
-type EstadoPartido = { estado: string; fecha: string; hora_confirmada: boolean };
+type Partido = {
+  estado: string;
+  fecha: string;
+  hora_confirmada: boolean;
+  goles_local: number | null;
+  goles_visitante: number | null;
+};
 
-function textoPartido({ estado, fecha, hora_confirmada }: EstadoPartido) {
+/** El resultado, la hora o lo que pasa con el partido. */
+function marcador({ estado, fecha, hora_confirmada, goles_local, goles_visitante }: Partido) {
   switch (estado) {
     case 'terminado':
-      return `Terminado · ${fechaYHora(fecha)}`;
+      return `${goles_local} - ${goles_visitante}`;
     case 'en_juego':
       return 'En juego';
     case 'aplazado':
@@ -94,8 +104,24 @@ function textoPartido({ estado, fecha, hora_confirmada }: EstadoPartido) {
     case 'cancelado':
       return 'Cancelado';
     default:
-      return hora_confirmada ? fechaYHora(fecha) : 'Horario por confirmar';
+      return hora_confirmada ? hora(fecha) : '–';
   }
+}
+
+/** Junta los partidos seguidos del mismo día. */
+function porDias<P extends Partido>(partidos: P[]) {
+  const dias: { titulo: string; partidos: P[] }[] = [];
+  for (const partido of partidos) {
+    const sinHora = partido.estado === 'pendiente' && !partido.hora_confirmada;
+    const titulo = sinHora ? 'Horario por confirmar' : dia(partido.fecha);
+    const grupo = dias.find((d) => d.titulo === titulo);
+    if (grupo) {
+      grupo.partidos.push(partido);
+    } else {
+      dias.push({ titulo, partidos: [partido] });
+    }
+  }
+  return dias;
 }
 
 function Partidos({ jornadaId }: { jornadaId: number }) {
@@ -113,29 +139,29 @@ function Partidos({ jornadaId }: { jornadaId: number }) {
         .order('id'),
     [jornadaId]
   );
-  const { datos: partidos, error } = useConsulta(pedir);
+  const { datos: partidos, error } = useConsulta(pedir, `partidos:${jornadaId}`);
 
   return (
     <>
       <MensajeError>{error}</MensajeError>
-      {!partidos && !error && <ThemedText themeColor="textSecondary">Cargando…</ThemedText>}
-      {partidos?.map((partido) => (
-        <ThemedView key={partido.id} type="backgroundElement" style={styles.partido}>
-          <ThemedText type="small" themeColor="textSecondary">
-            {textoPartido(partido)}
-          </ThemedText>
-          <View style={styles.marcador}>
-            <ThemedText style={styles.local}>{partido.local.nombre_corto}</ThemedText>
-            <Camiseta equipoId={partido.local.id} />
-            <ThemedText style={styles.goles}>
-              {partido.estado === 'terminado'
-                ? `${partido.goles_local} - ${partido.goles_visitante}`
-                : '-'}
-            </ThemedText>
-            <Camiseta equipoId={partido.visitante.id} />
-            <ThemedText style={styles.visitante}>{partido.visitante.nombre_corto}</ThemedText>
-          </View>
-        </ThemedView>
+      {!partidos && !error && <Cargando />}
+      {porDias(partidos ?? []).map(({ titulo, partidos: delDia }) => (
+        <Tarjeta key={titulo} titulo={titulo}>
+          {delDia.map((partido) => (
+            <View key={partido.id} style={styles.partido}>
+              <ThemedText style={styles.local}>{partido.local.nombre_corto}</ThemedText>
+              <Camiseta equipoId={partido.local.id} />
+              <ThemedText
+                type={partido.estado === 'terminado' ? 'heading' : 'smallBold'}
+                themeColor={partido.estado === 'terminado' ? 'text' : 'textSecondary'}
+                style={styles.marcador}>
+                {marcador(partido)}
+              </ThemedText>
+              <Camiseta equipoId={partido.visitante.id} />
+              <ThemedText style={styles.visitante}>{partido.visitante.nombre_corto}</ThemedText>
+            </View>
+          ))}
+        </Tarjeta>
       ))}
     </>
   );
@@ -143,16 +169,9 @@ function Partidos({ jornadaId }: { jornadaId: number }) {
 
 const styles = StyleSheet.create({
   selector: { flexDirection: 'row', alignItems: 'center', gap: Spacing.three },
-  titulo: { flex: 1, textAlign: 'center', fontSize: 20, fontWeight: 700 },
-  partido: {
-    paddingVertical: Spacing.three,
-    paddingHorizontal: Spacing.three,
-    borderRadius: Spacing.three,
-    gap: Spacing.one,
-    alignItems: 'center',
-  },
-  marcador: { flexDirection: 'row', alignItems: 'center', alignSelf: 'stretch', gap: Spacing.two },
+  titulo: { flex: 1, textAlign: 'center' },
+  partido: { flexDirection: 'row', alignItems: 'center', gap: Spacing.two },
   local: { flex: 1, textAlign: 'right' },
-  goles: { width: 48, textAlign: 'center', fontWeight: 700 },
+  marcador: { width: 76, textAlign: 'center' },
   visitante: { flex: 1 },
 });

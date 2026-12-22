@@ -16,3 +16,17 @@ export const fechaCorta = (fecha: string) =>
     hour: '2-digit',
     minute: '2-digit',
   });
+
+/** Por ejemplo: "Sábado, 2 de enero". */
+export function dia(fecha: string) {
+  const texto = new Date(fecha).toLocaleDateString('es-ES', {
+    weekday: 'long',
+    day: 'numeric',
+    month: 'long',
+  });
+  return texto[0].toUpperCase() + texto.slice(1);
+}
+
+/** Por ejemplo: "14:00". */
+export const hora = (fecha: string) =>
+  new Date(fecha).toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' });

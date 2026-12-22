@@ -4,7 +4,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import { Foto } from '@/components/foto';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
-import { Spacing } from '@/constants/theme';
+import { Radio, Spacing } from '@/constants/theme';
 import type { Mensaje } from '@/lib/chat';
 import { fechaCorta } from '@/lib/fechas';
 
@@ -24,7 +24,7 @@ export function MensajeChat({ mensaje, esMio, foto, onBorrar }: MensajeChatProps
   return (
     <View style={[styles.fila, esMio && styles.mia]}>
       {!esMio && <Foto uri={foto} nombre={nick} />}
-      <ThemedView type={esMio ? 'backgroundSelected' : 'backgroundElement'} style={styles.burbuja}>
+      <ThemedView type={esMio ? 'primarySoft' : 'backgroundElement'} style={styles.burbuja}>
         {!esMio && <ThemedText type="smallBold">{nick}</ThemedText>}
         <ThemedText selectable>{mensaje.texto}</ThemedText>
         <View style={styles.pie}>
@@ -66,7 +66,7 @@ const styles = StyleSheet.create({
     flexShrink: 1,
     paddingVertical: Spacing.two,
     paddingHorizontal: Spacing.three,
-    borderRadius: Spacing.three,
+    borderRadius: Radio.medio,
     gap: Spacing.half,
   },
   pie: { flexDirection: 'row', flexWrap: 'wrap', columnGap: Spacing.three },
