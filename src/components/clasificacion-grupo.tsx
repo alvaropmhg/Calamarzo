@@ -1,0 +1,52 @@
+import { useCallback } from 'react';
+import { StyleSheet, View } from 'react-native';
+
+import { MensajeError } from '@/components/mensaje-error';
+import { Tarjeta } from '@/components/tarjeta';
+import { ThemedText } from '@/components/themed-text';
+import { Spacing } from '@/constants/theme';
+import { useConsulta } from '@/hooks/use-consulta';
+import { porcentajeAcierto } from '@/lib/estadisticas';
+import { useSesion } from '@/lib/sesion';
+import { supabase } from '@/lib/supabase';
+
+export function ClasificacionGrupo({ grupoId }: { grupoId: string }) {
+  const { sesion } = useSesion();
+  const pedir = useCallback(
+    () => supabase.rpc('clasificacion_grupo', { p_grupo_id: grupoId }),
+    [grupoId]
+  );
+  const { datos: filas, error } = useConsulta(pedir);
+
+  return (
+    <Tarjeta titulo="Clasificación del grupo">
+      <MensajeError>{error}</MensajeError>
+      {filas?.map((fila, i) => (
+        <View key={fila.usuario_id} style={styles.fila}>
+          <ThemedText type="smallBold" style={styles.puesto}>
+            {i + 1}
+          </ThemedText>
+          <View style={styles.jugador}>
+            <ThemedText>
+              {fila.nick}
+              {fila.usuario_id === sesion?.user.id && ' (tú)'}
+            </ThemedText>
+            <ThemedText type="small" themeColor="textSecondary">
+              Ganados: {fila.ganados} de {fila.jugados} · Acierto:{' '}
+              {porcentajeAcierto(fila.aciertos, fila.fallos)}
+            </ThemedText>
+          </View>
+        </View>
+      ))}
+      <ThemedText type="small" themeColor="textSecondary">
+        Primero va quien ha ganado más juegos y después quien tiene más aciertos.
+      </ThemedText>
+    </Tarjeta>
+  );
+}
+
+const styles = StyleSheet.create({
+  fila: { flexDirection: 'row', alignItems: 'center', gap: Spacing.three },
+  puesto: { width: Spacing.four, textAlign: 'center' },
+  jugador: { flex: 1 },
+});

@@ -30,6 +30,8 @@ function Navegacion() {
         <Stack.Screen name="grupos/unirse" options={{ title: 'Unirse a un grupo' }} />
         <Stack.Screen name="grupos/ver" options={{ title: 'Grupo' }} />
         <Stack.Screen name="grupos/juego" options={{ title: 'Juego' }} />
+        <Stack.Screen name="calendario" options={{ title: 'Calendario de LaLiga' }} />
+        <Stack.Screen name="perfil" options={{ title: 'Mi perfil' }} />
       </Stack.Protected>
     </Stack>
   );

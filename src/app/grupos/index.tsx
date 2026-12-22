@@ -1,6 +1,5 @@
 import { Link, router } from 'expo-router';
 import type { Metadata } from 'expo-router/server';
-import { useState } from 'react';
 import { Pressable } from 'react-native';
 
 import { Boton } from '@/components/boton';
@@ -9,7 +8,6 @@ import { Pantalla } from '@/components/pantalla';
 import { Tarjeta } from '@/components/tarjeta';
 import { ThemedText } from '@/components/themed-text';
 import { useConsulta } from '@/hooks/use-consulta';
-import { mensajeDeError } from '@/lib/errores';
 import { supabase } from '@/lib/supabase';
 
 export function generateMetadata(): Metadata {
@@ -24,12 +22,6 @@ const pedirMisGrupos = () =>
 
 export default function MisGruposScreen() {
   const { datos: grupos, error } = useConsulta(pedirMisGrupos);
-  const [errorSalir, setErrorSalir] = useState<string | null>(null);
-
-  async function cerrarSesion() {
-    const { error: fallo } = await supabase.auth.signOut({ scope: 'local' });
-    setErrorSalir(fallo ? mensajeDeError(fallo) : null);
-  }
 
   return (
     <Pantalla>
@@ -53,8 +45,8 @@ export default function MisGruposScreen() {
           </Pressable>
         </Link>
       ))}
-      <MensajeError>{errorSalir}</MensajeError>
-      <Boton titulo="Cerrar sesión" secundario onPress={cerrarSesion} />
+      <Boton titulo="Calendario de LaLiga" secundario onPress={() => router.push('/calendario')} />
+      <Boton titulo="Mi perfil" secundario onPress={() => router.push('/perfil')} />
     </Pantalla>
   );
 }

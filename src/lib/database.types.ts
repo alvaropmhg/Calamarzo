@@ -379,6 +379,17 @@ export type Database = {
     };
     Views: { [_ in never]: never };
     Functions: {
+      clasificacion_grupo: {
+        Args: { p_grupo_id: string };
+        Returns: {
+          aciertos: number;
+          fallos: number;
+          ganados: number;
+          jugados: number;
+          nick: string;
+          usuario_id: string;
+        }[];
+      };
       crear_grupo: {
         Args: {
           p_descripcion: string;
@@ -405,6 +416,10 @@ export type Database = {
           nombre: string;
           num_miembros: number;
         }[];
+      };
+      mis_estadisticas: {
+        Args: Record<PropertyKey, never>;
+        Returns: { aciertos: number; fallos: number; ganados: number; jugados: number }[];
       };
       nick_disponible: { Args: { p_nick: string }; Returns: boolean };
       unirse_a_grupo_publico: { Args: { p_grupo_id: string }; Returns: string };

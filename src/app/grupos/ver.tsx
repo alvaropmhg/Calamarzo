@@ -3,6 +3,7 @@ import type { Metadata } from 'expo-router/server';
 import { useCallback, useState } from 'react';
 
 import { Boton } from '@/components/boton';
+import { ClasificacionGrupo } from '@/components/clasificacion-grupo';
 import { Interruptor } from '@/components/interruptor';
 import { MensajeError } from '@/components/mensaje-error';
 import { Pantalla } from '@/components/pantalla';
@@ -142,6 +143,7 @@ export default function GrupoScreen() {
       {!enMarcha && grupo.grupo_ediciones.length > 0 && (
         <Boton titulo="Ver el último juego" secundario onPress={abrirJuego} />
       )}
+      {grupo.grupo_ediciones.length > 0 && <ClasificacionGrupo grupoId={grupo.id} />}
       <Tarjeta titulo="Código para invitar">
         <ThemedText type="subtitle" selectable>
           {grupo.codigo}

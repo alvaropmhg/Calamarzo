@@ -7,17 +7,9 @@ import { Tarjeta } from '@/components/tarjeta';
 import { ThemedText } from '@/components/themed-text';
 import { Spacing } from '@/constants/theme';
 import { mensajeDeError } from '@/lib/errores';
+import { fechaYHora } from '@/lib/fechas';
 import type { Jornada, Participante } from '@/lib/juego';
 import { supabase } from '@/lib/supabase';
-
-const fechaYHora = (fecha: string) =>
-  new Date(fecha).toLocaleString('es-ES', {
-    weekday: 'long',
-    day: 'numeric',
-    month: 'long',
-    hour: '2-digit',
-    minute: '2-digit',
-  });
 
 type ElegirEquipoProps = {
   edicionId: string;
