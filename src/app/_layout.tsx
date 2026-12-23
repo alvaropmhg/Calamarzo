@@ -32,12 +32,14 @@ function Navegacion() {
     <Stack screenOptions={cabecera}>
       <Stack.Screen name="index" options={{ headerShown: false, title: 'Última Ronda' }} />
       <Stack.Screen name="invitacion" options={{ title: 'Invitación' }} />
+      {/* Fuera de los grupos protegidos: el código abre la sesión antes de cambiar la contraseña. */}
+      <Stack.Screen name="recuperar" options={{ title: 'Recuperar contraseña' }} />
       <Stack.Protected guard={cargando || !sesion}>
         <Stack.Screen name="registro" options={{ title: 'Crear cuenta' }} />
         <Stack.Screen name="entrar" options={{ title: 'Entrar' }} />
       </Stack.Protected>
       <Stack.Protected guard={cargando || !!sesion}>
-        <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+        <Stack.Screen name="(tabs)" options={{ headerShown: false, title: 'Última Ronda' }} />
       </Stack.Protected>
     </Stack>
   );

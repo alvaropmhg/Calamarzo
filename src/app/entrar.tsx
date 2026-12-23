@@ -4,6 +4,7 @@ import { useState } from 'react';
 
 import { Boton } from '@/components/boton';
 import { Campo } from '@/components/campo';
+import { ConfirmarEmail } from '@/components/confirmar-email';
 import { MensajeError } from '@/components/mensaje-error';
 import { Pantalla } from '@/components/pantalla';
 import { mensajeDeError } from '@/lib/errores';
@@ -18,6 +19,7 @@ export default function EntrarScreen() {
   const [password, setPassword] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [enviando, setEnviando] = useState(false);
+  const [sinConfirmar, setSinConfirmar] = useState(false);
 
   async function entrar() {
     setError(null);
@@ -28,9 +30,15 @@ export default function EntrarScreen() {
       password,
     });
     setEnviando(false);
-    if (fallo) {
+    if (fallo?.code === 'email_not_confirmed') {
+      setSinConfirmar(true);
+    } else if (fallo) {
       setError(mensajeDeError(fallo));
     }
+  }
+
+  if (sinConfirmar) {
+    return <ConfirmarEmail email={email.trim()} onVolver={() => setSinConfirmar(false)} />;
   }
 
   return (
@@ -54,6 +62,11 @@ export default function EntrarScreen() {
       />
       <MensajeError>{error}</MensajeError>
       <Boton titulo={enviando ? 'Entrando…' : 'Entrar'} cargando={enviando} onPress={entrar} />
+      <Boton
+        titulo="He olvidado mi contraseña"
+        tipo="secundario"
+        onPress={() => router.push('/recuperar')}
+      />
       <Boton titulo="Crear cuenta" tipo="secundario" onPress={() => router.replace('/registro')} />
     </Pantalla>
   );

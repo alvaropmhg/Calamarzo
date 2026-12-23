@@ -2,11 +2,12 @@ import { hayBaseDeDatos } from '@/lib/supabase';
 
 const MENSAJES: Record<string, string> = {
   invalid_credentials: 'El email o la contraseña no son correctos.',
-  email_not_confirmed: 'Confirma tu email con el enlace que te enviamos y vuelve a entrar.',
+  email_not_confirmed: 'Confirma tu email con el código que te enviamos y vuelve a entrar.',
   user_already_exists: 'Ya hay una cuenta con ese email.',
   email_address_not_authorized: 'Todavía no podemos enviar emails a esa dirección.',
   email_address_invalid: 'Ese email no es válido.',
   validation_failed: 'Revisa el email y la contraseña.',
+  otp_expired: 'El código no es correcto o ha caducado.',
   weak_password: 'Elige una contraseña más difícil de adivinar.',
   same_password: 'La contraseña nueva debe ser distinta de la actual.',
   over_email_send_rate_limit: 'Hemos enviado demasiados emails. Prueba dentro de un rato.',

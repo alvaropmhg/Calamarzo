@@ -99,6 +99,11 @@ export default function ContrasenaScreen() {
         disabled={!actual || !nueva || !repetida}
         onPress={guardar}
       />
+      <Boton
+        titulo="No recuerdo la actual"
+        tipo="secundario"
+        onPress={() => router.push('/recuperar')}
+      />
     </Pantalla>
   );
 }

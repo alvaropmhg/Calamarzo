@@ -1,11 +1,10 @@
 import { router } from 'expo-router';
 import type { Metadata } from 'expo-router/server';
 import { useState } from 'react';
-import { Platform } from 'react-native';
 
 import { Boton } from '@/components/boton';
 import { Campo } from '@/components/campo';
-import { Vacio } from '@/components/estado';
+import { ConfirmarEmail } from '@/components/confirmar-email';
 import { MensajeError } from '@/components/mensaje-error';
 import { Pantalla } from '@/components/pantalla';
 import { revisarContrasena } from '@/lib/contrasena';
@@ -43,10 +42,7 @@ export default function RegistroScreen() {
     const { data, error: fallo } = await supabase.auth.signUp({
       email: email.trim(),
       password,
-      options: {
-        data: { nick: nickLimpio },
-        emailRedirectTo: Platform.OS === 'web' ? window.location.origin : undefined,
-      },
+      options: { data: { nick: nickLimpio } },
     });
     setEnviando(false);
     if (fallo) {
@@ -57,15 +53,7 @@ export default function RegistroScreen() {
   }
 
   if (emailPendiente) {
-    return (
-      <Pantalla estrecha>
-        <Vacio
-          icono="enviar"
-          titulo="Confirma tu email"
-          texto={`Hemos enviado un enlace a ${emailPendiente}. Ábrelo para activar tu cuenta.`}
-        />
-      </Pantalla>
-    );
+    return <ConfirmarEmail email={emailPendiente} onVolver={() => setEmailPendiente(null)} />;
   }
 
   return (
