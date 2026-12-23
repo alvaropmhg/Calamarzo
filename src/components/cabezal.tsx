@@ -6,7 +6,8 @@ import Svg, { Path } from 'react-native-svg';
 import { Superficie, type Fondo } from '@/components/superficie';
 import { ThemedText } from '@/components/themed-text';
 import { CALAMAR } from '@/components/vidas';
-import { Colors, MaxContentWidth, MaxFormWidth, Spacing } from '@/constants/theme';
+import { CALAMAR_ASOMA, Colors, MaxContentWidth, MaxFormWidth, Spacing } from '@/constants/theme';
+import { useColorScheme } from '@/hooks/use-color-scheme';
 
 type CabezalProps = PropsWithChildren<{
   titulo: string;
@@ -41,6 +42,7 @@ export function Cabezal({
   children,
 }: CabezalProps) {
   const insets = useSafeAreaInsets();
+  const oscuro = useColorScheme() === 'dark';
   return (
     <>
       {sinBarra && <View style={{ height: insets.top, backgroundColor: Colors.light.ink }} />}
@@ -65,8 +67,13 @@ export function Cabezal({
           </View>
           {dibujo === 'calamar' && (
             <Image
-              source={require('@/assets/images/calamar.png')}
-              style={styles.calamar}
+              // Sobre el fondo oscuro, sin el contorno lima no se verían las patas.
+              source={
+                oscuro
+                  ? require('@/assets/images/calamar-contorno.png')
+                  : require('@/assets/images/calamar.png')
+              }
+              style={[styles.calamar, oscuro && styles.contorno]}
               resizeMode="contain"
               alt=""
             />
@@ -98,7 +105,7 @@ function Caido() {
 }
 
 const styles = StyleSheet.create({
-  banda: { width: '100%', alignItems: 'center', paddingHorizontal: Spacing.three },
+  banda: { zIndex: 1, width: '100%', alignItems: 'center', paddingHorizontal: Spacing.three },
   centro: {
     width: '100%',
     maxWidth: MaxContentWidth,
@@ -110,7 +117,16 @@ const styles = StyleSheet.create({
   foto: { paddingVertical: Spacing.four },
   textos: { flex: 1, minWidth: 0, gap: Spacing.two, paddingVertical: Spacing.four },
   titulo: { fontSize: 46, lineHeight: 46 },
-  // Apoyado en el borde de la banda, como en la portada.
-  calamar: { width: 112, height: 113, alignSelf: 'flex-end', marginTop: Spacing.three },
+  // Asoma por debajo de la banda. `Pantalla` deja ese hueco para que no tape nada.
+  calamar: {
+    width: 112,
+    height: 113,
+    alignSelf: 'flex-end',
+    marginTop: Spacing.three,
+    top: CALAMAR_ASOMA,
+    pointerEvents: 'none',
+  },
+  // El mismo calamar, con 3 puntos más por cada lado para el contorno.
+  contorno: { width: 118, height: 119, margin: -3, marginTop: Spacing.three - 3 },
   caido: { width: 100, height: 100 },
 });

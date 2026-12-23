@@ -121,3 +121,5 @@ export const Radio = { pequeno: 10, medio: 14, grande: 20 } as const;
 export const MaxContentWidth = 720;
 /** Para formularios. */
 export const MaxFormWidth = 480;
+/** Lo que baja el calamar de la banda sobre el contenido. */
+export const CALAMAR_ASOMA = 28;

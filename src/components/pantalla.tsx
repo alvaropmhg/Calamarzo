@@ -3,7 +3,7 @@ import type { PropsWithChildren, ReactNode } from 'react';
 import { KeyboardAvoidingView, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { MaxContentWidth, MaxFormWidth, Spacing } from '@/constants/theme';
+import { CALAMAR_ASOMA, MaxContentWidth, MaxFormWidth, Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 
 type PantallaProps = PropsWithChildren<{
@@ -36,7 +36,7 @@ export function Pantalla({ children, cabezal, sinCabecera, estrecha }: PantallaP
           },
         ]}>
         {cabezal}
-        <View style={styles.margenes}>
+        <View style={[styles.margenes, cabezal != null && styles.bajoCabezal]}>
           <View style={[styles.columna, estrecha && styles.estrecha]} {...entrada}>
             {children}
           </View>
@@ -60,6 +60,7 @@ const styles = StyleSheet.create({
     paddingTop: Spacing.three + Spacing.one,
     paddingBottom: 0,
   },
+  bajoCabezal: { paddingTop: CALAMAR_ASOMA + Spacing.one },
   columna: { width: '100%', maxWidth: MaxContentWidth, gap: Spacing.three },
   estrecha: { maxWidth: MaxFormWidth },
 });
