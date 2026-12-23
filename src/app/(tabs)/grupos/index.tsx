@@ -80,7 +80,7 @@ export default function MisGruposScreen() {
           />
         </View>
       </View>
-      <PonerEnMovil />
+      <PonerEnMovil sitio="grupos" />
     </Pantalla>
   );
 }

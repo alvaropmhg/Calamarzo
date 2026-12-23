@@ -83,7 +83,7 @@ export default function InicioScreen() {
           <Boton titulo="Ya tengo cuenta" tipo="oscuro" onPress={() => router.push('/entrar')} />
         </View>
       </CabeceraOscura>
-      <PonerEnMovil />
+      <PonerEnMovil sitio="portada" />
       <Tarjeta titulo="Cómo se juega">
         {REGLAS.map((regla, i) => (
           <View key={regla.titulo} style={styles.regla}>

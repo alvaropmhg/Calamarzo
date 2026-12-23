@@ -32,7 +32,7 @@ if (Platform.OS === 'web' && typeof window !== 'undefined') {
 }
 
 function forma(): FormaDeInstalar {
-  if (Platform.OS !== 'web' || instalada || localStorage.getItem(CERRADA)) {
+  if (Platform.OS !== 'web' || instalada) {
     return null;
   }
   // El iPhone lo dice con `standalone`, que tampoco está en los tipos.
@@ -61,6 +61,14 @@ function escuchar(oyente: () => void) {
 }
 
 export const useFormaDeInstalar = () => useSyncExternalStore(escuchar, forma, () => null);
+
+/** Si la persona ha cerrado la ayuda en este navegador. */
+export const useAyudaCerrada = () =>
+  useSyncExternalStore(
+    escuchar,
+    () => localStorage.getItem(CERRADA) !== null,
+    () => true
+  );
 
 /** Abre la pregunta del navegador. Solo vale una vez; si se rechaza, quedan los pasos a mano. */
 export async function instalar() {

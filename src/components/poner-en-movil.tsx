@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { Image, StyleSheet, View } from 'react-native';
 
 import { useAviso } from '@/components/aviso';
@@ -7,7 +8,7 @@ import { Tarjeta } from '@/components/tarjeta';
 import { ThemedText } from '@/components/themed-text';
 import { Radio, Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
-import { cerrarAyuda, instalar, useFormaDeInstalar } from '@/lib/pantalla-inicio';
+import { cerrarAyuda, instalar, useAyudaCerrada, useFormaDeInstalar } from '@/lib/pantalla-inicio';
 
 type Paso = { icono: NombreIcono; texto: string };
 
@@ -33,15 +34,40 @@ const AYUDA: Record<'android' | 'iphone', { navegador: string; pasos: Paso[] }> 
   },
 };
 
-/** Explica cómo añadir la web a la pantalla de inicio del móvil. En otros sitios no sale. */
-export function PonerEnMovil() {
+type PonerEnMovilProps = {
+  /** En el perfil está siempre, plegada en un botón. En los grupos, solo hasta que se cierra. */
+  sitio: 'portada' | 'grupos' | 'perfil';
+};
+
+/** Explica cómo añadir la web a la pantalla de inicio del móvil. En un ordenador no sale. */
+export function PonerEnMovil({ sitio }: PonerEnMovilProps) {
   const theme = useTheme();
   const avisar = useAviso();
   const forma = useFormaDeInstalar();
+  const cerrada = useAyudaCerrada();
+  const [abierta, setAbierta] = useState(false);
   if (!forma) {
     return null;
   }
+  if (!abierta && (cerrada || sitio === 'perfil')) {
+    return sitio === 'grupos' ? null : (
+      <Boton
+        titulo="Ponla en tu móvil"
+        icono="anadir"
+        tipo="secundario"
+        onPress={() => setAbierta(true)}
+      />
+    );
+  }
   const ayuda = forma === 'boton' ? null : AYUDA[forma];
+
+  function cerrar() {
+    setAbierta(false);
+    cerrarAyuda();
+    if (sitio === 'grupos') {
+      avisar('La tienes siempre en tu perfil');
+    }
+  }
 
   async function copiar() {
     try {
@@ -69,7 +95,7 @@ export function PonerEnMovil() {
           icono="cerrar"
           soloIcono
           tipo="secundario"
-          onPress={cerrarAyuda}
+          onPress={cerrar}
         />
       </View>
       {ayuda ? (
