@@ -3,6 +3,9 @@ import { useFonts } from 'expo-font';
 import { Stack, ThemeProvider } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 
+// Escucha desde el principio si el navegador deja instalar la web.
+import '@/lib/pantalla-inicio';
+
 import { AvisoProvider } from '@/components/aviso';
 import { FuenteTitulo } from '@/constants/theme';
 import { useTemaNavegacion } from '@/hooks/use-tema-navegacion';

@@ -9,6 +9,7 @@ import { Foto } from '@/components/foto';
 import { Icono } from '@/components/icono';
 import { MensajeError } from '@/components/mensaje-error';
 import { Pantalla } from '@/components/pantalla';
+import { PonerEnMovil } from '@/components/poner-en-movil';
 import { ThemedText } from '@/components/themed-text';
 import { Radio, Spacing } from '@/constants/theme';
 import { useConsulta } from '@/hooks/use-consulta';
@@ -79,6 +80,7 @@ export default function MisGruposScreen() {
           />
         </View>
       </View>
+      <PonerEnMovil />
     </Pantalla>
   );
 }

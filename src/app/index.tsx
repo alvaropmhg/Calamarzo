@@ -7,6 +7,7 @@ import { Boton } from '@/components/boton';
 import { CabeceraOscura } from '@/components/cabecera-oscura';
 import { Cargando } from '@/components/estado';
 import { Pantalla } from '@/components/pantalla';
+import { PonerEnMovil } from '@/components/poner-en-movil';
 import { Tarjeta } from '@/components/tarjeta';
 import { ThemedText } from '@/components/themed-text';
 import { Spacing } from '@/constants/theme';
@@ -82,6 +83,7 @@ export default function InicioScreen() {
           <Boton titulo="Ya tengo cuenta" tipo="oscuro" onPress={() => router.push('/entrar')} />
         </View>
       </CabeceraOscura>
+      <PonerEnMovil />
       <Tarjeta titulo="Cómo se juega">
         {REGLAS.map((regla, i) => (
           <View key={regla.titulo} style={styles.regla}>

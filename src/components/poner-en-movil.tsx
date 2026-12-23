@@ -1,0 +1,108 @@
+import { Image, StyleSheet, View } from 'react-native';
+
+import { useAviso } from '@/components/aviso';
+import { Boton } from '@/components/boton';
+import { Icono, type NombreIcono } from '@/components/icono';
+import { Tarjeta } from '@/components/tarjeta';
+import { ThemedText } from '@/components/themed-text';
+import { Radio, Spacing } from '@/constants/theme';
+import { useTheme } from '@/hooks/use-theme';
+import { cerrarAyuda, instalar, useFormaDeInstalar } from '@/lib/pantalla-inicio';
+
+type Paso = { icono: NombreIcono; texto: string };
+
+const AYUDA: Record<'android' | 'iphone', { navegador: string; pasos: Paso[] }> = {
+  iphone: {
+    navegador: 'Safari',
+    pasos: [
+      { icono: 'compartir', texto: 'Toca Compartir. Si no lo ves, está en el menú del navegador.' },
+      { icono: 'anadir', texto: 'Baja y toca «Añadir a pantalla de inicio».' },
+      { icono: 'listo', texto: 'Deja activado «Abrir como app web» y toca «Añadir».' },
+    ],
+  },
+  android: {
+    navegador: 'Chrome',
+    pasos: [
+      { icono: 'menu', texto: 'Toca el menú del navegador.' },
+      {
+        icono: 'anadir',
+        texto: 'Toca «Añadir a pantalla de inicio» o «Instalar aplicación».',
+      },
+      { icono: 'listo', texto: 'Confirma y busca el icono en tu móvil.' },
+    ],
+  },
+};
+
+/** Explica cómo añadir la web a la pantalla de inicio del móvil. En otros sitios no sale. */
+export function PonerEnMovil() {
+  const theme = useTheme();
+  const avisar = useAviso();
+  const forma = useFormaDeInstalar();
+  if (!forma) {
+    return null;
+  }
+  const ayuda = forma === 'boton' ? null : AYUDA[forma];
+
+  async function copiar() {
+    try {
+      await navigator.clipboard.writeText(window.location.origin);
+      avisar('Enlace copiado');
+    } catch {
+      avisar('No se ha podido copiar el enlace.');
+    }
+  }
+
+  return (
+    <Tarjeta>
+      <View style={styles.fila}>
+        <Image source={{ uri: '/iconos/icono-192.png' }} style={styles.logo} alt="" />
+        <View style={styles.textos}>
+          <ThemedText type="heading" role="heading" aria-level={2}>
+            Ponla en tu móvil
+          </ThemedText>
+          <ThemedText type="small" themeColor="textSecondary">
+            Tendrás su icono y se abrirá como una app.
+          </ThemedText>
+        </View>
+        <Boton
+          titulo="Cerrar esta ayuda"
+          icono="cerrar"
+          soloIcono
+          tipo="secundario"
+          onPress={cerrarAyuda}
+        />
+      </View>
+      {ayuda ? (
+        <>
+          {ayuda.pasos.map((paso) => (
+            <View key={paso.icono} style={styles.fila}>
+              <View style={[styles.icono, { backgroundColor: theme.primarySoft }]}>
+                <Icono nombre={paso.icono} color="accent" />
+              </View>
+              <ThemedText style={styles.textos}>{paso.texto}</ThemedText>
+            </View>
+          ))}
+          <ThemedText type="small" themeColor="textSecondary">
+            ¿No te sale esa opción? Copia el enlace y ábrelo en {ayuda.navegador}.
+          </ThemedText>
+          <Boton titulo="Copiar enlace" icono="copiar" tipo="secundario" onPress={copiar} />
+        </>
+      ) : (
+        <Boton titulo="Instalar" icono="anadir" onPress={instalar} />
+      )}
+    </Tarjeta>
+  );
+}
+
+const styles = StyleSheet.create({
+  fila: { flexDirection: 'row', alignItems: 'center', gap: Spacing.three - Spacing.one },
+  logo: { width: 48, height: 48, borderRadius: Radio.medio },
+  icono: {
+    width: 40,
+    height: 40,
+    borderRadius: Radio.medio,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  textos: { flex: 1 },
+});
