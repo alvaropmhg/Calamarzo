@@ -222,6 +222,8 @@ type DatosDelGrupoProps = { grupo: MiGrupo; foto?: string; enLista?: boolean };
 
 function DatosDelGrupo({ grupo, foto, enLista }: DatosDelGrupoProps) {
   const vidas = enLista ? misVidas(grupo.grupo_ediciones) : null;
+  const enJuego = grupo.grupo_ediciones.some((edicion) => edicion.estado === 'activa');
+  const flecha = enLista && <Icono nombre="siguiente" lado={20} color="textSecondary" />;
   return (
     <>
       <Foto uri={foto} nombre={grupo.nombre} lado={52} />
@@ -232,21 +234,21 @@ function DatosDelGrupo({ grupo, foto, enLista }: DatosDelGrupoProps) {
           </ThemedText>
           {vidas && <Vidas vidas={vidas} />}
         </View>
-        {/* La flecha va debajo de las vidas, para que nunca se toquen. */}
-        <View style={styles.debajo}>
-          <View style={styles.textos}>
-            <View style={styles.detalles}>
-              <ThemedText type="small" themeColor="textSecondary">
-                {grupo.miembros_grupo[0].count} de {grupo.max_participantes} jugadores
-              </ThemedText>
-              {grupo.grupo_ediciones.some((edicion) => edicion.estado === 'activa') && (
-                <Etiqueta tono="bien">En juego</Etiqueta>
-              )}
-            </View>
-            {enLista && grupo.juego && <EstadoEnGrupo juego={grupo.juego} />}
-          </View>
-          {enLista && <Icono nombre="siguiente" lado={20} color="textSecondary" />}
+        <View style={styles.detalles}>
+          <ThemedText type="small" themeColor="textSecondary" style={styles.jugadores}>
+            {grupo.miembros_grupo[0].count} de {grupo.max_participantes} jugadores
+          </ThemedText>
+          {enJuego ? <Etiqueta tono="bien">En juego</Etiqueta> : flecha}
         </View>
+        {/* Con juego, la flecha baja una línea, para que no se junte con la etiqueta. */}
+        {enLista && (enJuego || grupo.juego) && (
+          <View style={styles.debajo}>
+            <View style={styles.textos}>
+              {grupo.juego && <EstadoEnGrupo juego={grupo.juego} />}
+            </View>
+            {enJuego && flecha}
+          </View>
+        )}
       </View>
     </>
   );
@@ -276,9 +278,11 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     flexWrap: 'wrap',
     alignItems: 'center',
+    justifyContent: 'flex-end',
     columnGap: Spacing.two,
     rowGap: Spacing.one,
   },
+  jugadores: { flexGrow: 1 },
   flechas: { gap: Spacing.one },
   acciones: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.two },
   accion: { flexGrow: 1, flexBasis: 200 },
