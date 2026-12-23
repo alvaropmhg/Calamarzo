@@ -30,7 +30,8 @@ export default function AjustesGrupoScreen() {
   const { id = '' } = useLocalSearchParams<{ id?: string }>();
   const { sesion } = useSesion();
   const avisar = useAviso();
-  const pedir = useCallback(() => pedirGrupo(id), [id]);
+  const usuarioId = sesion?.user.id ?? '';
+  const pedir = useCallback(() => pedirGrupo(id, usuarioId), [id, usuarioId]);
   const { datos: grupos, error: errorGrupo } = useConsulta(pedir, `grupo:${id}`);
   const ruta = rutaFoto('grupos', id);
   const { fotos } = useFotos([ruta]);
