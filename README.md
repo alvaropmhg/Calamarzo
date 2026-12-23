@@ -44,6 +44,31 @@ La función `supabase/functions/enviar-notificaciones` las envía a los móviles
 sin verificación de JWT (comprueba su propia clave) y llámala una vez con `select privado.pedir_envio();`:
 crea sus claves y las guarda en Vault. No las cambies: dejarían de llegar a quien ya las tiene activadas.
 
+### Copia de seguridad
+
+Cada 6 horas, la función `supabase/functions/copia-de-seguridad` guarda los datos y las fotos en otro
+proyecto de Supabase. Allí quedan todas las copias de 3 días y una al día hasta los 30. Si pasa más de
+un día sin copia, llega una notificación a quien modera. Las copias llevan datos personales: no las
+subas nunca a este repositorio.
+
+Para ponerla en marcha:
+
+1. En el proyecto de las copias, ejecuta `supabase/copias/guardar.sql`.
+2. En el de la app, guarda en Vault `copia_url` y `copia_apikey` (dirección y clave publicable del
+   proyecto de las copias) y `copia_clave` (una clave larga al azar).
+3. En el de las copias, guarda la huella SHA-256 de esa clave en `copias.acceso`.
+4. Despliega la función sin verificación de JWT y pruébala con `select privado.pedir_copia();`.
+
+Para recuperarlo todo, el propio proyecto de las copias puede pasar a ser el de la app: aplica en él las
+migraciones, ejecuta `supabase/copias/restaurar.sql` y llama a `privado.restaurar(datos)` con la copia
+elegida de `copias.copias`. Vuelven las cuentas con sus contraseñas, los grupos y los juegos. Después
+hay que:
+
+- volver a borrar las cuentas eliminadas desde la fecha de la copia;
+- subir las fotos de `copias.fotos` al almacén `fotos`;
+- configurar de nuevo Vault, las funciones y los emails, y cambiar la dirección en la web;
+- pedir a cada jugador que active otra vez las notificaciones, porque las claves son nuevas.
+
 ### Emails
 
 Sin un servidor de correo propio, Supabase solo envía emails al equipo del proyecto. En su panel, dentro

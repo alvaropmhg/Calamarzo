@@ -55,7 +55,7 @@ const APARTADOS = [
   {
     titulo: 'Con qué servicios trabajamos',
     puntos: [
-      'Supabase guarda la base de datos, las cuentas y las fotos. Nuestro servidor está en París.',
+      'Supabase guarda la base de datos, las cuentas, las fotos y las copias de seguridad. Nuestros servidores están en París.',
       'Cloudflare publica la web.',
       'Las notificaciones llegan a través del servicio de tu navegador: Apple, Google, Mozilla o Microsoft. Van cifradas, así que no pueden leer su texto.',
       'Google (Gmail) envía los emails con códigos y recibe los que nos escribes.',
@@ -72,6 +72,7 @@ const APARTADOS = [
       'Los mensajes, hasta que los borres, se elimine el grupo o elimines tu cuenta.',
       'Los datos para enviarte notificaciones a un dispositivo, hasta que las desactives en él. Si cierras la sesión o quitas el permiso, dejan de llegar y se borran al intentar enviar la siguiente.',
       'Las denuncias, un año como mucho. Incluyen una copia del mensaje denunciado, aunque su autor lo borre. Si la persona denunciada elimina su cuenta, se borran.',
+      'Las copias de seguridad, 30 días como mucho. Lo que borras desaparece también de ellas al pasar ese tiempo. Solo se usan para recuperar los datos si algo falla.',
       'Los registros técnicos, el tiempo que fija cada servicio.',
     ],
   },
@@ -84,6 +85,7 @@ const APARTADOS = [
       'Se borra tu perfil, tu email, tu foto, tus elecciones, tus logros, tus avisos, tus notificaciones y todos tus mensajes.',
       'Si administras un grupo, pasa a la persona que lleve más tiempo en él. El grupo y la foto que tenga se quedan. Si solo estabas tú, se borra.',
       'Si habías denunciado algo, la denuncia sigue, pero ya sin tu nombre.',
+      'En las copias de seguridad, tus datos tardan como mucho 30 días en desaparecer.',
     ],
   },
   {
