@@ -16,7 +16,8 @@ const AYUDA: Record<'android' | 'iphone', { navegador: string; pasos: Paso[] }> 
   iphone: {
     navegador: 'Safari',
     pasos: [
-      { icono: 'compartir', texto: 'Toca Compartir. Si no lo ves, está en el menú del navegador.' },
+      { icono: 'navegador', texto: 'Abre esta web en Safari, el navegador del iPhone.' },
+      { icono: 'compartir', texto: 'Toca Compartir. Si no lo ves, está en el menú de Safari.' },
       { icono: 'anadir', texto: 'Baja y toca «Añadir a pantalla de inicio».' },
       { icono: 'listo', texto: 'Deja activado «Abrir como app web» y toca «Añadir».' },
     ],
@@ -24,7 +25,8 @@ const AYUDA: Record<'android' | 'iphone', { navegador: string; pasos: Paso[] }> 
   android: {
     navegador: 'Chrome',
     pasos: [
-      { icono: 'menu', texto: 'Toca el menú del navegador.' },
+      { icono: 'navegador', texto: 'Abre esta web en Chrome.' },
+      { icono: 'menu', texto: 'Toca el menú de Chrome, los tres puntos.' },
       {
         icono: 'anadir',
         texto: 'Toca «Añadir a pantalla de inicio» o «Instalar aplicación».',
@@ -115,7 +117,7 @@ export function PonerEnMovil({ sitio }: PonerEnMovilProps) {
             </View>
           ))}
           <ThemedText type="small" themeColor="textSecondary">
-            ¿No te sale esa opción? Copia el enlace y ábrelo en {ayuda.navegador}.
+            ¿Estás en otro navegador? Copia el enlace y ábrelo en {ayuda.navegador}.
           </ThemedText>
           <Boton titulo="Copiar enlace" icono="copiar" tipo="secundario" onPress={copiar} />
         </>
