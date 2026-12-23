@@ -1,9 +1,11 @@
-import { Redirect, router } from 'expo-router';
+import { router, useFocusEffect, type Href } from 'expo-router';
 import type { Metadata } from 'expo-router/server';
+import { useCallback } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { Boton } from '@/components/boton';
 import { CabeceraOscura } from '@/components/cabecera-oscura';
+import { Cargando } from '@/components/estado';
 import { Pantalla } from '@/components/pantalla';
 import { Tarjeta } from '@/components/tarjeta';
 import { ThemedText } from '@/components/themed-text';
@@ -33,11 +35,32 @@ const REGLAS = [
   },
 ];
 
+/** A dónde va quien ya ha entrado: a la invitación que dejó a medias o a sus grupos. */
+function destino(): Href {
+  const codigo = invitacionPendiente.leer();
+  return codigo ? { pathname: '/invitacion', params: { codigo } } : '/grupos';
+}
+
 export default function InicioScreen() {
   const { sesion } = useSesion();
-  if (sesion) {
-    const codigo = invitacionPendiente.leer();
-    return <Redirect href={codigo ? { pathname: '/invitacion', params: { codigo } } : '/grupos'} />;
+  const conSesion = sesion !== null;
+  useFocusEffect(
+    useCallback(() => {
+      if (!conSesion) {
+        return;
+      }
+      // Espera a que la navegación permita las pantallas con sesión. <Redirect> cambia de pantalla
+      // antes, el cambio se pierde y al entrar se queda en blanco.
+      const espera = setTimeout(() => router.replace(destino()));
+      return () => clearTimeout(espera);
+    }, [conSesion])
+  );
+  if (conSesion) {
+    return (
+      <Pantalla sinCabecera>
+        <Cargando />
+      </Pantalla>
+    );
   }
 
   return (
