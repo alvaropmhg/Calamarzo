@@ -264,7 +264,14 @@ const styles = StyleSheet.create({
   },
   textos: { flex: 1, gap: Spacing.one },
   // Las vidas quedan a la derecha del todo; si al nombre no le queda este ancho, bajan de línea.
-  nombre: { flexGrow: 1, flexShrink: 1, flexBasis: 120, fontSize: 24, lineHeight: 25 },
+  nombre: {
+    flexGrow: 1,
+    flexShrink: 1,
+    flexBasis: 120,
+    minWidth: 0, // Para que una palabra muy larga se parta en vez de salirse.
+    fontSize: 24,
+    lineHeight: 25,
+  },
   nombreYVidas: {
     flexDirection: 'row',
     flexWrap: 'wrap',
