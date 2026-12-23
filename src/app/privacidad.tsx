@@ -46,6 +46,7 @@ const APARTADOS = [
     titulo: 'Quién ve qué',
     puntos: [
       'Las personas de tus grupos ven tu nick, tu foto, tus mensajes, tus elecciones cuando toca y tus resultados.',
+      'Cualquiera de tu grupo puede compartir fuera una imagen con el resumen de una jornada: el nombre del grupo, los nicks, los equipos y los resultados.',
       'Tu email no lo ven los demás jugadores.',
       'El nombre, la descripción y la foto de un grupo público los puede ver cualquiera con cuenta. El nombre y la descripción de un grupo privado, quien tenga su código.',
       'Si alguien denuncia un mensaje, un perfil o un grupo, quien modera la app ve lo denunciado y el nick de quien denuncia. La persona denunciada no sabe quién ha sido.',

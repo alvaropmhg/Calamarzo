@@ -579,6 +579,7 @@ export type Database = {
         Returns: undefined;
       };
       probar_notificacion: { Args: { p_endpoint: string }; Returns: undefined };
+      quien_ha_elegido: { Args: { p_edicion_id: string }; Returns: string[] };
       quitar_suscripcion: { Args: { p_endpoint: string }; Returns: undefined };
       aceptar_normas: { Args: never; Returns: undefined };
       bloquear: { Args: { p_usuario_id: string }; Returns: undefined };

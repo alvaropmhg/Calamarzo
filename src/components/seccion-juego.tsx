@@ -10,6 +10,7 @@ import { ConFoto } from '@/components/con-foto';
 import { ElegirEquipo } from '@/components/elegir-equipo';
 import { Cargando, Vacio } from '@/components/estado';
 import { Etiqueta } from '@/components/etiqueta';
+import { Icono } from '@/components/icono';
 import { Interruptor } from '@/components/interruptor';
 import { MensajeError } from '@/components/mensaje-error';
 import { Pantalla } from '@/components/pantalla';
@@ -80,6 +81,18 @@ function EstadoParticipante({ participante }: { participante: Participante }) {
   }
 }
 
+function HaElegido({ si }: { si: boolean }) {
+  const color = si ? 'accent' : 'gold';
+  return (
+    <View style={styles.seleccion}>
+      <Icono nombre={si ? 'listo' : 'reloj'} lado={16} color={color} />
+      <ThemedText type="small" themeColor={color}>
+        {si ? 'Ya ha elegido' : 'Falta por elegir'}
+      </ThemedText>
+    </View>
+  );
+}
+
 type SeccionJuegoProps = {
   grupo: Grupo;
   administro: boolean;
@@ -96,7 +109,7 @@ export function SeccionJuego({ grupo, administro, fotos, onEmpezado }: SeccionJu
   if (!datos) {
     return <Pantalla>{error ? <MensajeError>{error}</MensajeError> : <Cargando />}</Pantalla>;
   }
-  const { edicion, jornada } = datos;
+  const { edicion, jornada, elegidos } = datos;
   const activa = edicion?.estado === 'activa';
   const empezar = !activa && administro && (
     <EmpezarJuego
@@ -131,6 +144,12 @@ export function SeccionJuego({ grupo, administro, fotos, onEmpezado }: SeccionJu
   // La primera jornada ya ha cerrado si la próxima es otra o no queda ninguna.
   const hayResumen = jornada?.numero !== edicion.inicio.numero;
   const vivos = edicion.participantes.filter((p) => p.estado === 'vivo').length;
+
+  // Quién ha elegido solo importa mientras hay una jornada abierta.
+  const eligiendo = activa && jornada && elegidos;
+  const yaEligieron = edicion.participantes.filter(
+    (p) => p.estado === 'vivo' && elegidos?.includes(p.id)
+  ).length;
 
   return (
     <Pantalla>
@@ -177,8 +196,14 @@ export function SeccionJuego({ grupo, administro, fotos, onEmpezado }: SeccionJu
         />
       )}
       <Tarjeta titulo="Jugadores">
+        {eligiendo && (
+          <ThemedText type="smallBold">
+            Jornada {jornada.numero}: {yaEligieron === 1 ? 'ha' : 'han'} elegido {yaEligieron} de{' '}
+            {vivos}
+          </ThemedText>
+        )}
         <ThemedText type="small" themeColor="textSecondary">
-          Lo que eligen los demás se ve cuando acaba el plazo de cada jornada.
+          Ves quién ha elegido ya, pero no qué equipo hasta que acaba el plazo.
         </ThemedText>
         {ordenar(edicion.participantes).map((participante) => (
           <View key={participante.id} style={styles.jugador}>
@@ -189,6 +214,9 @@ export function SeccionJuego({ grupo, administro, fotos, onEmpezado }: SeccionJu
                 {participante.usuarios.nick}
                 {participante.id === yo?.id && ' (tú)'}
               </ThemedText>
+              {eligiendo && participante.estado === 'vivo' && (
+                <HaElegido si={elegidos.includes(participante.id)} />
+              )}
               {edicion.vidas > 0 && (
                 <ThemedText type="small" themeColor="textSecondary">
                   Vidas gastadas: {participante.perdonadas.length} de {edicion.vidas}

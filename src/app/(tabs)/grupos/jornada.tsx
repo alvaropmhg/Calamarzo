@@ -5,6 +5,7 @@ import { StyleSheet, View } from 'react-native';
 
 import { CabeceraOscura } from '@/components/cabecera-oscura';
 import { Camiseta } from '@/components/camiseta';
+import { CompartirResumen } from '@/components/compartir-resumen';
 import { ConFoto } from '@/components/con-foto';
 import { Cargando, Vacio } from '@/components/estado';
 import { Etiqueta } from '@/components/etiqueta';
@@ -16,10 +17,20 @@ import { ThemedText } from '@/components/themed-text';
 import { Spacing } from '@/constants/theme';
 import { useConsulta } from '@/hooks/use-consulta';
 import { useFotos } from '@/hooks/use-fotos';
+import { urlWeb } from '@/lib/compartir';
 import { rutaFoto } from '@/lib/fotos';
-import { plazoVuelta, type Edicion } from '@/lib/juego';
+import type { DatosImagen } from '@/lib/imagen-resumen';
+import type { Edicion } from '@/lib/juego';
 import { marcador, pedirPartidos, type Partido } from '@/lib/partidos';
-import { pedirResumen, repartir, ultimaJornada, type Jugada } from '@/lib/resumen';
+import {
+  etiquetaDe,
+  pedirResumen,
+  repartir,
+  textoResumen,
+  ultimaJornada,
+  type EtiquetaJugada,
+  type Jugada,
+} from '@/lib/resumen';
 import { useSesion } from '@/lib/sesion';
 
 export function generateMetadata(): Metadata {
@@ -72,40 +83,6 @@ export default function ResumenScreen() {
   );
 }
 
-function textoResumen(
-  { siguen, caen, pendientes }: ReturnType<typeof repartir>,
-  ganadores: string[]
-) {
-  if (ganadores.length > 0) {
-    return {
-      titulo: ganadores.length === 1 ? `Gana ${ganadores[0]}` : 'Victoria compartida',
-      texto:
-        ganadores.length === 1
-          ? 'Aquí terminó el juego.'
-          : `Aquí terminó el juego. Ganan: ${ganadores.join(', ')}.`,
-    };
-  }
-  const quienSigue = siguen.length === 1 ? 'Sigue 1' : `Siguen ${siguen.length}`;
-  const quienCae = caen.length === 1 ? 'cae 1' : `caen ${caen.length}`;
-  if (pendientes.length > 0) {
-    return {
-      titulo:
-        pendientes.length === 1 ? 'Falta 1 por decidir' : `Faltan ${pendientes.length} por decidir`,
-      texto: `De momento: ${quienSigue.toLowerCase()} y ${quienCae}.`,
-    };
-  }
-  if (caen.length === 0) {
-    return { titulo: 'No cae nadie', texto: `${quienSigue} en juego.` };
-  }
-  if (siguen.length === 0) {
-    return { titulo: 'Nadie supera la jornada', texto: `En total, ${quienCae}.` };
-  }
-  return {
-    titulo: `${quienSigue} y ${quienCae}`,
-    texto: 'Estos son los equipos que eligió cada uno.',
-  };
-}
-
 type ResumenProps = { edicion: Edicion; jornada: { id: number; numero: number } };
 
 function Resumen({ edicion, jornada }: ResumenProps) {
@@ -126,6 +103,39 @@ function Resumen({ edicion, jornada }: ResumenProps) {
     { titulo: 'Caen', jugadas: reparto.caen },
   ];
 
+  const partidoDe = ({ seleccion }: Jugada) =>
+    partidos?.find(
+      ({ local, visitante }) =>
+        seleccion?.equipo_id === local.id || seleccion?.equipo_id === visitante.id
+    );
+  const gana = ({ participante }: Jugada) => ganadores.includes(participante);
+  const enImagen = (jugadas: Jugada[]) =>
+    jugadas.map((jugada) => ({
+      jugada,
+      partido: partidoDe(jugada),
+      // Lo que no diga ya el título de su sección.
+      etiqueta: gana(jugada) ? null : etiquetaDe(jugada, jornada.numero, false),
+    }));
+  const todas = secciones.flatMap(({ jugadas }) => jugadas);
+  const sinGanar = (jugadas: Jugada[]) => jugadas.filter((jugada) => !gana(jugada));
+  const imagen: DatosImagen = {
+    grupo: edicion.grupos.nombre,
+    liga: edicion.temporadas.ligas.nombre,
+    jornada: jornada.numero,
+    titulo,
+    web: urlWeb()?.replace(/^https?:\/\//, '') ?? '',
+    secciones: [
+      {
+        titulo: ganadores.length === 1 ? 'Gana' : 'Ganan',
+        tono: 'oro',
+        jugadas: enImagen(todas.filter(gana)),
+      },
+      { titulo: 'Caen', tono: 'mal', jugadas: enImagen(sinGanar(reparto.caen)) },
+      { titulo: 'Por decidir', tono: 'oro', jugadas: enImagen(reparto.pendientes) },
+      { titulo: 'Siguen', tono: 'bien', jugadas: enImagen(sinGanar(reparto.siguen)) },
+    ],
+  };
+
   return (
     <>
       <CabeceraOscura>
@@ -140,6 +150,7 @@ function Resumen({ edicion, jornada }: ResumenProps) {
         </ThemedText>
       </CabeceraOscura>
       <MensajeError>{error}</MensajeError>
+      {partidos && <CompartirResumen datos={imagen} />}
       {secciones.map(
         ({ titulo: seccion, jugadas }) =>
           jugadas.length > 0 && (
@@ -148,13 +159,8 @@ function Resumen({ edicion, jornada }: ResumenProps) {
                 <FilaJugada
                   key={jugada.participante.id}
                   jugada={jugada}
-                  numero={jornada.numero}
-                  gana={ganadores.includes(jugada.participante)}
-                  partido={partidos?.find(
-                    ({ local, visitante }) =>
-                      jugada.seleccion?.equipo_id === local.id ||
-                      jugada.seleccion?.equipo_id === visitante.id
-                  )}
+                  etiqueta={etiquetaDe(jugada, jornada.numero, gana(jugada))}
+                  partido={partidoDe(jugada)}
                   foto={fotos[rutaFoto('usuarios', jugada.participante.usuario_id)]}
                 />
               ))}
@@ -167,13 +173,12 @@ function Resumen({ edicion, jornada }: ResumenProps) {
 
 type FilaJugadaProps = {
   jugada: Jugada;
-  numero: number;
-  gana: boolean;
+  etiqueta: EtiquetaJugada | null;
   partido?: Partido;
   foto?: string;
 };
 
-function FilaJugada({ jugada, numero, gana, partido, foto }: FilaJugadaProps) {
+function FilaJugada({ jugada, etiqueta, partido, foto }: FilaJugadaProps) {
   const { sesion } = useSesion();
   const { participante, seleccion } = jugada;
   const { nick } = participante.usuarios;
@@ -204,30 +209,8 @@ function FilaJugada({ jugada, numero, gana, partido, foto }: FilaJugadaProps) {
           </ThemedText>
         )}
       </ConFoto>
-      <EstadoJugada jugada={jugada} numero={numero} gana={gana} />
+      {etiqueta && <Etiqueta tono={etiqueta.tono}>{etiqueta.texto}</Etiqueta>}
     </View>
-  );
-}
-
-/** Solo lo que no dice ya el título de la tarjeta. */
-function EstadoJugada({
-  jugada: { participante },
-  numero,
-  gana,
-}: Pick<FilaJugadaProps, 'jugada' | 'numero' | 'gana'>) {
-  if (gana) {
-    return <Etiqueta tono="oro">Ha ganado</Etiqueta>;
-  }
-  if (participante.perdonadas.includes(numero)) {
-    return <Etiqueta tono="bien">Volvió con una vida</Etiqueta>;
-  }
-  if (participante.eliminado_en !== numero) {
-    return null;
-  }
-  return plazoVuelta(participante) ? (
-    <Etiqueta tono="oro">Puede volver</Etiqueta>
-  ) : (
-    <Etiqueta tono="mal">Fuera</Etiqueta>
   );
 }
 

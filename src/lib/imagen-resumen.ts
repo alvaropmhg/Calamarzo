@@ -1,0 +1,287 @@
+import { Colors, FuenteTitulo } from '@/constants/theme';
+import { BORDES, CAMISETA_NEUTRA, CAMISETAS, MANGAS, RAYAS, SILUETA } from '@/lib/camisetas';
+import { marcador, type Partido } from '@/lib/partidos';
+import type { EtiquetaJugada, Jugada } from '@/lib/resumen';
+
+/** Todo lo que sale en la imagen del resumen. */
+export type DatosImagen = {
+  grupo: string;
+  liga: string;
+  jornada: number;
+  titulo: string;
+  secciones: { titulo: string; tono: Tono; jugadas: JugadaImagen[] }[];
+  web: string;
+};
+
+type Tono = 'bien' | 'mal' | 'oro';
+type JugadaImagen = { jugada: Jugada; partido?: Partido; etiqueta: EtiquetaJugada | null };
+
+const ANCHO = 1080;
+const ALTO_MINIMO = 1350;
+const MARGEN = 72;
+const ALTO_FILA = 96;
+const ALTO_SECCION = 92;
+const ALTO_PIE = 150;
+/** Las que caben sin que la imagen sea más alta que un estado de WhatsApp. */
+const MAX_FILAS = 10;
+
+const LETRA = 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
+const COLOR = Colors.dark;
+const TONOS: Record<Tono, { texto: string; fondo: string }> = {
+  bien: { texto: COLOR.primary, fondo: COLOR.primarySoft },
+  mal: { texto: COLOR.error, fondo: COLOR.errorSoft },
+  oro: { texto: COLOR.gold, fondo: COLOR.goldSoft },
+};
+
+const titular = (lado: number) => `${lado}px ${FuenteTitulo}`;
+const normal = (lado: number, grosor = 400) => `${grosor} ${lado}px ${LETRA}`;
+
+/** Reparte las filas: tres como mínimo para cada sección y el resto para las primeras. */
+function repartirFilas(cuantas: number[]) {
+  const filas = cuantas.map((n) => Math.min(n, 3));
+  let libres = MAX_FILAS - filas.reduce((suma, n) => suma + n, 0);
+  return filas.map((n, i) => {
+    const mas = Math.min(libres, cuantas[i] - n);
+    libres -= mas;
+    return n + mas;
+  });
+}
+
+function recortar(c: CanvasRenderingContext2D, texto: string, ancho: number) {
+  if (c.measureText(texto).width <= ancho) {
+    return texto;
+  }
+  const letras = [...texto];
+  while (letras.length > 1 && c.measureText(`${letras.join('')}…`).width > ancho) {
+    letras.pop();
+  }
+  return `${letras.join('').trimEnd()}…`;
+}
+
+/** Parte un texto en las líneas que hagan falta. */
+function enLineas(c: CanvasRenderingContext2D, texto: string, ancho: number) {
+  const lineas: string[] = [];
+  let linea = '';
+  for (const palabra of texto.split(' ')) {
+    const siguiente = linea ? `${linea} ${palabra}` : palabra;
+    if (linea && c.measureText(siguiente).width > ancho) {
+      lineas.push(linea);
+      linea = palabra;
+    } else {
+      linea = siguiente;
+    }
+  }
+  return [...lineas, linea].map((l) => recortar(c, l, ancho));
+}
+
+function dibujarCamiseta(
+  c: CanvasRenderingContext2D,
+  equipoId: number,
+  x: number,
+  y: number,
+  lado: number
+) {
+  const { color, borde, mangas, dibujo } = CAMISETAS[equipoId] ?? CAMISETA_NEUTRA;
+  const silueta = new Path2D(SILUETA);
+  c.save();
+  c.translate(x, y);
+  c.scale(lado / 32, lado / 32);
+  c.save();
+  c.clip(silueta);
+  c.fillStyle = color;
+  c.fillRect(0, 0, 32, 32);
+  if (dibujo) {
+    c.fillStyle = dibujo.color;
+    c.strokeStyle = dibujo.color;
+    if (dibujo.tipo === 'rayas') {
+      RAYAS.forEach((raya) => c.fillRect(raya, 0, 3, 32));
+    } else if (dibujo.tipo === 'franja') {
+      c.fillRect(0, 14, 32, 6);
+    } else {
+      c.lineWidth = 5;
+      c.stroke(new Path2D('M6 5 L26 25'));
+    }
+  }
+  if (mangas) {
+    c.fillStyle = mangas;
+    c.fill(new Path2D(MANGAS));
+  }
+  c.strokeStyle = borde;
+  c.lineWidth = 3;
+  c.stroke(new Path2D(BORDES));
+  c.restore();
+  c.strokeStyle = COLOR.textSecondary;
+  c.lineWidth = 1;
+  c.lineJoin = 'round';
+  c.stroke(silueta);
+  c.restore();
+}
+
+function dibujarEtiqueta(c: CanvasRenderingContext2D, { tono, texto }: EtiquetaJugada, y: number) {
+  c.font = normal(26, 700);
+  const ancho = c.measureText(texto).width + 36;
+  const x = ANCHO - MARGEN - ancho;
+  c.fillStyle = TONOS[tono].fondo;
+  c.beginPath();
+  c.roundRect(x, y - 23, ancho, 46, 23);
+  c.fill();
+  c.fillStyle = TONOS[tono].texto;
+  c.textBaseline = 'middle';
+  c.fillText(texto, x + 18, y + 1);
+  c.textBaseline = 'alphabetic';
+  return ancho + 24;
+}
+
+/** El partido con el equipo elegido en claro, o solo el equipo si no se sabe el partido. */
+function trozosPartido({ jugada: { seleccion }, partido }: JugadaImagen) {
+  if (!seleccion) {
+    return [{ texto: 'No eligió equipo a tiempo', elegido: false }];
+  }
+  if (!partido) {
+    return [{ texto: seleccion.equipos.nombre_corto, elegido: true }];
+  }
+  const { local, visitante, estado } = partido;
+  const medio = estado === 'terminado' ? ` ${marcador(partido)} ` : ' - ';
+  return [
+    { texto: local.nombre_corto, elegido: local.id === seleccion.equipo_id },
+    { texto: medio, elegido: false },
+    { texto: visitante.nombre_corto, elegido: visitante.id === seleccion.equipo_id },
+  ];
+}
+
+function dibujarFila(c: CanvasRenderingContext2D, fila: JugadaImagen, y: number) {
+  const { jugada, etiqueta } = fila;
+  const centro = y + ALTO_FILA / 2;
+  if (jugada.seleccion) {
+    dibujarCamiseta(c, jugada.seleccion.equipo_id, MARGEN, centro - 32, 64);
+  }
+  const x = MARGEN + 88;
+  const ocupado = etiqueta ? dibujarEtiqueta(c, etiqueta, centro) : 0;
+  const ancho = ANCHO - MARGEN - ocupado - x;
+  c.font = titular(44);
+  c.fillStyle = COLOR.onInk;
+  c.fillText(recortar(c, jugada.participante.usuarios.nick, ancho), x, centro - 4);
+
+  const trozos = trozosPartido(fila);
+  let lado = 28;
+  const medir = () => {
+    c.font = normal(lado, 600);
+    return trozos.reduce((suma, { texto }) => suma + c.measureText(texto).width, 0);
+  };
+  while (medir() > ancho && lado > 18) {
+    lado--;
+  }
+  let izquierda = x;
+  for (const { texto, elegido } of trozos) {
+    c.fillStyle = elegido ? COLOR.onInk : COLOR.onInkSecondary;
+    c.fillText(texto, izquierda, centro + 33);
+    izquierda += c.measureText(texto).width;
+  }
+}
+
+async function cargarCalamar() {
+  const imagen = new Image();
+  imagen.src = '/iconos/icono-512.png';
+  await imagen.decode();
+  return imagen;
+}
+
+/** Dibuja la imagen vertical del resumen, para enviarla por WhatsApp. Solo en la web. */
+export async function crearImagen(datos: DatosImagen): Promise<File> {
+  const [calamar] = await Promise.all([
+    cargarCalamar(),
+    // El lienzo no espera a la letra: sin esto saldría la del sistema.
+    document.fonts.load(titular(44)),
+  ]);
+  const lienzo = document.createElement('canvas');
+  const c = lienzo.getContext('2d');
+  if (!c) {
+    throw new Error('Sin lienzo');
+  }
+
+  c.font = titular(124);
+  const lineas = enLineas(c, datos.titulo.toUpperCase(), ANCHO - 2 * MARGEN).slice(0, 2);
+  const secciones = datos.secciones.filter(({ jugadas }) => jugadas.length > 0);
+  const filas = repartirFilas(secciones.map(({ jugadas }) => jugadas.length));
+  const inicioListas = 402 + lineas.length * 118;
+  const altoListas = filas.reduce((suma, n) => suma + ALTO_SECCION + n * ALTO_FILA, 0);
+  lienzo.width = ANCHO;
+  // Cambiar el tamaño borra la letra y los colores elegidos.
+  lienzo.height = Math.max(ALTO_MINIMO, inicioListas + altoListas + ALTO_PIE);
+
+  c.fillStyle = COLOR.ink;
+  c.fillRect(0, 0, ANCHO, lienzo.height);
+  // Líneas de un campo, como en las cabeceras de la app.
+  c.strokeStyle = COLOR.inkBorder;
+  c.lineWidth = 6;
+  c.beginPath();
+  c.arc(ANCHO, 230, 250, 0, 2 * Math.PI);
+  c.stroke();
+
+  c.save();
+  c.beginPath();
+  c.roundRect(ANCHO - MARGEN - 200, 64, 200, 200, 44);
+  c.clip();
+  c.drawImage(calamar, ANCHO - MARGEN - 200, 64, 200, 200);
+  c.restore();
+
+  const anchoCabecera = ANCHO - 2 * MARGEN - 230;
+  c.font = titular(52);
+  c.fillStyle = COLOR.primary;
+  c.fillText('ÚLTIMA RONDA', MARGEN, 112);
+  // Los nombres largos, con la letra más pequeña antes que cortados.
+  let lado = 64;
+  do {
+    c.font = titular(lado);
+    lado -= 2;
+  } while (c.measureText(datos.grupo).width > anchoCabecera && lado >= 34);
+  c.fillStyle = COLOR.onInk;
+  c.fillText(recortar(c, datos.grupo, anchoCabecera), MARGEN, 192);
+  c.font = normal(34, 600);
+  c.fillStyle = COLOR.onInkSecondary;
+  c.fillText(`${datos.liga} · Jornada ${datos.jornada}`, MARGEN, 248);
+
+  c.font = titular(124);
+  c.fillStyle = COLOR.primary;
+  lineas.forEach((linea, i) => c.fillText(linea, MARGEN, 410 + i * 118));
+
+  let y = inicioListas;
+  secciones.forEach(({ titulo, tono, jugadas }, i) => {
+    c.font = titular(46);
+    c.fillStyle = TONOS[tono].texto;
+    const nombre = `${titulo.toUpperCase()} (${jugadas.length})`;
+    c.fillText(nombre, MARGEN, y + 64);
+    const fin = MARGEN + c.measureText(nombre).width + 24;
+    c.fillStyle = COLOR.inkBorder;
+    c.fillRect(fin, y + 46, ANCHO - MARGEN - fin, 4);
+    y += ALTO_SECCION;
+    const sobran = jugadas.length > filas[i];
+    const visibles = jugadas.slice(0, sobran ? filas[i] - 1 : filas[i]);
+    for (const fila of visibles) {
+      dibujarFila(c, fila, y);
+      y += ALTO_FILA;
+    }
+    if (sobran) {
+      c.font = normal(34, 600);
+      c.fillStyle = COLOR.onInkSecondary;
+      c.fillText(`y ${jugadas.length - visibles.length} más`, MARGEN + 88, y + 60);
+      y += ALTO_FILA;
+    }
+  });
+
+  const pie = lienzo.height - 78;
+  c.textAlign = 'center';
+  c.font = normal(30, 700);
+  c.fillStyle = COLOR.onInk;
+  c.fillText(recortar(c, datos.web, ANCHO - 2 * MARGEN), ANCHO / 2, pie);
+  // Lo exigen las condiciones de football-data.org.
+  c.font = normal(20);
+  c.fillStyle = COLOR.onInkSecondary;
+  c.fillText('Football data provided by the Football-Data.org API', ANCHO / 2, pie + 38);
+
+  const imagen = await new Promise<Blob | null>((listo) => lienzo.toBlob(listo, 'image/png'));
+  if (!imagen) {
+    throw new Error('Sin imagen');
+  }
+  return new File([imagen], `ultima-ronda-jornada-${datos.jornada}.png`, { type: 'image/png' });
+}

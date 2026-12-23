@@ -57,3 +57,11 @@ export const CAMISETAS: Record<number, Diseno> = {
 
 /** Para un equipo que aún no tiene camiseta, por ejemplo uno recién ascendido. */
 export const CAMISETA_NEUTRA: Diseno = { color: '#B0B4BA', borde: '#60646C' };
+
+/** El dibujo, en un cuadro de 32 × 32. Lo usan la app y la imagen del resumen. */
+export const SILUETA =
+  'M11 3 L4 7 L1 15 L7 17 L8 14 V29 H24 V14 L25 17 L31 15 L28 7 L21 3 Q16 9 11 3 Z';
+export const MANGAS = 'M9 3 L0 6 V18 H8 V9 Z M23 3 L32 6 V18 H24 V9 Z';
+export const BORDES = 'M11 3 Q16 9 21 3 M1 15 L7 17 M31 15 L25 17';
+/** Dónde empieza cada raya vertical. */
+export const RAYAS = [2, 8, 14.5, 21, 27];

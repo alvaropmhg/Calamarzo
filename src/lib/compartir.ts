@@ -3,7 +3,7 @@ import { Linking, Platform, Share } from 'react-native';
 type Invitado = { nombre: string; codigo: string };
 
 /** La dirección pública o, si no está configurada, la que tiene abierta el navegador. */
-const urlWeb = () =>
+export const urlWeb = () =>
   process.env.EXPO_PUBLIC_URL_WEB || (Platform.OS === 'web' ? window.location.origin : null);
 
 function enlaceInvitacion(codigo: string) {

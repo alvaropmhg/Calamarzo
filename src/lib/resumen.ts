@@ -1,4 +1,4 @@
-import { pedirJuego, type Edicion, type Participante } from '@/lib/juego';
+import { pedirJuego, plazoVuelta, type Edicion, type Participante } from '@/lib/juego';
 import { supabase } from '@/lib/supabase';
 
 /** El último juego de un grupo y sus jornadas con el plazo cerrado, de la primera a la última. */
@@ -58,4 +58,61 @@ export function repartir(edicion: Edicion, numero: number) {
     lista.push({ participante, seleccion });
   }
   return { siguen, caen, pendientes };
+}
+
+/** El titular de una jornada y una frase que lo explica. */
+export function textoResumen(
+  { siguen, caen, pendientes }: ReturnType<typeof repartir>,
+  ganadores: string[]
+) {
+  if (ganadores.length > 0) {
+    return {
+      titulo: ganadores.length === 1 ? `Gana ${ganadores[0]}` : 'Victoria compartida',
+      texto:
+        ganadores.length === 1
+          ? 'Aquí terminó el juego.'
+          : `Aquí terminó el juego. Ganan: ${ganadores.join(', ')}.`,
+    };
+  }
+  const quienSigue = siguen.length === 1 ? 'Sigue 1' : `Siguen ${siguen.length}`;
+  const quienCae = caen.length === 1 ? 'cae 1' : `caen ${caen.length}`;
+  if (pendientes.length > 0) {
+    return {
+      titulo:
+        pendientes.length === 1 ? 'Falta 1 por decidir' : `Faltan ${pendientes.length} por decidir`,
+      texto: `De momento: ${quienSigue.toLowerCase()} y ${quienCae}.`,
+    };
+  }
+  if (caen.length === 0) {
+    return { titulo: 'No cae nadie', texto: `${quienSigue} en juego.` };
+  }
+  if (siguen.length === 0) {
+    return { titulo: 'Nadie supera la jornada', texto: `En total, ${quienCae}.` };
+  }
+  return {
+    titulo: `${quienSigue} y ${quienCae}`,
+    texto: 'Estos son los equipos que eligió cada uno.',
+  };
+}
+
+export type EtiquetaJugada = { tono: 'bien' | 'mal' | 'oro'; texto: string };
+
+/** Lo que le pasó a una persona en una jornada, si no lo dice ya el grupo en el que sale. */
+export function etiquetaDe(
+  { participante }: Jugada,
+  numero: number,
+  gana: boolean
+): EtiquetaJugada | null {
+  if (gana) {
+    return { tono: 'oro', texto: 'Ha ganado' };
+  }
+  if (participante.perdonadas.includes(numero)) {
+    return { tono: 'bien', texto: 'Volvió con una vida' };
+  }
+  if (participante.eliminado_en !== numero) {
+    return null;
+  }
+  return plazoVuelta(participante)
+    ? { tono: 'oro', texto: 'Puede volver' }
+    : { tono: 'mal', texto: 'Fuera' };
 }

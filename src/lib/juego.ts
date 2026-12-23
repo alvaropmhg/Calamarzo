@@ -6,7 +6,7 @@ export async function pedirJuego(grupoId: string) {
     .from('grupo_ediciones')
     .select(
       `id, estado, permite_empate, vidas, temporada_id, inicio:jornadas!grupo_ediciones_jornada_inicio_id_fkey(numero),
-      temporadas(ligas(nombre)),
+      grupos(nombre), temporadas(ligas(nombre)),
       participantes(id, usuario_id, estado, eliminado_en, perdonadas, usuarios(nick),
         vuelta:jornadas!participantes_vuelta_id_fkey(numero, limite),
         selecciones(jornada_id, equipo_id, resultado, equipos(nombre_corto), jornadas(numero)))`
@@ -19,10 +19,22 @@ export async function pedirJuego(grupoId: string) {
     return { data: null, error };
   }
   if (!edicion) {
-    return { data: { edicion: null, jornada: null }, error: null };
+    return { data: { edicion: null, jornada: null, elegidos: null }, error: null };
   }
 
-  const { data: jornada, error: errorJornada } = await supabase
+  const [{ data: jornada, error: errorJornada }, { data: elegidos }] = await Promise.all([
+    pedirJornadaAbierta(edicion.temporada_id, edicion.inicio.numero),
+    supabase.rpc('quien_ha_elegido', { p_edicion_id: edicion.id }),
+  ]);
+  if (errorJornada) {
+    return { data: null, error: errorJornada };
+  }
+  // Si no se sabe quién ha elegido, el juego se enseña igual, sin decirlo.
+  return { data: { edicion, jornada, elegidos }, error: null };
+}
+
+const pedirJornadaAbierta = (temporadaId: number, desde: number) =>
+  supabase
     .from('jornadas')
     .select(
       `id, numero, limite,
@@ -30,18 +42,13 @@ export async function pedirJuego(grupoId: string) {
         local:equipos!partidos_local_id_fkey(id, nombre_corto),
         visitante:equipos!partidos_visitante_id_fkey(id, nombre_corto))`
     )
-    .eq('temporada_id', edicion.temporada_id)
-    .gte('numero', edicion.inicio.numero)
+    .eq('temporada_id', temporadaId)
+    .gte('numero', desde)
     .gt('limite', new Date().toISOString())
     .order('limite')
     .order('fecha', { referencedTable: 'partidos' })
     .limit(1)
     .maybeSingle();
-  if (errorJornada) {
-    return { data: null, error: errorJornada };
-  }
-  return { data: { edicion, jornada }, error: null };
-}
 
 type Juego = NonNullable<Awaited<ReturnType<typeof pedirJuego>>['data']>;
 export type Edicion = NonNullable<Juego['edicion']>;
