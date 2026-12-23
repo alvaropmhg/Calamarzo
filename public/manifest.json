@@ -1,0 +1,22 @@
+{
+  "id": "/",
+  "name": "Última Ronda",
+  "short_name": "Última Ronda",
+  "description": "Elige un equipo cada jornada y aguanta hasta el final.",
+  "lang": "es",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "theme_color": "#10160C",
+  "background_color": "#10160C",
+  "icons": [
+    { "src": "/iconos/icono-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/iconos/icono-512.png", "sizes": "512x512", "type": "image/png" },
+    {
+      "src": "/iconos/icono-adaptable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
