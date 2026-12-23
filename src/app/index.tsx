@@ -5,6 +5,7 @@ import { StyleSheet, View } from 'react-native';
 
 import { Boton } from '@/components/boton';
 import { CabeceraOscura } from '@/components/cabecera-oscura';
+import { EnlacesLegales } from '@/components/enlaces-legales';
 import { Cargando } from '@/components/estado';
 import { Pantalla } from '@/components/pantalla';
 import { PonerEnMovil } from '@/components/poner-en-movil';
@@ -99,6 +100,7 @@ export default function InicioScreen() {
           </View>
         ))}
       </Tarjeta>
+      <EnlacesLegales />
     </Pantalla>
   );
 }

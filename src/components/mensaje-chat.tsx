@@ -14,10 +14,22 @@ type MensajeChatProps = {
   foto?: string;
   /** Solo si esta persona puede borrarlo. */
   onBorrar?: () => void;
+  /** Solo en los mensajes de otras personas. */
+  onDenunciar?: () => void;
+  onBloquear?: () => void;
 };
 
-export function MensajeChat({ mensaje, esMio, foto, onBorrar }: MensajeChatProps) {
+export function MensajeChat({
+  mensaje,
+  esMio,
+  foto,
+  onBorrar,
+  onDenunciar,
+  onBloquear,
+}: MensajeChatProps) {
   const [confirmando, setConfirmando] = useState(false);
+  // En los mensajes de otras personas, las opciones salen al pulsar «Más».
+  const [abierto, setAbierto] = useState(esMio);
   // Quien sale del grupo deja de verse, aunque sus mensajes sigan aquí.
   const nick = (mensaje.usuarios as Mensaje['usuarios'] | null)?.nick ?? 'Ya no está en el grupo';
 
@@ -31,7 +43,14 @@ export function MensajeChat({ mensaje, esMio, foto, onBorrar }: MensajeChatProps
           <ThemedText type="small" themeColor="textSecondary">
             {fechaCorta(mensaje.created_at)}
           </ThemedText>
-          {onBorrar && (
+          {!abierto && (
+            <Pressable role="button" hitSlop={Spacing.two} onPress={() => setAbierto(true)}>
+              <ThemedText type="small" themeColor="textSecondary">
+                Más
+              </ThemedText>
+            </Pressable>
+          )}
+          {abierto && onBorrar && (
             <Pressable
               role="button"
               hitSlop={Spacing.two}
@@ -45,6 +64,20 @@ export function MensajeChat({ mensaje, esMio, foto, onBorrar }: MensajeChatProps
             <Pressable role="button" hitSlop={Spacing.two} onPress={() => setConfirmando(false)}>
               <ThemedText type="small" themeColor="textSecondary">
                 Cancelar
+              </ThemedText>
+            </Pressable>
+          )}
+          {abierto && !confirmando && onDenunciar && (
+            <Pressable role="button" hitSlop={Spacing.two} onPress={onDenunciar}>
+              <ThemedText type="small" themeColor="textSecondary">
+                Denunciar
+              </ThemedText>
+            </Pressable>
+          )}
+          {abierto && !confirmando && onBloquear && (
+            <Pressable role="button" hitSlop={Spacing.two} onPress={onBloquear}>
+              <ThemedText type="small" themeColor="textSecondary">
+                Bloquear
               </ThemedText>
             </Pressable>
           )}

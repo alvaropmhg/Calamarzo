@@ -10,22 +10,30 @@ import {
   type ScrollViewInstance,
 } from 'react-native';
 
+import { Bloquear } from '@/components/bloquear';
 import { Boton } from '@/components/boton';
+import { Denunciar, type Denunciado } from '@/components/denunciar';
 import { Cargando, Vacio } from '@/components/estado';
 import { MensajeChat } from '@/components/mensaje-chat';
 import { MensajeError } from '@/components/mensaje-error';
+import { NormasChat } from '@/components/normas-chat';
 import { Pantalla } from '@/components/pantalla';
 import { MaxContentWidth, Radio, Spacing } from '@/constants/theme';
 import { useConsulta } from '@/hooks/use-consulta';
 import { useFotos } from '@/hooks/use-fotos';
 import { useTheme } from '@/hooks/use-theme';
-import { escucharChat, MAX_TEXTO, pedirChat } from '@/lib/chat';
+import { escucharChat, MAX_TEXTO, pedirChat, type Mensaje } from '@/lib/chat';
 import { mensajeDeError } from '@/lib/errores';
 import { rutaFoto } from '@/lib/fotos';
+import { pedirPerfil } from '@/lib/perfil';
 import { useSesion } from '@/lib/sesion';
 import { supabase } from '@/lib/supabase';
 
 const TANDA = 50;
+
+/** Para una frase, como «¿Bloquear a…?». */
+const nombrePara = (mensaje: Mensaje) =>
+  (mensaje.usuarios as Mensaje['usuarios'] | null)?.nick ?? 'esta persona';
 
 type SeccionChatProps = { grupoId: string; administro: boolean };
 
@@ -42,6 +50,10 @@ export function SeccionChat({ grupoId, administro }: SeccionChatProps) {
 
   const pedir = useCallback(() => pedirChat(grupoId, cuantos), [grupoId, cuantos]);
   const { datos, error, recargar } = useConsulta(pedir, `chat:${grupoId}`);
+  const pedirMio = useCallback(() => pedirPerfil(usuarioId), [usuarioId]);
+  const { datos: perfil, recargar: recargarPerfil } = useConsulta(pedirMio, 'perfil');
+  const [denunciado, setDenunciado] = useState<Denunciado | null>(null);
+  const [aBloquear, setABloquear] = useState<{ usuarioId: string; nombre: string } | null>(null);
   const autores = [...new Set(datos?.mensajes.map((m) => m.usuario_id))].sort();
   const { fotos } = useFotos(autores.map((autor) => rutaFoto('usuarios', autor)));
 
@@ -127,6 +139,26 @@ export function SeccionChat({ grupoId, administro }: SeccionChatProps) {
                 esMio={esMio}
                 foto={fotos[rutaFoto('usuarios', mensaje.usuario_id)]}
                 onBorrar={esMio || administro ? () => borrar(mensaje.id) : undefined}
+                onDenunciar={
+                  esMio
+                    ? undefined
+                    : () =>
+                        setDenunciado({
+                          grupoId,
+                          mensajeId: mensaje.id,
+                          usuarioId: mensaje.usuario_id,
+                          nombre: nombrePara(mensaje),
+                        })
+                }
+                onBloquear={
+                  esMio
+                    ? undefined
+                    : () =>
+                        setABloquear({
+                          usuarioId: mensaje.usuario_id,
+                          nombre: nombrePara(mensaje),
+                        })
+                }
               />
             );
           })}
@@ -139,32 +171,50 @@ export function SeccionChat({ grupoId, administro }: SeccionChatProps) {
         ]}>
         <View style={styles.columna}>
           <MensajeError>{errorEnviar ?? error}</MensajeError>
-          <View style={styles.escribir}>
-            <TextInput
-              aria-label="Mensaje"
-              placeholder="Escribe un mensaje"
-              placeholderTextColor={theme.textSecondary}
-              value={texto}
-              onChangeText={setTexto}
-              maxLength={MAX_TEXTO}
-              submitBehavior="submit"
-              returnKeyType="send"
-              onSubmitEditing={enviar}
-              style={[
-                styles.entrada,
-                { color: theme.text, backgroundColor: theme.background, borderColor: theme.border },
-              ]}
-            />
-            <Boton
-              titulo="Enviar"
-              icono="enviar"
-              soloIcono
-              disabled={enviando || !texto.trim()}
-              onPress={enviar}
-            />
-          </View>
+          {perfil && !perfil.normas_aceptadas_en ? (
+            <NormasChat onAceptadas={recargarPerfil} />
+          ) : (
+            <View style={styles.escribir}>
+              <TextInput
+                aria-label="Mensaje"
+                placeholder="Escribe un mensaje"
+                placeholderTextColor={theme.textSecondary}
+                value={texto}
+                onChangeText={setTexto}
+                maxLength={MAX_TEXTO}
+                submitBehavior="submit"
+                returnKeyType="send"
+                onSubmitEditing={enviar}
+                style={[
+                  styles.entrada,
+                  {
+                    color: theme.text,
+                    backgroundColor: theme.background,
+                    borderColor: theme.border,
+                  },
+                ]}
+              />
+              <Boton
+                titulo="Enviar"
+                icono="enviar"
+                soloIcono
+                disabled={enviando || !texto.trim()}
+                onPress={enviar}
+              />
+            </View>
+          )}
         </View>
       </View>
+      {denunciado && (
+        <Denunciar
+          denunciado={denunciado}
+          onCerrar={() => setDenunciado(null)}
+          onBloqueado={recargar}
+        />
+      )}
+      {aBloquear && (
+        <Bloquear {...aBloquear} onCerrar={() => setABloquear(null)} onBloqueado={recargar} />
+      )}
     </KeyboardAvoidingView>
   );
 }

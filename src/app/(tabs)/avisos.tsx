@@ -30,6 +30,8 @@ const DIBUJOS: Record<string, Dibujo> = {
   caida: { icono: 'corazon', color: 'error', fondo: 'errorSoft' },
   fuera: { icono: 'cerrar', color: 'error', fondo: 'errorSoft' },
   ganador: { icono: 'trofeo', color: 'gold', fondo: 'goldSoft' },
+  denuncia: { icono: 'bandera', color: 'error', fondo: 'errorSoft' },
+  revisada: { icono: 'bandera', color: 'accent', fondo: 'primarySoft' },
   logro: { icono: 'medalla', color: 'gold', fondo: 'goldSoft' },
 };
 
@@ -63,7 +65,13 @@ export default function AvisosScreen() {
   );
 }
 
-function destinoDe({ grupo_id: id, jornada }: Aviso): Href {
+function destinoDe({ tipo, grupo_id: id, jornada }: Aviso): Href {
+  if (tipo === 'denuncia') {
+    return '/perfil/moderacion';
+  }
+  if (tipo === 'revisada') {
+    return '/normas';
+  }
   if (!id) {
     return '/perfil/logros';
   }

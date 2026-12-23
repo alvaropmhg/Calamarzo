@@ -5,6 +5,7 @@ import { Platform, StyleSheet, View } from 'react-native';
 import { useAviso } from '@/components/aviso';
 import { Boton } from '@/components/boton';
 import { Confirmar } from '@/components/confirmar';
+import { Denunciar } from '@/components/denunciar';
 import { JugadoresGrupo } from '@/components/jugadores-grupo';
 import { MensajeError } from '@/components/mensaje-error';
 import { Pantalla } from '@/components/pantalla';
@@ -30,6 +31,7 @@ export function SeccionGrupo({ grupo, administro, fotos, onCambio }: SeccionGrup
   const { sesion } = useSesion();
   const avisar = useAviso();
   const [confirmando, setConfirmando] = useState(false);
+  const [denunciando, setDenunciando] = useState(false);
   const [saliendo, setSaliendo] = useState(false);
   const [confirmandoCodigo, setConfirmandoCodigo] = useState(false);
   const [cambiandoCodigo, setCambiandoCodigo] = useState(false);
@@ -124,12 +126,26 @@ export function SeccionGrupo({ grupo, administro, fotos, onCambio }: SeccionGrup
       </Tarjeta>
       <JugadoresGrupo grupo={grupo} administro={administro} fotos={fotos} onCambio={onCambio} />
       <MensajeError>{error}</MensajeError>
+      {!administro && (
+        <Boton
+          titulo="Denunciar el grupo"
+          icono="bandera"
+          tipo="secundario"
+          onPress={() => setDenunciando(true)}
+        />
+      )}
       <Boton
         titulo="Salir del grupo"
         icono="salir"
         tipo="peligro"
         onPress={() => setConfirmando(true)}
       />
+      {denunciando && (
+        <Denunciar
+          denunciado={{ grupoId: grupo.id, nombre: grupo.nombre }}
+          onCerrar={() => setDenunciando(false)}
+        />
+      )}
       <Confirmar
         visible={confirmando}
         titulo={`¿Salir de ${grupo.nombre}?`}

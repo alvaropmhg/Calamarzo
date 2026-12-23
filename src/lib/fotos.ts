@@ -70,11 +70,13 @@ async function subirFoto(ruta: string, uri: string) {
   return error ? 'No se ha podido guardar la foto. Prueba otra vez.' : null;
 }
 
-/** Borra la foto. Devuelve un mensaje si algo falla. */
-export async function quitarFoto(ruta: string) {
-  const { error } = await almacen().remove([ruta]);
+/** Borra las fotos. Devuelve un mensaje si algo falla, pero no si alguna no existe. */
+export async function quitarFotos(rutas: string[]) {
+  const { error } = await almacen().remove(rutas);
   return error ? 'No se ha podido quitar la foto. Prueba otra vez.' : null;
 }
+
+export const quitarFoto = (ruta: string) => quitarFotos([ruta]);
 
 /** Cambio sin guardar: una foto nueva, quitar la que hay, o ninguno. */
 export type CambioFoto = { uri: string } | 'quitar' | null;

@@ -1,0 +1,118 @@
+import type { Metadata } from 'expo-router/server';
+
+import { Documento } from '@/components/documento';
+import { EMAIL_CONTACTO, RESPONSABLE } from '@/constants/contacto';
+
+export function generateMetadata(): Metadata {
+  return {
+    title: 'Política de privacidad | Última Ronda',
+    description: 'Qué datos guarda Última Ronda, para qué y cómo borrarlos.',
+  };
+}
+
+const APARTADOS = [
+  {
+    titulo: 'Quién responde de tus datos',
+    parrafos: [
+      `El responsable es ${RESPONSABLE}, un particular. Puedes escribirle a ${EMAIL_CONTACTO}.`,
+    ],
+  },
+  {
+    titulo: 'Qué datos guardamos',
+    puntos: [
+      'Tu cuenta: email, nick y contraseña. La contraseña se guarda cifrada y no podemos leerla.',
+      'Tu foto de perfil y la de los grupos que administras, si las pones.',
+      'Lo que haces en el juego: tus grupos, los equipos que eliges, tus resultados, logros y avisos.',
+      'Los mensajes que escribes en el chat de tus grupos.',
+      'Las personas a las que bloqueas o que quien administra echa de un grupo, las denuncias y la fecha en que aceptas las normas.',
+      'Datos técnicos de cada conexión, como la dirección IP, el navegador y la hora. Los registran los servicios que alojan la web y la base de datos.',
+    ],
+  },
+  {
+    titulo: 'Para qué los usamos',
+    puntos: [
+      'Para que puedas jugar: abrir tu cuenta, llevar los juegos y enseñar el chat. Es necesario para darte el servicio que pides.',
+      'Para enviarte códigos por email al crear la cuenta o recuperar la contraseña.',
+      'Para la seguridad y la convivencia: evitar abusos y revisar denuncias. Es nuestro interés legítimo en que la app sea segura.',
+      'La foto es opcional. La usamos porque tú decides ponerla y puedes quitarla cuando quieras.',
+    ],
+    parrafos: [
+      'No ponemos publicidad, no vendemos tus datos y no usamos herramientas de seguimiento.',
+    ],
+  },
+  {
+    titulo: 'Quién ve qué',
+    puntos: [
+      'Las personas de tus grupos ven tu nick, tu foto, tus mensajes, tus elecciones cuando toca y tus resultados.',
+      'Tu email no lo ven los demás jugadores.',
+      'El nombre, la descripción y la foto de un grupo público los puede ver cualquiera con cuenta. El nombre y la descripción de un grupo privado, quien tenga su código.',
+      'Si alguien denuncia un mensaje, un perfil o un grupo, quien modera la app ve lo denunciado y el nick de quien denuncia. La persona denunciada no sabe quién ha sido.',
+    ],
+  },
+  {
+    titulo: 'Con qué servicios trabajamos',
+    puntos: [
+      'Supabase guarda la base de datos, las cuentas y las fotos. Nuestro servidor está en París.',
+      'Cloudflare publica la web.',
+      'Google (Gmail) envía los emails con códigos y recibe los que nos escribes.',
+    ],
+    parrafos: [
+      'Tratan los datos para dar ese servicio. Son empresas internacionales, así que algún dato puede tratarse fuera de la Unión Europea, con las garantías que exige el Reglamento General de Protección de Datos.',
+      'También daríamos datos a una autoridad si la ley nos obliga.',
+    ],
+  },
+  {
+    titulo: 'Cuánto tiempo los guardamos',
+    puntos: [
+      'Los de tu cuenta, hasta que la elimines.',
+      'Los mensajes, hasta que los borres, se elimine el grupo o elimines tu cuenta.',
+      'Las denuncias, un año como mucho. Incluyen una copia del mensaje denunciado, aunque su autor lo borre. Si la persona denunciada elimina su cuenta, se borran.',
+      'Los registros técnicos, el tiempo que fija cada servicio.',
+    ],
+  },
+  {
+    titulo: 'Cómo eliminar tu cuenta',
+    parrafos: [
+      'En la app: Perfil, Ajustes del perfil, Eliminar mi cuenta. Sin la app: abre «Eliminar mi cuenta» en la portada de la web. Es inmediato y no se puede deshacer.',
+    ],
+    puntos: [
+      'Se borra tu perfil, tu email, tu foto, tus elecciones, tus logros, tus avisos y todos tus mensajes.',
+      'Si administras un grupo, pasa a la persona que lleve más tiempo en él. El grupo y la foto que tenga se quedan. Si solo estabas tú, se borra.',
+      'Si habías denunciado algo, la denuncia sigue, pero ya sin tu nombre.',
+    ],
+  },
+  {
+    titulo: 'Tus derechos',
+    parrafos: [
+      'Puedes pedir una copia de tus datos, corregirlos, borrarlos, limitar u oponerte a su uso, o llevártelos a otro servicio. También puedes retirar un permiso que hayas dado. Escríbenos desde el email de tu cuenta y te responderemos en un mes como máximo.',
+      'Si crees que no lo hemos hecho bien, puedes reclamar ante la Agencia Española de Protección de Datos (aepd.es).',
+    ],
+  },
+  {
+    titulo: 'Menores',
+    parrafos: [
+      'Hay que tener al menos 14 años para crear una cuenta. Si sabes de alguien más joven que tenga una, escríbenos y la borraremos.',
+    ],
+  },
+  {
+    titulo: 'Lo que se guarda en tu dispositivo',
+    parrafos: [
+      'Guardamos en tu navegador o móvil lo necesario para que no tengas que entrar cada vez y para recordar cosas como si cerraste una ayuda. No usamos cookies de publicidad ni de seguimiento.',
+    ],
+  },
+  {
+    titulo: 'Cambios',
+    parrafos: [
+      'Si cambia algo importante, lo avisaremos en la app antes de que se aplique. La fecha de abajo dice cuándo se actualizó este texto.',
+    ],
+  },
+];
+
+export default function PrivacidadScreen() {
+  return (
+    <Documento
+      intro="Aquí te contamos qué datos guarda Última Ronda, para qué y cómo borrarlos."
+      apartados={APARTADOS}
+    />
+  );
+}

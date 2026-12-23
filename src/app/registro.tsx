@@ -5,6 +5,8 @@ import { useState } from 'react';
 import { Boton } from '@/components/boton';
 import { Campo } from '@/components/campo';
 import { ConfirmarEmail } from '@/components/confirmar-email';
+import { EnlacesLegales } from '@/components/enlaces-legales';
+import { Interruptor } from '@/components/interruptor';
 import { MensajeError } from '@/components/mensaje-error';
 import { Pantalla } from '@/components/pantalla';
 import { revisarContrasena } from '@/lib/contrasena';
@@ -20,13 +22,17 @@ export default function RegistroScreen() {
   const [nick, setNick] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [acepta, setAcepta] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [enviando, setEnviando] = useState(false);
   const [emailPendiente, setEmailPendiente] = useState<string | null>(null);
 
   async function registrar() {
     const nickLimpio = nick.trim();
-    const problema = revisarNick(nickLimpio) ?? revisarContrasena(password);
+    const problema =
+      revisarNick(nickLimpio) ??
+      revisarContrasena(password) ??
+      (acepta ? null : 'Para crear la cuenta tienes que aceptar las normas.');
     if (problema) {
       setError(problema);
       return;
@@ -36,13 +42,15 @@ export default function RegistroScreen() {
     const disponible = await supabase.rpc('nick_disponible', { p_nick: nickLimpio });
     if (disponible.error || !disponible.data) {
       setEnviando(false);
-      setError(disponible.error ? mensajeDeError(disponible.error) : 'Ese nick ya está cogido.');
+      setError(
+        disponible.error ? mensajeDeError(disponible.error) : 'Ese nick no está disponible.'
+      );
       return;
     }
     const { data, error: fallo } = await supabase.auth.signUp({
       email: email.trim(),
       password,
-      options: { data: { nick: nickLimpio } },
+      options: { data: { nick: nickLimpio, normas: true } },
     });
     setEnviando(false);
     if (fallo) {
@@ -85,6 +93,13 @@ export default function RegistroScreen() {
         secureTextEntry
         onSubmitEditing={registrar}
       />
+      <Interruptor
+        etiqueta="Tengo 14 años o más y acepto las normas"
+        ayuda="También he leído la política de privacidad."
+        value={acepta}
+        onValueChange={setAcepta}
+      />
+      <EnlacesLegales alRegistrarse />
       <MensajeError>{error}</MensajeError>
       <Boton
         titulo={enviando ? 'Creando cuenta…' : 'Crear cuenta'}

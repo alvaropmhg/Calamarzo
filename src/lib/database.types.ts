@@ -61,6 +61,23 @@ export type Database = {
         };
         Relationships: [];
       };
+      bloqueos: {
+        Row: { bloqueado_id: string; bloqueador_id: string; created_at: string; nick: string };
+        Insert: { bloqueado_id: string; bloqueador_id: string; created_at?: string; nick: string };
+        Update: {
+          bloqueado_id?: string;
+          bloqueador_id?: string;
+          created_at?: string;
+          nick?: string;
+        };
+        Relationships: [];
+      };
+      moderadores: {
+        Row: { usuario_id: string };
+        Insert: { usuario_id: string };
+        Update: { usuario_id?: string };
+        Relationships: [];
+      };
       expulsados: {
         Row: { created_at: string; grupo_id: string; nick: string; usuario_id: string };
         Insert: { created_at?: string; grupo_id: string; nick: string; usuario_id: string };
@@ -520,14 +537,53 @@ export type Database = {
         ];
       };
       usuarios: {
-        Row: { created_at: string; id: string; nick: string };
-        Insert: { created_at?: string; id: string; nick: string };
-        Update: { created_at?: string; id?: string; nick?: string };
+        Row: { created_at: string; id: string; nick: string; normas_aceptadas_en: string | null };
+        Insert: {
+          created_at?: string;
+          id: string;
+          nick: string;
+          normas_aceptadas_en?: string | null;
+        };
+        Update: {
+          created_at?: string;
+          id?: string;
+          nick?: string;
+          normas_aceptadas_en?: string | null;
+        };
         Relationships: [];
       };
     };
     Views: { [_ in never]: never };
     Functions: {
+      aceptar_normas: { Args: never; Returns: undefined };
+      bloquear: { Args: { p_usuario_id: string }; Returns: undefined };
+      denunciar: {
+        Args: {
+          p_grupo_id: string;
+          p_mensaje_id?: number;
+          p_motivo: string;
+          p_usuario_id?: string;
+        };
+        Returns: undefined;
+      };
+      denuncias_pendientes: {
+        Args: never;
+        Returns: {
+          created_at: string;
+          denunciado: string | null;
+          denunciado_id: string | null;
+          denunciante: string | null;
+          descripcion: string | null;
+          grupo: string | null;
+          grupo_id: string | null;
+          id: number;
+          mensaje_id: number | null;
+          motivo: string;
+          texto: string | null;
+        }[];
+      };
+      eliminar_mi_cuenta: { Args: never; Returns: undefined };
+      resolver_denuncia: { Args: { p_accion: string; p_id: number }; Returns: undefined };
       ayuda_equipos: {
         Args: { p_temporada_id: number };
         Returns: { equipo_id: number; posicion: number; puntos: number; ultimos: string }[];

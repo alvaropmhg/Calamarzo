@@ -47,6 +47,14 @@ de Authentication:
 2. Copia los textos de `supabase/plantillas/`: `confirmar-email.html` en «Confirm signup» y
    `recuperar-contrasena.html` en «Reset password». La app pide el código que llevan, no un enlace.
 
+### Denuncias
+
+Las denuncias las revisa quien esté en la tabla `moderadores`, desde «Revisar denuncias» en su perfil.
+Para añadir a alguien: `insert into moderadores (usuario_id) select id from usuarios where nick = '<nick>';`
+
+El nombre y el email de la política de privacidad están en `src/constants/contacto.ts`. Las palabras
+que no se pueden escribir, en la tabla `privado.palabras_prohibidas`.
+
 ## Comprobar y publicar
 
 ```bash

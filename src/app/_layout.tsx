@@ -38,6 +38,9 @@ function Navegacion() {
       <Stack.Screen name="index" options={{ headerShown: false, title: 'Última Ronda' }} />
       <Stack.Screen name="+not-found" options={{ title: 'Última Ronda' }} />
       <Stack.Screen name="invitacion" options={{ title: 'Invitación' }} />
+      <Stack.Screen name="privacidad" options={{ title: 'Política de privacidad' }} />
+      <Stack.Screen name="normas" options={{ title: 'Normas de uso' }} />
+      <Stack.Screen name="eliminar-cuenta" options={{ title: 'Eliminar mi cuenta' }} />
       {/* Fuera de los grupos protegidos: el código abre la sesión antes de cambiar la contraseña. */}
       <Stack.Screen name="recuperar" options={{ title: 'Recuperar contraseña' }} />
       <Stack.Protected guard={cargando || !sesion}>

@@ -11,6 +11,7 @@ import { Guardar } from '@/components/guardar';
 import { MensajeError } from '@/components/mensaje-error';
 import { Pantalla } from '@/components/pantalla';
 import { Tarjeta } from '@/components/tarjeta';
+import { ThemedText } from '@/components/themed-text';
 import { useConsulta } from '@/hooks/use-consulta';
 import { useFotos } from '@/hooks/use-fotos';
 import { mensajeDeError } from '@/lib/errores';
@@ -105,6 +106,29 @@ export default function AjustesPerfilScreen() {
           titulo="Cambiar contraseña"
           tipo="secundario"
           onPress={() => router.push('/perfil/contrasena')}
+        />
+      </Tarjeta>
+      <Tarjeta titulo="Privacidad">
+        <Boton
+          titulo="Personas bloqueadas"
+          tipo="secundario"
+          onPress={() => router.push('/perfil/bloqueados')}
+        />
+        <Boton
+          titulo="Política de privacidad"
+          tipo="secundario"
+          onPress={() => router.push('/privacidad')}
+        />
+        <Boton titulo="Normas de uso" tipo="secundario" onPress={() => router.push('/normas')} />
+      </Tarjeta>
+      <Tarjeta titulo="Eliminar la cuenta">
+        <ThemedText type="small" themeColor="textSecondary">
+          Se borran para siempre tu perfil, tus mensajes y tus logros.
+        </ThemedText>
+        <Boton
+          titulo="Eliminar mi cuenta"
+          tipo="peligro"
+          onPress={() => router.push('/eliminar-cuenta')}
         />
       </Tarjeta>
     </Pantalla>

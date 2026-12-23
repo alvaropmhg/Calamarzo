@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { KeyboardAvoidingView, Modal, Pressable, StyleSheet, View } from 'react-native';
+import { KeyboardAvoidingView, Modal, Pressable, ScrollView, StyleSheet } from 'react-native';
 
 import { Boton } from '@/components/boton';
 import { ThemedText } from '@/components/themed-text';
@@ -41,7 +41,11 @@ export function Confirmar({
           style={[StyleSheet.absoluteFill, styles.fondo]}
           onPress={onCancelar}
         />
-        <View style={[styles.caja, { backgroundColor: theme.backgroundElement }]}>
+        {/* Con el teclado abierto o en móviles pequeños puede no caber entera. */}
+        <ScrollView
+          style={[styles.caja, { backgroundColor: theme.backgroundElement }]}
+          contentContainerStyle={styles.contenido}
+          keyboardShouldPersistTaps="handled">
           <ThemedText type="heading" role="heading" aria-level={2}>
             {titulo}
           </ThemedText>
@@ -55,7 +59,7 @@ export function Confirmar({
             onPress={onConfirmar}
           />
           <Boton titulo="Cancelar" tipo="secundario" onPress={onCancelar} />
-        </View>
+        </ScrollView>
       </KeyboardAvoidingView>
     </Modal>
   );
@@ -67,8 +71,9 @@ const styles = StyleSheet.create({
   caja: {
     width: '100%',
     maxWidth: 400,
-    padding: Spacing.four,
+    // Ocupa solo lo que mide su contenido.
+    flexGrow: 0,
     borderRadius: Radio.grande,
-    gap: Spacing.three - Spacing.one,
   },
+  contenido: { padding: Spacing.four, gap: Spacing.three - Spacing.one },
 });

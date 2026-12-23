@@ -20,6 +20,7 @@ import { mensajeDeError } from '@/lib/errores';
 import { porcentajeAcierto } from '@/lib/estadisticas';
 import { rutaFoto } from '@/lib/fotos';
 import { pedirLogros } from '@/lib/logros';
+import { pedirSiModero } from '@/lib/moderacion';
 import { pedirPerfil } from '@/lib/perfil';
 import { useSesion } from '@/lib/sesion';
 import { supabase } from '@/lib/supabase';
@@ -40,6 +41,7 @@ export default function PerfilScreen() {
   const { fotos } = useFotos([ruta]);
   const { datos: totales, error } = useConsulta(pedirEstadisticas, 'estadisticas');
   const { datos: logros, error: errorLogros } = useConsulta(pedirLogros, 'logros');
+  const { datos: modero } = useConsulta(pedirSiModero, 'modero');
   const [errorSalir, setErrorSalir] = useState<string | null>(null);
 
   async function cerrarSesion() {
@@ -111,6 +113,14 @@ export default function PerfilScreen() {
         </Link>
       )}
 
+      {modero && modero.length > 0 && (
+        <Boton
+          titulo="Revisar denuncias"
+          icono="bandera"
+          tipo="secundario"
+          onPress={() => router.push('/perfil/moderacion')}
+        />
+      )}
       <PonerEnMovil sitio="perfil" />
       <Boton
         titulo="Ajustes del perfil"

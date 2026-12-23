@@ -1,3 +1,4 @@
+import { EMAIL_CONTACTO } from '@/constants/contacto';
 import { hayBaseDeDatos } from '@/lib/supabase';
 
 const MENSAJES: Record<string, string> = {
@@ -7,6 +8,7 @@ const MENSAJES: Record<string, string> = {
   email_address_not_authorized: 'Todavía no podemos enviar emails a esa dirección.',
   email_address_invalid: 'Ese email no es válido.',
   validation_failed: 'Revisa el email y la contraseña.',
+  user_banned: `Tu cuenta está suspendida. Si crees que es un error, escribe a ${EMAIL_CONTACTO}.`,
   otp_expired: 'El código no es correcto o ha caducado.',
   weak_password: 'Elige una contraseña más difícil de adivinar.',
   same_password: 'La contraseña nueva debe ser distinta de la actual.',

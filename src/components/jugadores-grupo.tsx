@@ -5,6 +5,7 @@ import { useAviso } from '@/components/aviso';
 import { Boton } from '@/components/boton';
 import { ConFoto } from '@/components/con-foto';
 import { Confirmar } from '@/components/confirmar';
+import { Denunciar, type Denunciado } from '@/components/denunciar';
 import { Etiqueta } from '@/components/etiqueta';
 import { MensajeError } from '@/components/mensaje-error';
 import { Tarjeta } from '@/components/tarjeta';
@@ -44,6 +45,7 @@ export function JugadoresGrupo({ grupo, administro, fotos, onCambio }: Jugadores
     recargar,
   } = useConsulta(pedir, `expulsados:${grupo.id}`);
   const [elegido, setElegido] = useState<Grupo['miembros_grupo'][number] | null>(null);
+  const [denunciado, setDenunciado] = useState<Denunciado | null>(null);
   const [enviando, setEnviando] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -91,6 +93,21 @@ export function JugadoresGrupo({ grupo, administro, fotos, onCambio }: Jugadores
                 </ThemedText>
               </ConFoto>
               {miembro.rol === 'admin' && <Etiqueta>Administra</Etiqueta>}
+              {!soyYo && (
+                <Boton
+                  titulo={`Denunciar a ${nick}`}
+                  icono="bandera"
+                  soloIcono
+                  tipo="secundario"
+                  onPress={() =>
+                    setDenunciado({
+                      grupoId: grupo.id,
+                      usuarioId: miembro.usuario_id,
+                      nombre: nick,
+                    })
+                  }
+                />
+              )}
               {administro && !soyYo && (
                 <Boton
                   titulo={`Echar a ${nick}`}
@@ -123,6 +140,7 @@ export function JugadoresGrupo({ grupo, administro, fotos, onCambio }: Jugadores
         </Tarjeta>
       )}
       <MensajeError>{error ?? errorExpulsados}</MensajeError>
+      {denunciado && <Denunciar denunciado={denunciado} onCerrar={() => setDenunciado(null)} />}
       {elegido && (
         <Confirmar
           visible
