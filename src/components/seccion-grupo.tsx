@@ -4,9 +4,8 @@ import { Platform, StyleSheet, View } from 'react-native';
 
 import { useAviso } from '@/components/aviso';
 import { Boton } from '@/components/boton';
-import { ConFoto } from '@/components/con-foto';
 import { Confirmar } from '@/components/confirmar';
-import { Etiqueta } from '@/components/etiqueta';
+import { JugadoresGrupo } from '@/components/jugadores-grupo';
 import { MensajeError } from '@/components/mensaje-error';
 import { Pantalla } from '@/components/pantalla';
 import { Tarjeta } from '@/components/tarjeta';
@@ -19,14 +18,21 @@ import type { Grupo } from '@/lib/grupos';
 import { useSesion } from '@/lib/sesion';
 import { supabase } from '@/lib/supabase';
 
-type SeccionGrupoProps = { grupo: Grupo; fotos: Record<string, string> };
+type SeccionGrupoProps = {
+  grupo: Grupo;
+  administro: boolean;
+  fotos: Record<string, string>;
+  onCambio: () => void;
+};
 
 /** Código, miembros y salir del grupo. */
-export function SeccionGrupo({ grupo, fotos }: SeccionGrupoProps) {
+export function SeccionGrupo({ grupo, administro, fotos, onCambio }: SeccionGrupoProps) {
   const { sesion } = useSesion();
   const avisar = useAviso();
   const [confirmando, setConfirmando] = useState(false);
   const [saliendo, setSaliendo] = useState(false);
+  const [confirmandoCodigo, setConfirmandoCodigo] = useState(false);
+  const [cambiandoCodigo, setCambiandoCodigo] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const soloYo = grupo.miembros_grupo.length === 1;
 
@@ -45,6 +51,18 @@ export function SeccionGrupo({ grupo, fotos }: SeccionGrupoProps) {
       await compartirPorWhatsApp(grupo);
     } catch {
       avisar('No se ha podido abrir WhatsApp.');
+    }
+  }
+
+  async function cambiarCodigo() {
+    setCambiandoCodigo(true);
+    const { error: fallo } = await supabase.rpc('cambiar_codigo', { p_grupo_id: grupo.id });
+    setCambiandoCodigo(false);
+    setConfirmandoCodigo(false);
+    setError(fallo && mensajeDeError(fallo));
+    if (!fallo) {
+      avisar('Código cambiado');
+      onCambio();
     }
   }
 
@@ -96,22 +114,15 @@ export function SeccionGrupo({ grupo, fotos }: SeccionGrupoProps) {
           />
         </View>
         <Boton titulo="Compartir por WhatsApp" icono="chat" onPress={abrirWhatsApp} />
+        {administro && (
+          <Boton
+            titulo="Cambiar el código"
+            tipo="secundario"
+            onPress={() => setConfirmandoCodigo(true)}
+          />
+        )}
       </Tarjeta>
-      <Tarjeta titulo={`Jugadores (${grupo.miembros_grupo.length} de ${grupo.max_participantes})`}>
-        {grupo.miembros_grupo.map((miembro) => (
-          <View key={miembro.usuario_id} style={styles.miembro}>
-            <ConFoto
-              uri={fotos[rutaFoto('usuarios', miembro.usuario_id)]}
-              nombre={miembro.usuarios.nick}>
-              <ThemedText>
-                {miembro.usuarios.nick}
-                {miembro.usuario_id === sesion?.user.id && ' (tú)'}
-              </ThemedText>
-            </ConFoto>
-            {miembro.rol === 'admin' && <Etiqueta>Administra</Etiqueta>}
-          </View>
-        ))}
-      </Tarjeta>
+      <JugadoresGrupo grupo={grupo} administro={administro} fotos={fotos} onCambio={onCambio} />
       <MensajeError>{error}</MensajeError>
       <Boton
         titulo="Salir del grupo"
@@ -132,6 +143,15 @@ export function SeccionGrupo({ grupo, fotos }: SeccionGrupoProps) {
         onConfirmar={salir}
         onCancelar={() => setConfirmando(false)}
       />
+      <Confirmar
+        visible={confirmandoCodigo}
+        titulo="¿Cambiar el código?"
+        texto="El código y los enlaces que ya hayas enviado dejarán de valer. Quien ya está en el grupo se queda."
+        accion="Sí, cambiar"
+        cargando={cambiandoCodigo}
+        onConfirmar={cambiarCodigo}
+        onCancelar={() => setConfirmandoCodigo(false)}
+      />
     </Pantalla>
   );
 }
@@ -145,5 +165,4 @@ const styles = StyleSheet.create({
     gap: Spacing.two,
   },
   letras: { letterSpacing: 3 },
-  miembro: { flexDirection: 'row', alignItems: 'center', gap: Spacing.two },
 });

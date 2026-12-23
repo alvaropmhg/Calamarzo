@@ -112,7 +112,9 @@ export default function GrupoScreen() {
       )}
       {actual === 'clasificacion' && <SeccionClasificacion grupo={grupo} fotos={fotos} />}
       {actual === 'chat' && <SeccionChat grupoId={id} administro={administro} />}
-      {actual === 'grupo' && <SeccionGrupo grupo={grupo} fotos={fotos} />}
+      {actual === 'grupo' && (
+        <SeccionGrupo grupo={grupo} administro={administro} fotos={fotos} onCambio={recargar} />
+      )}
     </View>
   );
 }

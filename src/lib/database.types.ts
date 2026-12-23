@@ -61,6 +61,12 @@ export type Database = {
         };
         Relationships: [];
       };
+      expulsados: {
+        Row: { created_at: string; grupo_id: string; nick: string; usuario_id: string };
+        Insert: { created_at?: string; grupo_id: string; nick: string; usuario_id: string };
+        Update: { created_at?: string; grupo_id?: string; nick?: string; usuario_id?: string };
+        Relationships: [];
+      };
       grupo_ediciones: {
         Row: {
           vidas: number;
@@ -526,6 +532,7 @@ export type Database = {
         Args: { p_temporada_id: number };
         Returns: { equipo_id: number; posicion: number; puntos: number; ultimos: string }[];
       };
+      cambiar_codigo: { Args: { p_grupo_id: string }; Returns: undefined };
       clasificacion_grupo: {
         Args: { p_grupo_id: string };
         Returns: {
@@ -549,6 +556,10 @@ export type Database = {
           p_vidas?: number;
         };
         Returns: string;
+      };
+      echar_del_grupo: {
+        Args: { p_grupo_id: string; p_usuario_id: string };
+        Returns: undefined;
       };
       elegir_equipo: {
         Args: { p_edicion_id: string; p_equipo_id: number };
