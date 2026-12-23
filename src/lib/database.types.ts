@@ -561,6 +561,7 @@ export type Database = {
         Args: { p_grupo_id: string; p_usuario_id: string };
         Returns: undefined;
       };
+      eliminar_grupo: { Args: { p_grupo_id: string }; Returns: undefined };
       elegir_equipo: {
         Args: { p_edicion_id: string; p_equipo_id: number };
         Returns: undefined;

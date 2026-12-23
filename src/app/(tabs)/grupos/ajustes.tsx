@@ -6,6 +6,7 @@ import { useAviso } from '@/components/aviso';
 import { CamposGrupo } from '@/components/campos-grupo';
 import { CamposJuego } from '@/components/campos-juego';
 import { ElegirFoto } from '@/components/elegir-foto';
+import { EliminarGrupo } from '@/components/eliminar-grupo';
 import { Cargando } from '@/components/estado';
 import { Guardar } from '@/components/guardar';
 import { MensajeError } from '@/components/mensaje-error';
@@ -132,6 +133,7 @@ export default function AjustesGrupoScreen() {
         error={error}
         onGuardar={guardar}
       />
+      <EliminarGrupo id={id} nombre={grupo.nombre} />
     </Pantalla>
   );
 }

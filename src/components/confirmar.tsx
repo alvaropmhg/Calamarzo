@@ -1,4 +1,5 @@
-import { Modal, Pressable, StyleSheet, View } from 'react-native';
+import type { ReactNode } from 'react';
+import { KeyboardAvoidingView, Modal, Pressable, StyleSheet, View } from 'react-native';
 
 import { Boton } from '@/components/boton';
 import { ThemedText } from '@/components/themed-text';
@@ -11,6 +12,9 @@ type ConfirmarProps = {
   texto: string;
   accion: string;
   cargando?: boolean;
+  /** Impide confirmar, por ejemplo mientras falta escribir algo. */
+  bloqueado?: boolean;
+  children?: ReactNode;
   onConfirmar: () => void;
   onCancelar: () => void;
 };
@@ -22,13 +26,15 @@ export function Confirmar({
   texto,
   accion,
   cargando,
+  bloqueado,
+  children,
   onConfirmar,
   onCancelar,
 }: ConfirmarProps) {
   const theme = useTheme();
   return (
     <Modal transparent visible={visible} animationType="fade" onRequestClose={onCancelar}>
-      <View style={styles.pantalla}>
+      <KeyboardAvoidingView behavior="padding" style={styles.pantalla}>
         <Pressable
           aria-hidden
           tabIndex={-1}
@@ -40,10 +46,17 @@ export function Confirmar({
             {titulo}
           </ThemedText>
           <ThemedText themeColor="textSecondary">{texto}</ThemedText>
-          <Boton titulo={accion} tipo="peligro" cargando={cargando} onPress={onConfirmar} />
+          {children}
+          <Boton
+            titulo={accion}
+            tipo="peligro"
+            cargando={cargando}
+            disabled={bloqueado}
+            onPress={onConfirmar}
+          />
           <Boton titulo="Cancelar" tipo="secundario" onPress={onCancelar} />
         </View>
-      </View>
+      </KeyboardAvoidingView>
     </Modal>
   );
 }
