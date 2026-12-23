@@ -5,6 +5,7 @@ import { CampoCodigo } from '@/components/campo-codigo';
 import { Vacio } from '@/components/estado';
 import { MensajeError } from '@/components/mensaje-error';
 import { Pantalla } from '@/components/pantalla';
+import { pedirCaptcha } from '@/lib/captcha';
 import { mensajeDeError } from '@/lib/errores';
 import { supabase } from '@/lib/supabase';
 
@@ -41,7 +42,13 @@ export function ConfirmarEmail({ email, onVolver }: ConfirmarEmailProps) {
       <CampoCodigo
         value={codigo}
         onChangeText={setCodigo}
-        reenviar={() => supabase.auth.resend({ type: 'signup', email })}
+        reenviar={async () =>
+          supabase.auth.resend({
+            type: 'signup',
+            email,
+            options: { captchaToken: await pedirCaptcha() },
+          })
+        }
         onError={setError}>
         <MensajeError>{error}</MensajeError>
         <Boton

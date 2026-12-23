@@ -9,6 +9,7 @@ import { EnlacesLegales } from '@/components/enlaces-legales';
 import { Interruptor } from '@/components/interruptor';
 import { MensajeError } from '@/components/mensaje-error';
 import { Pantalla } from '@/components/pantalla';
+import { pedirCaptcha } from '@/lib/captcha';
 import { revisarContrasena } from '@/lib/contrasena';
 import { mensajeDeError } from '@/lib/errores';
 import { revisarNick } from '@/lib/nick';
@@ -50,7 +51,10 @@ export default function RegistroScreen() {
     const { data, error: fallo } = await supabase.auth.signUp({
       email: email.trim(),
       password,
-      options: { data: { nick: nickLimpio, normas: true } },
+      options: {
+        data: { nick: nickLimpio, normas: true },
+        captchaToken: await pedirCaptcha(),
+      },
     });
     setEnviando(false);
     if (fallo) {

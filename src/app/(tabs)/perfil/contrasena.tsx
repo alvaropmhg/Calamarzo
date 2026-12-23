@@ -8,6 +8,7 @@ import { Campo } from '@/components/campo';
 import { MensajeError } from '@/components/mensaje-error';
 import { Pantalla } from '@/components/pantalla';
 import { Tarjeta } from '@/components/tarjeta';
+import { pedirCaptcha } from '@/lib/captcha';
 import { revisarContrasena } from '@/lib/contrasena';
 import { mensajeDeError } from '@/lib/errores';
 import { useSesion } from '@/lib/sesion';
@@ -31,6 +32,7 @@ export default function ContrasenaScreen() {
     const { error: falloActual } = await supabase.auth.signInWithPassword({
       email: sesion?.user.email ?? '',
       password: actual,
+      options: { captchaToken: await pedirCaptcha() },
     });
     if (falloActual) {
       return falloActual.code === 'invalid_credentials'

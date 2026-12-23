@@ -7,6 +7,7 @@ import { Campo } from '@/components/campo';
 import { ConfirmarEmail } from '@/components/confirmar-email';
 import { MensajeError } from '@/components/mensaje-error';
 import { Pantalla } from '@/components/pantalla';
+import { pedirCaptcha } from '@/lib/captcha';
 import { mensajeDeError } from '@/lib/errores';
 import { supabase } from '@/lib/supabase';
 
@@ -28,6 +29,7 @@ export default function EntrarScreen() {
     const { error: fallo } = await supabase.auth.signInWithPassword({
       email: email.trim(),
       password,
+      options: { captchaToken: await pedirCaptcha() },
     });
     setEnviando(false);
     if (fallo?.code === 'email_not_confirmed') {
