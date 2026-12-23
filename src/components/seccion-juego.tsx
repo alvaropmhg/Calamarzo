@@ -97,10 +97,10 @@ type SeccionJuegoProps = {
   grupo: Grupo;
   administro: boolean;
   fotos: Record<string, string>;
-  onEmpezado: () => void;
+  onCambio: () => void;
 };
 
-export function SeccionJuego({ grupo, administro, fotos, onEmpezado }: SeccionJuegoProps) {
+export function SeccionJuego({ grupo, administro, fotos, onCambio }: SeccionJuegoProps) {
   const grupoId = grupo.id;
   const { sesion } = useSesion();
   const pedir = useCallback(() => pedirJuego(grupoId), [grupoId]);
@@ -110,16 +110,13 @@ export function SeccionJuego({ grupo, administro, fotos, onEmpezado }: SeccionJu
     return <Pantalla>{error ? <MensajeError>{error}</MensajeError> : <Cargando />}</Pantalla>;
   }
   const { edicion, jornada, elegidos } = datos;
+  const recargarTodo = () => {
+    recargar();
+    onCambio();
+  };
   const activa = edicion?.estado === 'activa';
   const empezar = !activa && administro && (
-    <EmpezarJuego
-      grupo={grupo}
-      otro={edicion !== null}
-      onEmpezado={() => {
-        recargar();
-        onEmpezado();
-      }}
-    />
+    <EmpezarJuego grupo={grupo} otro={edicion !== null} onEmpezado={recargarTodo} />
   );
 
   if (!edicion) {
@@ -182,7 +179,12 @@ export function SeccionJuego({ grupo, administro, fotos, onEmpezado }: SeccionJu
         />
       )}
       {plazo && (
-        <VolverAEntrar edicionId={edicion.id} plazo={plazo} vidas={misVidas} onVuelto={recargar} />
+        <VolverAEntrar
+          edicionId={edicion.id}
+          plazo={plazo}
+          vidas={misVidas}
+          onVuelto={recargarTodo}
+        />
       )}
       {empezar}
       {activa && yo?.estado === 'vivo' && jornada && (

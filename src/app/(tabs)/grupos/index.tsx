@@ -15,6 +15,7 @@ import { MensajeError } from '@/components/mensaje-error';
 import { Pantalla } from '@/components/pantalla';
 import { PonerEnMovil } from '@/components/poner-en-movil';
 import { ThemedText } from '@/components/themed-text';
+import { Vidas } from '@/components/vidas';
 import { Radio, Spacing } from '@/constants/theme';
 import { useConsulta } from '@/hooks/use-consulta';
 import { useFotos } from '@/hooks/use-fotos';
@@ -22,6 +23,7 @@ import { useEstadoNotificaciones } from '@/hooks/use-notificaciones';
 import { useTheme } from '@/hooks/use-theme';
 import { mensajeDeError } from '@/lib/errores';
 import { rutaFoto } from '@/lib/fotos';
+import { misVidas } from '@/lib/grupos';
 import { pedirMisJuegos } from '@/lib/juego';
 import { memoria } from '@/lib/memoria';
 import { cerrarInvitacion, hayQueInvitar } from '@/lib/notificaciones';
@@ -37,9 +39,10 @@ const pedirMisGrupos = async (usuarioId: string) => {
     supabase
       .from('grupos')
       .select(
-        'id, nombre, max_participantes, miembros_grupo(count), grupo_ediciones(estado), mio:miembros_grupo(orden)'
+        'id, nombre, max_participantes, miembros_grupo(count), grupo_ediciones(estado, vidas, mio:participantes(usuario_id, estado, perdonadas, vuelta:jornadas!participantes_vuelta_id_fkey(limite))), mio:miembros_grupo(orden)'
       )
       .eq('mio.usuario_id', usuarioId)
+      .eq('grupo_ediciones.mio.usuario_id', usuarioId)
       .order('created_at', { ascending: false }),
     pedirMisJuegos(),
   ]);
@@ -210,13 +213,17 @@ export default function MisGruposScreen() {
 type DatosDelGrupoProps = { grupo: MiGrupo; foto?: string; conJuego?: boolean };
 
 function DatosDelGrupo({ grupo, foto, conJuego }: DatosDelGrupoProps) {
+  const vidas = conJuego ? misVidas(grupo.grupo_ediciones) : null;
   return (
     <>
       <Foto uri={foto} nombre={grupo.nombre} lado={52} />
       <View style={styles.textos}>
-        <ThemedText type="heading" role="heading" aria-level={2} style={styles.nombre}>
-          {grupo.nombre}
-        </ThemedText>
+        <View style={styles.nombreYVidas}>
+          <ThemedText type="heading" role="heading" aria-level={2} style={styles.nombre}>
+            {grupo.nombre}
+          </ThemedText>
+          {vidas && <Vidas vidas={vidas} />}
+        </View>
         <View style={styles.detalles}>
           <ThemedText type="small" themeColor="textSecondary">
             {grupo.miembros_grupo[0].count} de {grupo.max_participantes} jugadores
@@ -241,7 +248,14 @@ const styles = StyleSheet.create({
     borderWidth: 1,
   },
   textos: { flex: 1, gap: Spacing.one },
-  nombre: { lineHeight: 24 },
+  nombre: { flexShrink: 1, lineHeight: 24 },
+  nombreYVidas: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    alignItems: 'center',
+    columnGap: Spacing.two,
+    rowGap: Spacing.half,
+  },
   detalles: {
     flexDirection: 'row',
     flexWrap: 'wrap',

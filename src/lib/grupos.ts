@@ -33,16 +33,35 @@ export function revisarGrupo({ nombre, maximo }: DatosGrupo) {
 }
 
 /** Pide un grupo con sus miembros. La lista llega vacía si no existe o no soy miembro. */
-export const pedirGrupo = (id: string) =>
+export const pedirGrupo = (id: string, usuarioId: string) =>
   supabase
     .from('grupos')
     .select(
-      'id, nombre, descripcion, tipo, codigo, max_participantes, liga, vidas, ligas(nombre), miembros_grupo(usuario_id, rol, usuarios(nick)), grupo_ediciones(id, estado, vidas, inicio:jornadas!grupo_ediciones_jornada_inicio_id_fkey(limite))'
+      'id, nombre, descripcion, tipo, codigo, max_participantes, liga, vidas, ligas(nombre), miembros_grupo(usuario_id, rol, usuarios(nick)), grupo_ediciones(id, estado, vidas, inicio:jornadas!grupo_ediciones_jornada_inicio_id_fkey(limite), mio:participantes(usuario_id, estado, perdonadas, vuelta:jornadas!participantes_vuelta_id_fkey(limite)))'
     )
     .eq('id', id)
+    .eq('grupo_ediciones.mio.usuario_id', usuarioId)
     .order('fecha_union', { referencedTable: 'miembros_grupo' });
 
 export type Grupo = NonNullable<Awaited<ReturnType<typeof pedirGrupo>>['data']>[number];
+
+type EdicionConVidas = Pick<Grupo['grupo_ediciones'][number], 'estado' | 'vidas' | 'mio'>;
+
+export type MisVidas = { quedan: number; total: number };
+
+/** Las vidas de quien mira en el juego en marcha. null si se juega sin ellas o ya no sigue. */
+export function misVidas(ediciones: EdicionConVidas[]): MisVidas | null {
+  const edicion = ediciones.find(({ estado }) => estado === 'activa');
+  const yo = edicion?.mio[0];
+  if (!edicion || !yo || edicion.vidas === 0) {
+    return null;
+  }
+  const limite = yo.vuelta?.limite;
+  if (yo.estado !== 'vivo' && !(limite && Date.parse(limite) > Date.now())) {
+    return null;
+  }
+  return { quedan: edicion.vidas - yo.perdonadas.length, total: edicion.vidas };
+}
 
 /** El juego en marcha y, si su primera jornada no ha cerrado, hasta cuándo se cambian sus vidas. */
 export function juegoEnMarcha(grupo: Grupo) {

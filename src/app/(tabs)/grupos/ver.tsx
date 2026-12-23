@@ -14,11 +14,12 @@ import { SeccionGrupo } from '@/components/seccion-grupo';
 import { SeccionJuego } from '@/components/seccion-juego';
 import { Segmentos } from '@/components/segmentos';
 import { ThemedText } from '@/components/themed-text';
+import { Vidas } from '@/components/vidas';
 import { Spacing } from '@/constants/theme';
 import { useConsulta } from '@/hooks/use-consulta';
 import { useFotos } from '@/hooks/use-fotos';
 import { rutaFoto } from '@/lib/fotos';
-import { pedirGrupo } from '@/lib/grupos';
+import { misVidas, pedirGrupo } from '@/lib/grupos';
 import { useSesion } from '@/lib/sesion';
 
 export function generateMetadata(): Metadata {
@@ -41,7 +42,8 @@ export default function GrupoScreen() {
   const { id = '', seccion } = useLocalSearchParams<{ id?: string; seccion?: string }>();
   const { sesion } = useSesion();
   const { width: ancho } = useWindowDimensions();
-  const pedir = useCallback(() => pedirGrupo(id), [id]);
+  const usuarioId = sesion?.user.id ?? '';
+  const pedir = useCallback(() => pedirGrupo(id, usuarioId), [id, usuarioId]);
   const { datos: grupos, error, recargar } = useConsulta(pedir, `grupo:${id}`);
   const grupo = grupos?.[0];
   const rutaGrupo = rutaFoto('grupos', id);
@@ -70,6 +72,7 @@ export default function GrupoScreen() {
   const administro = grupo.miembros_grupo.some(
     (miembro) => miembro.usuario_id === sesion?.user.id && miembro.rol === 'admin'
   );
+  const vidas = misVidas(grupo.grupo_ediciones);
   // La sección va en la dirección, para no perderla al recargar la página.
   const actual: Seccion = SECCIONES.find((s) => s.id === seccion)?.id ?? 'juego';
 
@@ -81,15 +84,18 @@ export default function GrupoScreen() {
           headerTitle: () => (
             <View style={[styles.titulo, { maxWidth: ancho - LADOS_CABECERA }]}>
               <Foto uri={fotos[rutaGrupo]} nombre={grupo.nombre} />
-              <ThemedText
-                type="heading"
-                role="heading"
-                aria-level={1}
-                themeColor="onInk"
-                numberOfLines={2}
-                style={styles.nombre}>
-                {grupo.nombre}
-              </ThemedText>
+              <View style={styles.nombreYVidas}>
+                <ThemedText
+                  type="heading"
+                  role="heading"
+                  aria-level={1}
+                  themeColor="onInk"
+                  numberOfLines={2}
+                  style={styles.nombre}>
+                  {grupo.nombre}
+                </ThemedText>
+                {vidas && <Vidas vidas={vidas} lado={15} sobreOscuro />}
+              </View>
             </View>
           ),
           headerRight: administro
@@ -112,7 +118,7 @@ export default function GrupoScreen() {
         onCambiar={(nueva) => router.setParams({ seccion: nueva })}
       />
       {actual === 'juego' && (
-        <SeccionJuego grupo={grupo} administro={administro} fotos={fotos} onEmpezado={recargar} />
+        <SeccionJuego grupo={grupo} administro={administro} fotos={fotos} onCambio={recargar} />
       )}
       {actual === 'clasificacion' && <SeccionClasificacion grupo={grupo} fotos={fotos} />}
       {actual === 'chat' && <SeccionChat grupoId={id} administro={administro} />}
@@ -127,7 +133,14 @@ const styles = StyleSheet.create({
   pagina: { flex: 1 },
   titulo: { flexDirection: 'row', alignItems: 'center', gap: Spacing.two },
   // Con dos líneas cabe en la cabecera el nombre más largo en casi todos los móviles.
-  nombre: { flexShrink: 1, fontSize: 20, lineHeight: 22 },
+  nombre: { flexShrink: 1, fontSize: 20, lineHeight: 21 },
+  nombreYVidas: {
+    flexShrink: 1,
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    alignItems: 'center',
+    columnGap: Spacing.two,
+  },
   ajustes: {
     width: 44,
     height: 44,
