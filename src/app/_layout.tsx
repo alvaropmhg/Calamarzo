@@ -31,6 +31,7 @@ function Navegacion() {
   return (
     <Stack screenOptions={cabecera}>
       <Stack.Screen name="index" options={{ headerShown: false, title: 'Última Ronda' }} />
+      <Stack.Screen name="+not-found" options={{ title: 'Última Ronda' }} />
       <Stack.Screen name="invitacion" options={{ title: 'Invitación' }} />
       {/* Fuera de los grupos protegidos: el código abre la sesión antes de cambiar la contraseña. */}
       <Stack.Screen name="recuperar" options={{ title: 'Recuperar contraseña' }} />

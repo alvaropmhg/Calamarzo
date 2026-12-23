@@ -55,6 +55,13 @@ npm run lint       # revisa el estilo
 npm run build:web  # genera la web en dist/
 ```
 
+La web se publica en Cloudflare Workers con `wrangler.jsonc`. En el panel de Cloudflare, importa el
+repositorio y pon `ultima-ronda` como nombre, `npm run build:web` como comando de compilación y
+`npx wrangler deploy` como comando de publicación. Las variables `EXPO_PUBLIC_` de `.env.example` van
+en las variables de compilación. Cada cambio en `main` se publica solo.
+
+`public/_headers` limita a qué servidores se conecta la web. Si añades otro servicio, ponlo ahí.
+
 ## Estructura
 
 - `src/app/`: pantallas; cada archivo es una ruta
