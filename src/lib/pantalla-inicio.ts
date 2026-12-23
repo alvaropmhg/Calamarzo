@@ -35,7 +35,11 @@ function forma(): FormaDeInstalar {
   if (Platform.OS !== 'web' || instalada || localStorage.getItem(CERRADA)) {
     return null;
   }
-  if (window.matchMedia('(display-mode: standalone)').matches) {
+  // El iPhone lo dice con `standalone`, que tampoco está en los tipos.
+  if (
+    window.matchMedia('(display-mode: standalone)').matches ||
+    ('standalone' in navigator && navigator.standalone)
+  ) {
     return null;
   }
   const { userAgent, maxTouchPoints } = navigator;
