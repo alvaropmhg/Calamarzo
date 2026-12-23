@@ -9,6 +9,7 @@ import { Spacing } from '@/constants/theme';
 import { useEsAncho } from '@/hooks/use-ancho';
 import { useTemaNavegacion } from '@/hooks/use-tema-navegacion';
 import { useTheme } from '@/hooks/use-theme';
+import { useNotificaciones } from '@/hooks/use-notificaciones';
 import { SinLeerProvider, useSinLeer } from '@/lib/avisos';
 
 const icono = (nombre: NombreIcono) =>
@@ -19,6 +20,7 @@ const icono = (nombre: NombreIcono) =>
 const ALTO_MENU = 60;
 
 export default function MenuLayout() {
+  useNotificaciones();
   return (
     <SinLeerProvider>
       <Menu />

@@ -7,6 +7,22 @@ export type Database = {
   };
   public: {
     Tables: {
+      ajustes_notificaciones: {
+        Row: { chat: boolean; recordatorios: boolean; resultados: boolean; usuario_id: string };
+        Insert: {
+          chat?: boolean;
+          recordatorios?: boolean;
+          resultados?: boolean;
+          usuario_id: string;
+        };
+        Update: {
+          chat?: boolean;
+          recordatorios?: boolean;
+          resultados?: boolean;
+          usuario_id?: string;
+        };
+        Relationships: [];
+      };
       avisos: {
         Row: {
           clave: string;
@@ -558,8 +574,15 @@ export type Database = {
     };
     Views: { [_ in never]: never };
     Functions: {
+      guardar_suscripcion: {
+        Args: { p_auth: string; p_endpoint: string; p_p256dh: string };
+        Returns: undefined;
+      };
+      probar_notificacion: { Args: { p_endpoint: string }; Returns: undefined };
+      quitar_suscripcion: { Args: { p_endpoint: string }; Returns: undefined };
       aceptar_normas: { Args: never; Returns: undefined };
       bloquear: { Args: { p_usuario_id: string }; Returns: undefined };
+      clave_publica_push: { Args: never; Returns: string };
       denunciar: {
         Args: {
           p_grupo_id: string;

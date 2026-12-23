@@ -1,8 +1,9 @@
-import { Link, type Href } from 'expo-router';
+import { Link, router, type Href } from 'expo-router';
 import type { Metadata } from 'expo-router/server';
 import { useEffect } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
+import { Boton } from '@/components/boton';
 import { Cargando, Vacio } from '@/components/estado';
 import { Icono, type NombreIcono } from '@/components/icono';
 import { MensajeError } from '@/components/mensaje-error';
@@ -10,9 +11,11 @@ import { Pantalla } from '@/components/pantalla';
 import { ThemedText } from '@/components/themed-text';
 import { Radio, Spacing, type ThemeColor } from '@/constants/theme';
 import { useConsulta } from '@/hooks/use-consulta';
+import { useEstadoNotificaciones } from '@/hooks/use-notificaciones';
 import { useTheme } from '@/hooks/use-theme';
 import { pedirAvisos, useSinLeer, type Aviso } from '@/lib/avisos';
 import { fechaCorta } from '@/lib/fechas';
+import { useFormaDeInstalar } from '@/lib/pantalla-inicio';
 import { supabase } from '@/lib/supabase';
 
 export function generateMetadata(): Metadata {
@@ -38,6 +41,9 @@ const DIBUJOS: Record<string, Dibujo> = {
 export default function AvisosScreen() {
   const { datos: avisos, error } = useConsulta(pedirAvisos, 'avisos');
   const { contar } = useSinLeer();
+  const { estado } = useEstadoNotificaciones();
+  const forma = useFormaDeInstalar();
+  const sinActivar = estado === 'apagadas' || (estado === 'imposible' && forma === 'iphone');
 
   // Se dan por leídos al verlos. En pantalla siguen marcados como nuevos hasta la próxima visita.
   useEffect(() => {
@@ -49,6 +55,14 @@ export default function AvisosScreen() {
 
   return (
     <Pantalla>
+      {sinActivar && (
+        <Boton
+          titulo="Recíbelos en tu móvil"
+          icono="campana"
+          tipo="secundario"
+          onPress={() => router.push('/perfil/notificaciones', { withAnchor: true })}
+        />
+      )}
       <MensajeError>{error}</MensajeError>
       {!avisos && !error && <Cargando />}
       {avisos?.length === 0 && (

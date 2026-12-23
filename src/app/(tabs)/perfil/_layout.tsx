@@ -11,6 +11,7 @@ export default function PerfilLayout() {
     <Stack screenOptions={cabecera}>
       <Stack.Screen name="index" options={{ title: 'Mi perfil' }} />
       <Stack.Screen name="ajustes" options={{ title: 'Ajustes del perfil' }} />
+      <Stack.Screen name="notificaciones" options={{ title: 'Notificaciones' }} />
       <Stack.Screen name="logros" options={{ title: 'Logros' }} />
       <Stack.Screen name="bloqueados" options={{ title: 'Personas bloqueadas' }} />
       <Stack.Screen name="moderacion" options={{ title: 'Denuncias' }} />

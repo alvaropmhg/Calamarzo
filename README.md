@@ -38,6 +38,12 @@ La función `supabase/functions/sincronizar-liga` trae el calendario, los result
 Para añadir otra liga, inserta su código de football-data.org en la tabla `ligas`. Cuando tenga los
 partidos cargados y las camisetas en `src/lib/camisetas.ts`, pon `activa` a `true` para mostrarla.
 
+### Notificaciones
+
+La función `supabase/functions/enviar-notificaciones` las envía a los móviles con Web Push. Despliégala
+sin verificación de JWT (comprueba su propia clave) y llámala una vez con `select privado.pedir_envio();`:
+crea sus claves y las guarda en Vault. No las cambies: dejarían de llegar a quien ya las tiene activadas.
+
 ### Emails
 
 Sin un servidor de correo propio, Supabase solo envía emails al equipo del proyecto. En su panel, dentro

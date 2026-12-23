@@ -127,6 +127,12 @@ export default function PerfilScreen() {
       )}
       <PonerEnMovil sitio="perfil" />
       <Boton
+        titulo="Notificaciones"
+        icono="campana"
+        tipo="secundario"
+        onPress={() => router.push('/perfil/notificaciones')}
+      />
+      <Boton
         titulo="Ajustes del perfil"
         icono="ajustes"
         tipo="secundario"

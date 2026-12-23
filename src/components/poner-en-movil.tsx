@@ -35,8 +35,11 @@ const AYUDA: Record<'android' | 'iphone', { navegador: string; pasos: Paso[] }> 
 };
 
 type PonerEnMovilProps = {
-  /** En el perfil está siempre, plegada en un botón. En los grupos, solo hasta que se cierra. */
-  sitio: 'portada' | 'grupos' | 'perfil';
+  /**
+   * En el perfil está siempre, plegada en un botón. En los grupos, solo hasta que se cierra. En las
+   * notificaciones no se puede cerrar.
+   */
+  sitio: 'portada' | 'grupos' | 'perfil' | 'notificaciones';
 };
 
 /** Explica cómo añadir la web a la pantalla de inicio del móvil. En un ordenador no sale. */
@@ -49,7 +52,8 @@ export function PonerEnMovil({ sitio }: PonerEnMovilProps) {
   if (!forma) {
     return null;
   }
-  if (!abierta && (cerrada || sitio === 'perfil')) {
+  const fija = sitio === 'notificaciones';
+  if (!fija && !abierta && (cerrada || sitio === 'perfil')) {
     return sitio === 'grupos' ? null : (
       <Boton
         titulo="Ponla en tu móvil"
@@ -90,13 +94,15 @@ export function PonerEnMovil({ sitio }: PonerEnMovilProps) {
             Tendrás su icono y se abrirá como una app.
           </ThemedText>
         </View>
-        <Boton
-          titulo="Cerrar esta ayuda"
-          icono="cerrar"
-          soloIcono
-          tipo="secundario"
-          onPress={cerrar}
-        />
+        {!fija && (
+          <Boton
+            titulo="Cerrar esta ayuda"
+            icono="cerrar"
+            soloIcono
+            tipo="secundario"
+            onPress={cerrar}
+          />
+        )}
       </View>
       {ayuda ? (
         <>
