@@ -37,7 +37,7 @@ export const pedirGrupo = (id: string, usuarioId: string) =>
   supabase
     .from('grupos')
     .select(
-      'id, nombre, descripcion, tipo, codigo, max_participantes, liga, vidas, ligas(nombre), miembros_grupo(usuario_id, rol, usuarios(nick)), grupo_ediciones(id, estado, vidas, inicio:jornadas!grupo_ediciones_jornada_inicio_id_fkey(limite), mio:participantes(usuario_id, estado, perdonadas, vuelta:jornadas!participantes_vuelta_id_fkey(limite)))'
+      'id, nombre, descripcion, tipo, codigo, max_participantes, liga, vidas, ligas(nombre), miembros_grupo(usuario_id, rol, usuarios(nick)), grupo_ediciones(id, estado, vidas, permite_empate, inicio:jornadas!grupo_ediciones_jornada_inicio_id_fkey(limite), mio:participantes(usuario_id, estado, perdonadas, vuelta:jornadas!participantes_vuelta_id_fkey(limite)))'
     )
     .eq('id', id)
     .eq('grupo_ediciones.mio.usuario_id', usuarioId)
@@ -63,10 +63,10 @@ export function misVidas(ediciones: EdicionConVidas[]): MisVidas | null {
   return { quedan: edicion.vidas - yo.perdonadas.length, total: edicion.vidas };
 }
 
-/** El juego en marcha y, si su primera jornada no ha cerrado, hasta cuándo se cambian sus vidas. */
+/** El juego en marcha y, si su primera jornada no ha cerrado, hasta cuándo se cambian sus reglas. */
 export function juegoEnMarcha(grupo: Grupo) {
   const juego = grupo.grupo_ediciones.find((edicion) => edicion.estado === 'activa');
   const limite = juego?.inicio.limite;
-  const plazoVidas = limite && Date.parse(limite) > Date.now() ? limite : null;
-  return juego ? { ...juego, plazoVidas } : null;
+  const plazoReglas = limite && Date.parse(limite) > Date.now() ? limite : null;
+  return juego ? { ...juego, plazoReglas } : null;
 }

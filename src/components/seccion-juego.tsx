@@ -6,12 +6,12 @@ import { useAviso } from '@/components/aviso';
 import { Boton } from '@/components/boton';
 import { Cabezal } from '@/components/cabezal';
 import { Camiseta } from '@/components/camiseta';
+import { CampoEmpate } from '@/components/campos-juego';
 import { ConFoto } from '@/components/con-foto';
 import { ElegirEquipo } from '@/components/elegir-equipo';
 import { Cargando, Vacio } from '@/components/estado';
 import { Etiqueta } from '@/components/etiqueta';
 import { Icono } from '@/components/icono';
-import { Interruptor } from '@/components/interruptor';
 import { MensajeError } from '@/components/mensaje-error';
 import { Pantalla } from '@/components/pantalla';
 import { Tarjeta } from '@/components/tarjeta';
@@ -328,14 +328,7 @@ function EmpezarJuego({ grupo, otro, onEmpezado }: EmpezarJuegoProps) {
           : 'Se juega sin segunda oportunidad.'}{' '}
         La liga y las vidas se cambian en los ajustes del grupo.
       </ThemedText>
-      <Interruptor
-        etiqueta="El empate también vale"
-        ayuda={
-          valeEmpate ? 'Se sigue si el equipo gana o empata.' : 'Solo se sigue si el equipo gana.'
-        }
-        value={valeEmpate}
-        onValueChange={setValeEmpate}
-      />
+      <CampoEmpate vale={valeEmpate} onCambio={setValeEmpate} />
       <MensajeError>{error}</MensajeError>
       <Boton
         titulo={empezando ? 'Empezando…' : 'Empezar el juego'}

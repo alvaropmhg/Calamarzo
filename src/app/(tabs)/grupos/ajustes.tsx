@@ -4,7 +4,7 @@ import { useCallback, useState } from 'react';
 
 import { useAviso } from '@/components/aviso';
 import { CamposGrupo } from '@/components/campos-grupo';
-import { CampoLiga, CamposJuego, CampoVidas } from '@/components/campos-juego';
+import { CampoEmpate, CampoLiga, CamposJuego, CampoVidas } from '@/components/campos-juego';
 import { ElegirFoto } from '@/components/elegir-foto';
 import { EliminarGrupo } from '@/components/eliminar-grupo';
 import { Cargando } from '@/components/estado';
@@ -37,6 +37,7 @@ export default function AjustesGrupoScreen() {
   const { fotos } = useFotos([ruta]);
   // null mientras no se ha tocado, para que valga lo que llegue de la base de datos.
   const [nuevos, setNuevos] = useState<DatosGrupo | null>(null);
+  const [nuevoEmpate, setNuevoEmpate] = useState<boolean | null>(null);
   const [foto, setFoto] = useState<CambioFoto>(null);
   const [guardando, setGuardando] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -68,9 +69,11 @@ export default function AjustesGrupoScreen() {
     publico: grupo.tipo === 'publico',
     liga: grupo.liga,
     // Mientras se puedan cambiar, las del juego en marcha.
-    vidas: juego?.plazoVidas ? juego.vidas : grupo.vidas,
+    vidas: juego?.plazoReglas ? juego.vidas : grupo.vidas,
   };
   const datos = nuevos ?? guardados;
+  const valeEmpate = nuevoEmpate ?? juego?.permite_empate ?? false;
+  const cambiaEmpate = juego !== null && valeEmpate !== juego.permite_empate;
   const datosCambiados =
     datos.nombre.trim() !== guardados.nombre ||
     datos.descripcion.trim() !== guardados.descripcion ||
@@ -87,11 +90,22 @@ export default function AjustesGrupoScreen() {
     }
     setGuardando(true);
     const cambianVidas = datos.vidas !== guardados.vidas;
-    // Van primero: si el plazo se acaba de cerrar, no se guarda nada.
-    if (cambianVidas && juego?.plazoVidas) {
+    // Las reglas van primero: si el plazo se acaba de cerrar, no se guarda nada.
+    if (cambianVidas && juego?.plazoReglas) {
       const { error: fallo } = await supabase.rpc('cambiar_vidas', {
         p_edicion_id: juego.id,
         p_vidas: datos.vidas,
+      });
+      if (fallo) {
+        setGuardando(false);
+        setError(mensajeDeError(fallo));
+        return;
+      }
+    }
+    if (cambiaEmpate) {
+      const { error: fallo } = await supabase.rpc('cambiar_empate', {
+        p_edicion_id: juego.id,
+        p_permite_empate: valeEmpate,
       });
       if (fallo) {
         setGuardando(false);
@@ -135,13 +149,15 @@ export default function AjustesGrupoScreen() {
       <Tarjeta titulo="Datos del grupo">
         <CamposGrupo datos={datos} onCambio={setNuevos} />
       </Tarjeta>
-      {juego?.plazoVidas ? (
+      {juego?.plazoReglas ? (
         <>
-          <Tarjeta titulo="Vidas de este juego">
+          <Tarjeta titulo="Reglas de este juego">
             <ThemedText type="small" themeColor="textSecondary">
-              Puedes cambiarlas hasta el {fechaYHora(juego.plazoVidas)}, cuando cierra la primera
-              jornada. Avisaremos a los jugadores. También quedarán puestas para el próximo juego.
+              Puedes cambiarlas hasta el {fechaYHora(juego.plazoReglas)}, cuando cierra la primera
+              jornada. Avisaremos a los jugadores. Las vidas también quedarán puestas para el próximo
+              juego.
             </ThemedText>
+            <CampoEmpate vale={valeEmpate} onCambio={setNuevoEmpate} />
             <CampoVidas datos={datos} onCambio={setNuevos} />
           </Tarjeta>
           <Tarjeta titulo="Liga del próximo juego">
@@ -156,14 +172,14 @@ export default function AjustesGrupoScreen() {
           {juego && (
             <ThemedText type="small" themeColor="textSecondary">
               La primera jornada ya ha cerrado, así que el juego en marcha no cambia. Esto valdrá
-              para el siguiente.
+              para el siguiente. Si vale el empate se elige al empezarlo.
             </ThemedText>
           )}
           <CamposJuego datos={datos} onCambio={setNuevos} />
         </Tarjeta>
       )}
       <Guardar
-        hayCambios={datosCambiados || foto !== null}
+        hayCambios={datosCambiados || cambiaEmpate || foto !== null}
         guardando={guardando}
         error={error}
         onGuardar={guardar}

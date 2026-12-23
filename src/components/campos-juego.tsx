@@ -39,6 +39,19 @@ export function CampoLiga({ datos, onCambio }: CamposJuegoProps) {
   );
 }
 
+type CampoEmpateProps = { vale: boolean; onCambio: (vale: boolean) => void };
+
+export function CampoEmpate({ vale, onCambio }: CampoEmpateProps) {
+  return (
+    <Interruptor
+      etiqueta="El empate también vale"
+      ayuda={vale ? 'Se sigue si el equipo gana o empata.' : 'Solo se sigue si el equipo gana.'}
+      value={vale}
+      onValueChange={onCambio}
+    />
+  );
+}
+
 export function CampoVidas({ datos, onCambio }: CamposJuegoProps) {
   const conVidas = datos.vidas > 0;
   return (

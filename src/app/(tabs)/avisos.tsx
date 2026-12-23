@@ -37,6 +37,7 @@ const DIBUJOS: Record<string, Dibujo> = {
   denuncia: { icono: 'bandera', color: 'error', fondo: 'errorSoft' },
   revisada: { icono: 'bandera', color: 'accent', fondo: 'primarySoft' },
   vidas: { icono: 'corazon', color: 'accent', fondo: 'primarySoft' },
+  empate: NORMAL,
   logro: { icono: 'medalla', color: 'gold', fondo: 'goldSoft' },
 };
 
