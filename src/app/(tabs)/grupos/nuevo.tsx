@@ -6,10 +6,13 @@ import { useAviso } from '@/components/aviso';
 import { Boton } from '@/components/boton';
 import { CamposGrupo } from '@/components/campos-grupo';
 import { CamposJuego } from '@/components/campos-juego';
+import { ElegirFoto } from '@/components/elegir-foto';
 import { MensajeError } from '@/components/mensaje-error';
 import { Pantalla } from '@/components/pantalla';
 import { Tarjeta } from '@/components/tarjeta';
+import { ThemedText } from '@/components/themed-text';
 import { mensajeDeError } from '@/lib/errores';
+import { guardarFoto, rutaFoto, type CambioFoto } from '@/lib/fotos';
 import { revisarGrupo, type DatosGrupo } from '@/lib/grupos';
 import { supabase } from '@/lib/supabase';
 
@@ -27,6 +30,9 @@ export default function NuevoGrupoScreen() {
     liga: 'PD',
     vidas: 1,
   });
+  const [foto, setFoto] = useState<CambioFoto>(null);
+  // El grupo ya creado, si su foto no se ha podido guardar.
+  const [creado, setCreado] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [enviando, setEnviando] = useState(false);
 
@@ -45,17 +51,69 @@ export default function NuevoGrupoScreen() {
       p_liga: datos.liga,
       p_vidas: datos.vidas,
     });
-    setEnviando(false);
     if (fallo) {
+      setEnviando(false);
       setError(mensajeDeError(fallo));
       return;
     }
+    await ponerFoto(id);
+  }
+
+  /** La foto necesita el id del grupo, así que se guarda después de crearlo. */
+  async function ponerFoto(id: string) {
+    setError(null);
+    setEnviando(true);
+    const falloFoto = await guardarFoto(rutaFoto('grupos', id), foto);
+    setEnviando(false);
+    if (falloFoto) {
+      setCreado(id);
+      setError(falloFoto);
+      return;
+    }
+    abrir(id);
+  }
+
+  function abrir(id: string) {
     avisar('Grupo creado');
     router.replace({ pathname: '/grupos/ver', params: { id } });
   }
 
+  const elegirFoto = (
+    // Sin nombre todavía, un «+» en lugar de la inicial.
+    <ElegirFoto nombre={datos.nombre.trim() || '+'} cambio={foto} onCambio={setFoto} />
+  );
+
+  // Sin el formulario, para que no se pueda crear el mismo grupo otra vez.
+  if (creado) {
+    return (
+      <Pantalla estrecha>
+        <Tarjeta titulo="Falta la foto">
+          <ThemedText>
+            El grupo {datos.nombre.trim()} ya está creado, pero sin foto. También puedes ponerla más
+            tarde en los ajustes del grupo.
+          </ThemedText>
+          {elegirFoto}
+        </Tarjeta>
+        <MensajeError>{error}</MensajeError>
+        <Boton
+          titulo={enviando ? 'Guardando…' : 'Guardar foto'}
+          cargando={enviando}
+          disabled={!foto}
+          onPress={() => ponerFoto(creado)}
+        />
+        <Boton
+          titulo="Seguir sin foto"
+          tipo="secundario"
+          disabled={enviando}
+          onPress={() => abrir(creado)}
+        />
+      </Pantalla>
+    );
+  }
+
   return (
     <Pantalla estrecha>
+      <Tarjeta titulo="Foto del grupo (opcional)">{elegirFoto}</Tarjeta>
       <Tarjeta titulo="El grupo">
         <CamposGrupo datos={datos} onCambio={setDatos} />
       </Tarjeta>
