@@ -8,6 +8,8 @@ import { FuenteTitulo } from '@/constants/theme';
 import { useTemaNavegacion } from '@/hooks/use-tema-navegacion';
 import { SesionProvider, useSesion } from '@/lib/sesion';
 
+export { ErrorPantalla as ErrorBoundary } from '@/components/error-pantalla';
+
 export default function RootLayout() {
   // Mientras se carga, los títulos salen con la letra del sistema.
   useFonts({ [FuenteTitulo]: BarlowCondensed_800ExtraBold });
