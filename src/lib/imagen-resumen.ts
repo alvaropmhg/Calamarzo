@@ -1,4 +1,4 @@
-import { TRAZOS } from '@/components/icono';
+import { CALAMAR } from '@/components/vidas';
 import { Colors, FuenteTitulo } from '@/constants/theme';
 import { BORDES, CAMISETA_NEUTRA, CAMISETAS, MANGAS, RAYAS, SILUETA } from '@/lib/camisetas';
 import { marcador, type Partido } from '@/lib/partidos';
@@ -153,23 +153,31 @@ function dibujarEtiqueta(c: CanvasRenderingContext2D, { tono, texto }: EtiquetaJ
   return ancho + 24;
 }
 
-/** Un corazón por vida del juego: llenos los que le quedan. */
+/** Un calamar por vida del juego, como en «Mis grupos»: llenos los que le quedan. */
 function dibujarVidas(c: CanvasRenderingContext2D, { quedan, total }: VidaPerdida, y: number) {
-  const corazon = new Path2D(TRAZOS.corazon);
+  const cuerpo = new Path2D(CALAMAR.cuerpo);
   for (let i = 0; i < total; i++) {
+    const queda = i < quedan;
     c.save();
-    c.translate(ANCHO - MARGEN - (total - i) * 38, y - 17);
-    c.scale(34 / 24, 34 / 24);
+    c.translate(ANCHO - MARGEN - (total - i) * 42 + 2, y - 19);
+    c.scale(38 / 24, 38 / 24);
+    c.lineCap = 'round';
+    c.lineJoin = 'round';
+    c.strokeStyle = queda ? COLOR.primary : COLOR.onInkSecondary;
     c.lineWidth = 2;
-    c.strokeStyle = i < quedan ? COLOR.error : COLOR.onInkSecondary;
-    c.fillStyle = COLOR.error;
-    if (i < quedan) {
-      c.fill(corazon);
+    c.stroke(new Path2D(CALAMAR.patas));
+    c.lineWidth = queda ? 0.8 : 1.6;
+    c.stroke(cuerpo);
+    if (queda) {
+      c.fillStyle = COLOR.primary;
+      c.fill(cuerpo);
+      c.strokeStyle = COLOR.ink;
+      c.lineWidth = 2.8;
+      c.stroke(new Path2D(CALAMAR.ojos));
     }
-    c.stroke(corazon);
     c.restore();
   }
-  return total * 38 + 24;
+  return total * 42 + 24;
 }
 
 /** El partido con el equipo elegido en claro, o solo el equipo si no se sabe el partido. */
