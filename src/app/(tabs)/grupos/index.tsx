@@ -3,6 +3,7 @@ import type { Metadata } from 'expo-router/server';
 import { useCallback, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
+import { ActivarNotificaciones } from '@/components/activar-notificaciones';
 import { useAviso } from '@/components/aviso';
 import { Boton } from '@/components/boton';
 import { Cargando, Vacio } from '@/components/estado';
@@ -16,10 +17,12 @@ import { ThemedText } from '@/components/themed-text';
 import { Radio, Spacing } from '@/constants/theme';
 import { useConsulta } from '@/hooks/use-consulta';
 import { useFotos } from '@/hooks/use-fotos';
+import { useEstadoNotificaciones } from '@/hooks/use-notificaciones';
 import { useTheme } from '@/hooks/use-theme';
 import { mensajeDeError } from '@/lib/errores';
 import { rutaFoto } from '@/lib/fotos';
 import { memoria } from '@/lib/memoria';
+import { cerrarInvitacion, hayQueInvitar } from '@/lib/notificaciones';
 import { useSesion } from '@/lib/sesion';
 import { supabase } from '@/lib/supabase';
 
@@ -57,6 +60,9 @@ export default function MisGruposScreen() {
   const [nuevoOrden, setNuevoOrden] = useState<MiGrupo[] | null>(null);
   const [guardando, setGuardando] = useState(false);
   const [errorOrden, setErrorOrden] = useState<string | null>(null);
+  const { estado, mirar } = useEstadoNotificaciones();
+  const [invitacionCerrada, setInvitacionCerrada] = useState(false);
+  const invitar = !invitacionCerrada && hayQueInvitar(estado);
 
   async function guardarOrden(orden: MiGrupo[]) {
     setGuardando(true);
@@ -134,6 +140,16 @@ export default function MisGruposScreen() {
 
   return (
     <Pantalla>
+      {invitar && (
+        <ActivarNotificaciones
+          onCambio={mirar}
+          onCerrar={() => {
+            cerrarInvitacion();
+            setInvitacionCerrada(true);
+            avisar('Las tienes siempre en tu perfil');
+          }}
+        />
+      )}
       <MensajeError>{error}</MensajeError>
       {!grupos && !error && <Cargando />}
       {grupos?.length === 0 && (
@@ -174,7 +190,8 @@ export default function MisGruposScreen() {
           </View>
         )}
       </View>
-      <PonerEnMovil sitio="grupos" />
+      {/* De una en una, para no llenar la pantalla de ayudas. */}
+      {!invitar && <PonerEnMovil sitio="grupos" />}
     </Pantalla>
   );
 }

@@ -90,6 +90,11 @@ function EnEsteDispositivo({ estado, mirar }: ReturnType<typeof useEstadoNotific
     }
   }
 
+  async function volverAMirar() {
+    setError(null);
+    await mirar();
+  }
+
   if (estado === 'imposible') {
     return (
       <Tarjeta titulo="Aquí no se pueden activar">
@@ -107,7 +112,7 @@ function EnEsteDispositivo({ estado, mirar }: ReturnType<typeof useEstadoNotific
           Alguna vez se dijo que no en este dispositivo. Para recibirlas, permite las notificaciones
           de Última Ronda en los ajustes del móvil o del navegador y vuelve a esta pantalla.
         </ThemedText>
-        <Boton titulo="Ya las he permitido" tipo="secundario" onPress={mirar} />
+        <Boton titulo="Ya las he permitido" tipo="secundario" onPress={volverAMirar} />
       </Tarjeta>
     );
   }
@@ -125,7 +130,7 @@ function EnEsteDispositivo({ estado, mirar }: ReturnType<typeof useEstadoNotific
           <ThemedText type="small" themeColor="textSecondary">
             {encendidas
               ? 'Las recibes en este dispositivo, aunque la web esté cerrada.'
-              : 'Te avisamos en este dispositivo, aunque la web esté cerrada, si te queda un día para elegir o cuando se sabe si sigues. Tú decides cuáles.'}
+              : 'Te avisamos en este dispositivo, aunque la web esté cerrada, si te queda un día para elegir, cuando se sabe si sigues y si te escriben en el chat. Vienen todas encendidas y puedes apagar las que no quieras.'}
           </ThemedText>
         </View>
       </View>
@@ -210,7 +215,7 @@ function QueRecibir() {
         />
         <Interruptor
           etiqueta="Chat"
-          ayuda="Los mensajes de tus grupos. El texto se ve en la notificación."
+          ayuda="Los mensajes de tus grupos, juntos en una por grupo. Se ve el último."
           value={ajustes.chat}
           onValueChange={cambiar('chat')}
         />

@@ -18,7 +18,7 @@ export type AjustesNotificaciones = {
 export const AJUSTES_DE_SERIE: AjustesNotificaciones = {
   recordatorios: true,
   resultados: true,
-  chat: false,
+  chat: true,
 };
 
 export const pedirAjustesNotificaciones = () =>
@@ -26,6 +26,9 @@ export const pedirAjustesNotificaciones = () =>
 
 /** De quién son las notificaciones de este navegador, que puede usar más de una persona. */
 const DUENO = 'notificaciones-de';
+
+/** Si ya no hace falta invitar a activarlas: cerró la invitación o las apagó a propósito. */
+const INVITADO = 'invitacion-notificaciones-cerrada';
 
 const sePuede = () =>
   Platform.OS === 'web' &&
@@ -37,6 +40,12 @@ async function suscripcionActual() {
   const registro = await navigator.serviceWorker.getRegistration('/');
   return (await registro?.pushManager.getSubscription()) ?? null;
 }
+
+/** Si conviene invitar a activarlas en este dispositivo. */
+export const hayQueInvitar = (estado: EstadoNotificaciones | null) =>
+  estado === 'apagadas' && localStorage.getItem(INVITADO) === null;
+
+export const cerrarInvitacion = () => localStorage.setItem(INVITADO, 'si');
 
 export async function verEstado(usuarioId: string): Promise<EstadoNotificaciones> {
   if (!sePuede()) {
@@ -55,7 +64,7 @@ export async function verEstado(usuarioId: string): Promise<EstadoNotificaciones
 export async function activar(usuarioId: string): Promise<string | null> {
   const permiso = await Notification.requestPermission();
   if (permiso !== 'granted') {
-    return permiso === 'denied' ? null : 'Tienes que permitir las notificaciones para recibirlas.';
+    return 'Tienes que permitirlas para recibirlas.';
   }
   return suscribir(usuarioId);
 }
@@ -102,6 +111,7 @@ export async function desactivar(): Promise<string | null> {
       return mensajeDeError(error);
     }
   }
+  cerrarInvitacion();
   await olvidarDispositivo();
   return null;
 }

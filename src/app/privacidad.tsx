@@ -33,7 +33,7 @@ const APARTADOS = [
     titulo: 'Para qué los usamos',
     puntos: [
       'Para que puedas jugar: abrir tu cuenta, llevar los juegos y enseñar el chat. Es necesario para darte el servicio que pides.',
-      'Para enviarte notificaciones, solo si las activas. Puedes desactivarlas cuando quieras.',
+      'Para enviarte notificaciones del juego y del chat, solo si las activas. Puedes desactivarlas cuando quieras.',
       'Para enviarte códigos por email al crear la cuenta o recuperar la contraseña.',
       'Para la seguridad y la convivencia: evitar abusos y revisar denuncias. Es nuestro interés legítimo en que la app sea segura.',
       'La foto es opcional. La usamos porque tú decides ponerla y puedes quitarla cuando quieras.',
