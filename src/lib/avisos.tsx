@@ -16,7 +16,7 @@ import { supabase } from '@/lib/supabase';
 export const pedirAvisos = () =>
   supabase
     .from('avisos')
-    .select('id, tipo, mensaje, leido, created_at, grupo_id')
+    .select('id, tipo, mensaje, leido, created_at, grupo_id, jornada')
     .order('created_at', { ascending: false })
     .order('id', { ascending: false })
     .limit(50);

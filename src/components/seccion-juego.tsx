@@ -1,3 +1,4 @@
+import { router } from 'expo-router';
 import { useCallback, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
@@ -127,6 +128,8 @@ export function SeccionJuego({ grupo, administro, fotos, onEmpezado }: SeccionJu
   const { titulo, texto } = textoEstado(edicion, yo);
   const misVidas = yo ? edicion.vidas - yo.perdonadas.length : 0;
   const plazo = activa && yo?.estado === 'eliminado' ? plazoVuelta(yo) : null;
+  // La primera jornada ya ha cerrado si la próxima es otra o no queda ninguna.
+  const hayResumen = jornada?.numero !== edicion.inicio.numero;
   const vivos = edicion.participantes.filter((p) => p.estado === 'vivo').length;
 
   return (
@@ -151,6 +154,14 @@ export function SeccionJuego({ grupo, administro, fotos, onEmpezado }: SeccionJu
           </ThemedText>
         )}
       </CabeceraOscura>
+      {hayResumen && (
+        <Boton
+          titulo="Ver el resumen de la jornada"
+          tipo="secundario"
+          icono="calendario"
+          onPress={() => router.push({ pathname: '/grupos/jornada', params: { id: grupoId } })}
+        />
+      )}
       {plazo && (
         <VolverAEntrar edicionId={edicion.id} plazo={plazo} vidas={misVidas} onVuelto={recargar} />
       )}

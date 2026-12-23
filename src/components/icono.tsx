@@ -20,6 +20,7 @@ const TRAZOS = {
   entrar: 'M14 4h5v16h-5 M4 12h10 M10 8l4 4-4 4',
   salir: 'M10 4H5v16h5 M9 12h11 M16 8l4 4-4 4',
   anterior: 'M15 5l-7 7 7 7',
+  atras: 'M20 12H4 M11 5l-7 7 7 7',
   siguiente: 'M9 5l7 7-7 7',
   listo: 'M5 12.5l4.5 4.5L19 7.5',
   copiar: 'M9 9h11v11H9Z M15 9V4H4v11h5',

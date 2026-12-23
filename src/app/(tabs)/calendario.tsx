@@ -2,17 +2,18 @@ import type { Metadata } from 'expo-router/server';
 import { useCallback, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
-import { Boton } from '@/components/boton';
 import { Camiseta } from '@/components/camiseta';
 import { Cargando } from '@/components/estado';
 import { MensajeError } from '@/components/mensaje-error';
 import { Opciones } from '@/components/opciones';
 import { Pantalla } from '@/components/pantalla';
+import { SelectorJornada } from '@/components/selector-jornada';
 import { Tarjeta } from '@/components/tarjeta';
 import { ThemedText } from '@/components/themed-text';
 import { Spacing } from '@/constants/theme';
 import { useConsulta } from '@/hooks/use-consulta';
-import { dia, hora } from '@/lib/fechas';
+import { dia } from '@/lib/fechas';
+import { marcador, pedirPartidos, type Partido } from '@/lib/partidos';
 import { supabase } from '@/lib/supabase';
 
 export function generateMetadata(): Metadata {
@@ -23,7 +24,6 @@ export function generateMetadata(): Metadata {
 const pedirTemporadas = () =>
   supabase
     .from('temporadas')
-
     .select('id, liga, ligas(nombre), jornadas(id, numero, limite)')
     .order('fecha_inicio', { ascending: false })
     .order('numero', { referencedTable: 'jornadas' });
@@ -71,27 +71,11 @@ export default function CalendarioScreen() {
           }}
         />
       )}
-      <View style={styles.selector}>
-        <Boton
-          titulo="Jornada anterior"
-          icono="anterior"
-          soloIcono
-          tipo="secundario"
-          disabled={posicion === 0}
-          onPress={() => setElegida(posicion - 1)}
-        />
-        <ThemedText type="subtitle" role="heading" aria-level={1} style={styles.titulo}>
-          Jornada {jornada.numero}
-        </ThemedText>
-        <Boton
-          titulo="Jornada siguiente"
-          icono="siguiente"
-          soloIcono
-          tipo="secundario"
-          disabled={posicion === jornadas.length - 1}
-          onPress={() => setElegida(posicion + 1)}
-        />
-      </View>
+      <SelectorJornada
+        numero={jornada.numero}
+        onAnterior={posicion > 0 ? () => setElegida(posicion - 1) : undefined}
+        onSiguiente={posicion < jornadas.length - 1 ? () => setElegida(posicion + 1) : undefined}
+      />
       <Partidos key={jornada.id} jornadaId={jornada.id} />
       {/* Lo exigen las condiciones de football-data.org. */}
       <ThemedText type="small" themeColor="textSecondary">
@@ -101,33 +85,9 @@ export default function CalendarioScreen() {
   );
 }
 
-type Partido = {
-  estado: string;
-  fecha: string;
-  hora_confirmada: boolean;
-  goles_local: number | null;
-  goles_visitante: number | null;
-};
-
-/** El resultado, la hora o lo que pasa con el partido. */
-function marcador({ estado, fecha, hora_confirmada, goles_local, goles_visitante }: Partido) {
-  switch (estado) {
-    case 'terminado':
-      return `${goles_local} - ${goles_visitante}`;
-    case 'en_juego':
-      return 'En juego';
-    case 'aplazado':
-      return 'Aplazado';
-    case 'cancelado':
-      return 'Cancelado';
-    default:
-      return hora_confirmada ? hora(fecha) : '–';
-  }
-}
-
 /** Junta los partidos seguidos del mismo día. */
-function porDias<P extends Partido>(partidos: P[]) {
-  const dias: { titulo: string; partidos: P[] }[] = [];
+function porDias(partidos: Partido[]) {
+  const dias: { titulo: string; partidos: Partido[] }[] = [];
   for (const partido of partidos) {
     const sinHora = partido.estado === 'pendiente' && !partido.hora_confirmada;
     const titulo = sinHora ? 'Horario por confirmar' : dia(partido.fecha);
@@ -142,20 +102,7 @@ function porDias<P extends Partido>(partidos: P[]) {
 }
 
 function Partidos({ jornadaId }: { jornadaId: number }) {
-  const pedir = useCallback(
-    () =>
-      supabase
-        .from('partidos')
-        .select(
-          `id, fecha, hora_confirmada, estado, goles_local, goles_visitante,
-          local:equipos!partidos_local_id_fkey(id, nombre_corto),
-          visitante:equipos!partidos_visitante_id_fkey(id, nombre_corto)`
-        )
-        .eq('jornada_id', jornadaId)
-        .order('fecha')
-        .order('id'),
-    [jornadaId]
-  );
+  const pedir = useCallback(() => pedirPartidos(jornadaId), [jornadaId]);
   const { datos: partidos, error } = useConsulta(pedir, `partidos:${jornadaId}`);
 
   return (
@@ -185,8 +132,6 @@ function Partidos({ jornadaId }: { jornadaId: number }) {
 }
 
 const styles = StyleSheet.create({
-  selector: { flexDirection: 'row', alignItems: 'center', gap: Spacing.three },
-  titulo: { flex: 1, textAlign: 'center' },
   partido: { flexDirection: 'row', alignItems: 'center', gap: Spacing.two },
   local: { flex: 1, textAlign: 'right' },
   marcador: { width: 76, textAlign: 'center' },

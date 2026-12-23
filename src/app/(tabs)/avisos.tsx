@@ -63,12 +63,19 @@ export default function AvisosScreen() {
   );
 }
 
+function destinoDe({ grupo_id: id, jornada }: Aviso): Href {
+  if (!id) {
+    return '/perfil/logros';
+  }
+  return jornada
+    ? { pathname: '/grupos/jornada', params: { id, jornada: String(jornada) } }
+    : { pathname: '/grupos/ver', params: { id } };
+}
+
 function FilaAviso({ aviso }: { aviso: Aviso }) {
   const theme = useTheme();
   const { icono, color, fondo } = DIBUJOS[aviso.tipo] ?? NORMAL;
-  const destino: Href = aviso.grupo_id
-    ? { pathname: '/grupos/ver', params: { id: aviso.grupo_id } }
-    : '/perfil/logros';
+  const destino = destinoDe(aviso);
   return (
     <Link href={destino} withAnchor asChild>
       <Pressable

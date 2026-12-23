@@ -13,6 +13,7 @@ export type Database = {
           created_at: string;
           grupo_id: string | null;
           id: number;
+          jornada: number | null;
           leido: boolean;
           mensaje: string;
           tipo: string;
@@ -23,6 +24,7 @@ export type Database = {
           created_at?: string;
           grupo_id?: string | null;
           id?: number;
+          jornada?: number | null;
           leido?: boolean;
           mensaje: string;
           tipo: string;
@@ -33,6 +35,7 @@ export type Database = {
           created_at?: string;
           grupo_id?: string | null;
           id?: number;
+          jornada?: number | null;
           leido?: boolean;
           mensaje?: string;
           tipo?: string;
