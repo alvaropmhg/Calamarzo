@@ -14,9 +14,16 @@ type CamposJuegoProps = { datos: DatosGrupo; onCambio: (datos: DatosGrupo) => vo
 
 /** Liga y vidas con las que jugará un grupo. */
 export function CamposJuego({ datos, onCambio }: CamposJuegoProps) {
-  const { datos: ligas, error } = useConsulta(pedirLigas, 'ligas');
-  const conVidas = datos.vidas > 0;
+  return (
+    <>
+      <CampoLiga datos={datos} onCambio={onCambio} />
+      <CampoVidas datos={datos} onCambio={onCambio} />
+    </>
+  );
+}
 
+export function CampoLiga({ datos, onCambio }: CamposJuegoProps) {
+  const { datos: ligas, error } = useConsulta(pedirLigas, 'ligas');
   return (
     <>
       <MensajeError>{error}</MensajeError>
@@ -28,6 +35,14 @@ export function CamposJuego({ datos, onCambio }: CamposJuegoProps) {
           onCambio={(liga) => onCambio({ ...datos, liga })}
         />
       )}
+    </>
+  );
+}
+
+export function CampoVidas({ datos, onCambio }: CamposJuegoProps) {
+  const conVidas = datos.vidas > 0;
+  return (
+    <>
       <Interruptor
         etiqueta="Segunda oportunidad"
         ayuda={

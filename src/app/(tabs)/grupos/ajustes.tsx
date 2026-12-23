@@ -4,7 +4,7 @@ import { useCallback, useState } from 'react';
 
 import { useAviso } from '@/components/aviso';
 import { CamposGrupo } from '@/components/campos-grupo';
-import { CamposJuego } from '@/components/campos-juego';
+import { CampoLiga, CamposJuego, CampoVidas } from '@/components/campos-juego';
 import { ElegirFoto } from '@/components/elegir-foto';
 import { EliminarGrupo } from '@/components/eliminar-grupo';
 import { Cargando } from '@/components/estado';
@@ -16,8 +16,9 @@ import { ThemedText } from '@/components/themed-text';
 import { useConsulta } from '@/hooks/use-consulta';
 import { useFotos } from '@/hooks/use-fotos';
 import { mensajeDeError } from '@/lib/errores';
+import { fechaYHora } from '@/lib/fechas';
 import { guardarFoto, rutaFoto, type CambioFoto } from '@/lib/fotos';
-import { pedirGrupo, revisarGrupo, type DatosGrupo } from '@/lib/grupos';
+import { juegoEnMarcha, pedirGrupo, revisarGrupo, type DatosGrupo } from '@/lib/grupos';
 import { useSesion } from '@/lib/sesion';
 import { supabase } from '@/lib/supabase';
 
@@ -58,14 +59,15 @@ export default function AjustesGrupoScreen() {
     );
   }
 
-  const enJuego = grupo.grupo_ediciones.some((edicion) => edicion.estado === 'activa');
+  const juego = juegoEnMarcha(grupo);
   const guardados: DatosGrupo = {
     nombre: grupo.nombre,
     descripcion: grupo.descripcion,
     maximo: String(grupo.max_participantes),
     publico: grupo.tipo === 'publico',
     liga: grupo.liga,
-    vidas: grupo.vidas,
+    // Mientras se puedan cambiar, las del juego en marcha.
+    vidas: juego?.plazoVidas ? juego.vidas : grupo.vidas,
   };
   const datos = nuevos ?? guardados;
   const datosCambiados =
@@ -83,6 +85,19 @@ export default function AjustesGrupoScreen() {
       return;
     }
     setGuardando(true);
+    const cambianVidas = datos.vidas !== guardados.vidas;
+    // Van primero: si el plazo se acaba de cerrar, no se guarda nada.
+    if (cambianVidas && juego?.plazoVidas) {
+      const { error: fallo } = await supabase.rpc('cambiar_vidas', {
+        p_edicion_id: juego.id,
+        p_vidas: datos.vidas,
+      });
+      if (fallo) {
+        setGuardando(false);
+        setError(mensajeDeError(fallo));
+        return;
+      }
+    }
     if (datosCambiados) {
       const { error: fallo } = await supabase
         .from('grupos')
@@ -92,7 +107,7 @@ export default function AjustesGrupoScreen() {
           tipo: datos.publico ? 'publico' : 'privado',
           max_participantes: Number(datos.maximo),
           liga: datos.liga,
-          vidas: datos.vidas,
+          ...(cambianVidas && { vidas: datos.vidas }),
         })
         .eq('id', id);
       if (fallo) {
@@ -119,14 +134,33 @@ export default function AjustesGrupoScreen() {
       <Tarjeta titulo="Datos del grupo">
         <CamposGrupo datos={datos} onCambio={setNuevos} />
       </Tarjeta>
-      <Tarjeta titulo={enJuego ? 'Próximo juego' : 'El juego'}>
-        {enJuego && (
-          <ThemedText type="small" themeColor="textSecondary">
-            El juego en marcha no cambia. Esto valdrá para el siguiente.
-          </ThemedText>
-        )}
-        <CamposJuego datos={datos} onCambio={setNuevos} />
-      </Tarjeta>
+      {juego?.plazoVidas ? (
+        <>
+          <Tarjeta titulo="Vidas de este juego">
+            <ThemedText type="small" themeColor="textSecondary">
+              Puedes cambiarlas hasta el {fechaYHora(juego.plazoVidas)}, cuando cierra la primera
+              jornada. Avisaremos a los jugadores. También quedarán puestas para el próximo juego.
+            </ThemedText>
+            <CampoVidas datos={datos} onCambio={setNuevos} />
+          </Tarjeta>
+          <Tarjeta titulo="Liga del próximo juego">
+            <ThemedText type="small" themeColor="textSecondary">
+              La liga del juego en marcha no cambia.
+            </ThemedText>
+            <CampoLiga datos={datos} onCambio={setNuevos} />
+          </Tarjeta>
+        </>
+      ) : (
+        <Tarjeta titulo={juego ? 'Próximo juego' : 'El juego'}>
+          {juego && (
+            <ThemedText type="small" themeColor="textSecondary">
+              La primera jornada ya ha cerrado, así que el juego en marcha no cambia. Esto valdrá
+              para el siguiente.
+            </ThemedText>
+          )}
+          <CamposJuego datos={datos} onCambio={setNuevos} />
+        </Tarjeta>
+      )}
       <Guardar
         hayCambios={datosCambiados || foto !== null}
         guardando={guardando}

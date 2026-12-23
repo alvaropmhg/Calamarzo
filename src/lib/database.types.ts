@@ -624,6 +624,7 @@ export type Database = {
         }[];
       };
       eliminar_mi_cuenta: { Args: never; Returns: undefined };
+      cambiar_vidas: { Args: { p_edicion_id: string; p_vidas: number }; Returns: undefined };
       ordenar_grupos: { Args: { p_grupos: string[] }; Returns: undefined };
       resolver_denuncia: { Args: { p_accion: string; p_id: number }; Returns: undefined };
       ayuda_equipos: {
