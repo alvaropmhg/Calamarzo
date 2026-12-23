@@ -52,6 +52,37 @@ a {
   }
 }
 
+/* Portada: el nombre crece con la pantalla sin esperar a que arranque la app. */
+[data-portada='nombre'] {
+  font-size: min(34vw, 200px) !important;
+  line-height: 0.86 !important;
+  white-space: pre !important;
+}
+
+/* Sobre lima, el borde del teclado y el ratón necesitan más contraste. */
+[data-portada='lima'] :focus-visible {
+  outline-color: #10160c;
+}
+
+[data-portada='lima'] a:hover {
+  opacity: 0.85;
+}
+
+[data-portada='titulo'] {
+  text-wrap: balance;
+}
+
+@media (min-width: 896px) {
+  [data-portada='nombre'] {
+    font-size: min(18.6vw, 220px) !important;
+  }
+
+  [data-portada='titulo'] {
+    font-size: 56px !important;
+    line-height: 56px !important;
+  }
+}
+
 /* A pantalla completa, deja libre la barra de inicio del iPhone y el hueco de la cámara. */
 body {
   box-sizing: border-box;
