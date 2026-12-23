@@ -87,7 +87,7 @@ Supabase antes de publicar la web con su clave, nadie podrá entrar.
 1. En el panel de Cloudflare, dentro de Turnstile, crea un widget en modo «Managed» con el dominio de la
    web y `localhost`.
 2. Pon la «Site Key» en `src/constants/captcha.ts` y publica la web.
-3. En Supabase, dentro de Authentication > Attack Protection, activa la protección, elige Turnstile y
+3. En Supabase, en los [ajustes de protección](https://supabase.com/dashboard/project/_/auth/protection), activa «Enable CAPTCHA protection», elige Turnstile y
    pega la «Secret Key». Esa clave no va nunca en este repositorio.
 
 Si algo falla, desactívala en Supabase: la web sigue funcionando sin ella. Las apps de Android e iPhone
