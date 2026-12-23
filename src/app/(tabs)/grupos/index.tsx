@@ -7,6 +7,7 @@ import { ActivarNotificaciones } from '@/components/activar-notificaciones';
 import { useAviso } from '@/components/aviso';
 import { Boton } from '@/components/boton';
 import { Cargando, Vacio } from '@/components/estado';
+import { EstadoEnGrupo } from '@/components/estado-en-grupo';
 import { Etiqueta } from '@/components/etiqueta';
 import { Foto } from '@/components/foto';
 import { Icono } from '@/components/icono';
@@ -21,6 +22,7 @@ import { useEstadoNotificaciones } from '@/hooks/use-notificaciones';
 import { useTheme } from '@/hooks/use-theme';
 import { mensajeDeError } from '@/lib/errores';
 import { rutaFoto } from '@/lib/fotos';
+import { pedirMisJuegos } from '@/lib/juego';
 import { memoria } from '@/lib/memoria';
 import { cerrarInvitacion, hayQueInvitar } from '@/lib/notificaciones';
 import { useSesion } from '@/lib/sesion';
@@ -31,18 +33,27 @@ export function generateMetadata(): Metadata {
 }
 
 const pedirMisGrupos = async (usuarioId: string) => {
-  const { data, error } = await supabase
-    .from('grupos')
-    .select(
-      'id, nombre, max_participantes, miembros_grupo(count), grupo_ediciones(estado), mio:miembros_grupo(orden)'
-    )
-    .eq('mio.usuario_id', usuarioId)
-    .order('created_at', { ascending: false });
+  const [{ data, error }, { data: juegos }] = await Promise.all([
+    supabase
+      .from('grupos')
+      .select(
+        'id, nombre, max_participantes, miembros_grupo(count), grupo_ediciones(estado), mio:miembros_grupo(orden)'
+      )
+      .eq('mio.usuario_id', usuarioId)
+      .order('created_at', { ascending: false }),
+    pedirMisJuegos(),
+  ]);
   // Los que aún no tienen puesto son los nuevos: van delante, del más reciente al más antiguo.
   const puesto = (grupo: NonNullable<typeof data>[number]) => grupo.mio[0]?.orden ?? 0;
-  return error
-    ? { data: null, error }
-    : { data: [...data].sort((a, b) => puesto(a) - puesto(b)), error: null };
+  if (error) {
+    return { data: null, error };
+  }
+  // Si no se sabe cómo va el juego, los grupos se enseñan igual, sin decirlo.
+  const conJuego = data.map((grupo) => ({
+    ...grupo,
+    juego: juegos?.find((juego) => juego.grupo_id === grupo.id),
+  }));
+  return { data: conJuego.sort((a, b) => puesto(a) - puesto(b)), error: null };
 };
 
 type MiGrupo = NonNullable<Awaited<ReturnType<typeof pedirMisGrupos>>['data']>[number];
@@ -162,7 +173,7 @@ export default function MisGruposScreen() {
       {grupos?.map((grupo) => (
         <Link key={grupo.id} href={{ pathname: '/grupos/ver', params: { id: grupo.id } }} asChild>
           <Pressable style={estiloGrupo}>
-            <DatosDelGrupo grupo={grupo} foto={fotos[rutaFoto('grupos', grupo.id)]} />
+            <DatosDelGrupo grupo={grupo} foto={fotos[rutaFoto('grupos', grupo.id)]} conJuego />
             <Icono nombre="siguiente" lado={20} color="textSecondary" />
           </Pressable>
         </Link>
@@ -196,7 +207,9 @@ export default function MisGruposScreen() {
   );
 }
 
-function DatosDelGrupo({ grupo, foto }: { grupo: MiGrupo; foto?: string }) {
+type DatosDelGrupoProps = { grupo: MiGrupo; foto?: string; conJuego?: boolean };
+
+function DatosDelGrupo({ grupo, foto, conJuego }: DatosDelGrupoProps) {
   return (
     <>
       <Foto uri={foto} nombre={grupo.nombre} lado={52} />
@@ -212,6 +225,7 @@ function DatosDelGrupo({ grupo, foto }: { grupo: MiGrupo; foto?: string }) {
             <Etiqueta tono="bien">En juego</Etiqueta>
           )}
         </View>
+        {conJuego && grupo.juego && <EstadoEnGrupo juego={grupo.juego} />}
       </View>
     </>
   );
