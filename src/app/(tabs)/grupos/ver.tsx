@@ -74,7 +74,6 @@ export default function GrupoScreen() {
           <MensajeError>{error}</MensajeError>
         ) : grupos ? (
           <Vacio
-            icono="grupos"
             titulo="No encontramos este grupo"
             texto="No existe o no formas parte de él."
           />

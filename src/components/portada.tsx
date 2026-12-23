@@ -8,14 +8,13 @@ import { Boton } from '@/components/boton';
 import { Camiseta } from '@/components/camiseta';
 import { EnlacesLegales } from '@/components/enlaces-legales';
 import { PonerEnMovil } from '@/components/poner-en-movil';
+import { Superficie, type Fondo } from '@/components/superficie';
 import { ThemedText } from '@/components/themed-text';
 import { CALAMAR } from '@/components/vidas';
-import { Spacing, type ThemeColor } from '@/constants/theme';
+import { Colors, Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 
 const JUGADORES = 10;
-/** Contorno de quien ha caído: se ve sobre el fondo oscuro sin competir con quien sigue. */
-const CAIDO = '#56614C';
 
 /** Juego de ejemplo: quién sigue en cada jornada, por su puesto en la fila. */
 const RONDAS = [
@@ -69,28 +68,28 @@ export function Portada() {
   const insets = useSafeAreaInsets();
   return (
     <ScrollView style={{ backgroundColor: theme.background }} role="main">
-      <Franja fondo="primary" sinMargenAbajo>
-        <View style={[styles.columnas, styles.apertura, { paddingTop: insets.top }]}>
+      <View style={{ height: insets.top, backgroundColor: Colors.light.ink }} />
+      <Franja fondo="lima" sinMargenAbajo>
+        <View style={[styles.columnas, styles.apertura]}>
           <View style={styles.presentacion}>
             <ThemedText
               type="title"
               role="heading"
               aria-level={1}
-              themeColor="onPrimary"
               style={styles.nombre}
               {...marca('nombre')}>
               Última{'\n'}Ronda
             </ThemedText>
-            <ThemedText themeColor="onPrimary" style={styles.lema}>
+            <ThemedText style={styles.lema}>
               Elige un equipo de fútbol cada jornada. Si gana, sigues. Gana el juego quien aguante
               más que sus amigos.
             </ThemedText>
             <View style={styles.botones}>
               <Link href="/registro" asChild>
-                <Boton titulo="Crear cuenta" tipo="tinta" />
+                <Boton titulo="Crear cuenta" />
               </Link>
               <Link href="/entrar" asChild>
-                <Boton titulo="Ya tengo cuenta" tipo="contorno" />
+                <Boton titulo="Ya tengo cuenta" tipo="secundario" />
               </Link>
             </View>
           </View>
@@ -105,16 +104,16 @@ export function Portada() {
         </View>
       </Franja>
 
-      <Franja fondo="ink">
+      <Franja fondo="oscura">
         <View style={styles.columnas}>
           <View style={styles.columna}>
-            <Titulo color="onInk">Cada jornada quedáis menos</Titulo>
+            <Titulo>Cada jornada quedáis menos</Titulo>
             {REGLAS.map((regla) => (
               <View key={regla.titulo}>
-                <ThemedText themeColor="onInk" style={styles.fuerte}>
+                <ThemedText style={styles.fuerte}>
                   {regla.titulo}
                 </ThemedText>
-                <ThemedText themeColor="onInkSecondary">{regla.texto}</ThemedText>
+                <ThemedText themeColor="textSecondary">{regla.texto}</ThemedText>
               </View>
             ))}
           </View>
@@ -122,14 +121,14 @@ export function Portada() {
             {RONDAS.map((ronda) => (
               <Ronda key={ronda.nombre} {...ronda} />
             ))}
-            <ThemedText type="small" themeColor="onInkSecondary">
+            <ThemedText type="small" themeColor="textSecondary">
               Ejemplo de un juego con {JUGADORES} jugadores.
             </ThemedText>
           </View>
         </View>
       </Franja>
 
-      <Franja fondo="background">
+      <Franja>
         <View style={[styles.columnas, styles.alReves]}>
           <View style={styles.columna}>
             <Titulo>Cada equipo, una sola vez</Titulo>
@@ -163,24 +162,24 @@ export function Portada() {
         </View>
       </Franja>
 
-      <Franja fondo="primary">
+      <Franja fondo="lima">
         <View style={styles.columnas}>
           <View style={styles.columna}>
-            <Titulo color="onPrimary">Monta un grupo con tus amigos</Titulo>
-            <ThemedText themeColor="onPrimary">
+            <Titulo>Monta un grupo con tus amigos</Titulo>
+            <ThemedText>
               Pones las reglas y mandas la invitación por WhatsApp.
             </ThemedText>
             <Link href="/registro" asChild>
-              <Boton titulo="Crear cuenta" tipo="tinta" />
+              <Boton titulo="Crear cuenta" />
             </Link>
           </View>
           <View style={[styles.columna, styles.ancha]}>
             {AJUSTES.map(({ nombre, valor }) => (
               <View key={nombre} style={styles.ajuste}>
-                <ThemedText themeColor="onPrimary" style={styles.nombreAjuste}>
+                <ThemedText style={styles.nombreAjuste}>
                   {nombre}
                 </ThemedText>
-                <ThemedText type="subtitle" themeColor="onPrimary" style={styles.valorAjuste}>
+                <ThemedText type="subtitle" style={styles.valorAjuste}>
                   {valor}
                 </ThemedText>
               </View>
@@ -202,28 +201,24 @@ function Franja({
   fondo,
   sinMargenAbajo,
   children,
-}: PropsWithChildren<{ fondo: ThemeColor; sinMargenAbajo?: boolean }>) {
-  const theme = useTheme();
-  return (
-    <View
-      {...(fondo === 'primary' && marca('lima'))}
-      style={[
-        styles.franja,
-        { backgroundColor: theme[fondo] },
-        sinMargenAbajo && styles.sinMargenAbajo,
-      ]}>
-      <View style={styles.centro}>{children}</View>
-    </View>
+}: PropsWithChildren<{ fondo?: Fondo; sinMargenAbajo?: boolean }>) {
+  const estilo = [styles.franja, sinMargenAbajo && styles.sinMargenAbajo];
+  const contenido = <View style={styles.centro}>{children}</View>;
+  return fondo ? (
+    <Superficie fondo={fondo} style={estilo}>
+      {contenido}
+    </Superficie>
+  ) : (
+    <View style={estilo}>{contenido}</View>
   );
 }
 
-function Titulo({ color, children }: PropsWithChildren<{ color?: ThemeColor }>) {
+function Titulo({ children }: { children: string }) {
   return (
     <ThemedText
       type="title"
       role="heading"
       aria-level={2}
-      themeColor={color}
       style={styles.titulo}
       {...marca('titulo')}>
       {children}
@@ -241,17 +236,17 @@ function Ronda({ nombre, siguen }: (typeof RONDAS)[number]) {
       aria-label={`${nombre}: ${cuantos === 1 ? 'queda' : 'quedan'} ${cuantos} de ${JUGADORES}`}
       style={styles.ronda}>
       <View style={styles.cuenta}>
-        <ThemedText type="heading" themeColor={cuantos === 1 ? 'primary' : 'onInk'}>
+        <ThemedText type="heading" themeColor={cuantos === 1 ? 'primary' : 'text'}>
           {nombre}
         </ThemedText>
-        <ThemedText themeColor="onInkSecondary" style={styles.numero}>
+        <ThemedText themeColor="textSecondary" style={styles.numero}>
           {cuantos === 1 ? 'Queda 1' : `Quedan ${cuantos}`}
         </ThemedText>
       </View>
       <View style={styles.fila}>
         {Array.from({ length: JUGADORES }, (_, i) => {
           const sigue = siguen.includes(i);
-          const color = sigue ? theme.primary : CAIDO;
+          const color = sigue ? theme.primary : theme.caido;
           return (
             <View key={i} style={styles.jugador}>
               <Svg aria-hidden width="100%" height="100%" viewBox="1 1 22 22" fill="none">
@@ -286,7 +281,7 @@ function Ronda({ nombre, siguen }: (typeof RONDAS)[number]) {
 }
 
 /** En la web, global.css ajusta el tamaño de lo que lleva esta marca. */
-const marca = (portada: 'nombre' | 'titulo' | 'lima') => ({ dataSet: { portada } });
+const marca = (portada: 'nombre' | 'titulo') => ({ dataSet: { portada } });
 
 const styles = StyleSheet.create({
   franja: { alignItems: 'center', paddingHorizontal: Spacing.three, paddingVertical: Spacing.six },

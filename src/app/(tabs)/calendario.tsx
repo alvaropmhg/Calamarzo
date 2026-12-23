@@ -2,6 +2,7 @@ import type { Metadata } from 'expo-router/server';
 import { useCallback, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
+import { Cabezal } from '@/components/cabezal';
 import { Camiseta } from '@/components/camiseta';
 import { Cargando } from '@/components/estado';
 import { MensajeError } from '@/components/mensaje-error';
@@ -37,6 +38,8 @@ function posicionActual(jornadas: { limite: string | null }[]) {
   return i === -1 ? jornadas.length - 1 : i;
 }
 
+const cabezal = <Cabezal titulo="Calendario" sinBarra />;
+
 export default function CalendarioScreen() {
   const { datos, error } = useConsulta(pedirTemporadas, 'temporadas');
   const [liga, setLiga] = useState('PD');
@@ -45,7 +48,7 @@ export default function CalendarioScreen() {
 
   if (!datos || !temporada) {
     return (
-      <Pantalla>
+      <Pantalla cabezal={cabezal}>
         <MensajeError>{error}</MensajeError>
         {!error && <Cargando />}
       </Pantalla>
@@ -59,7 +62,7 @@ export default function CalendarioScreen() {
   const jornada = jornadas[posicion];
 
   return (
-    <Pantalla>
+    <Pantalla cabezal={cabezal}>
       {ligas.length > 1 && (
         <Opciones
           etiqueta="Liga"
@@ -132,8 +135,8 @@ function Partidos({ jornadaId }: { jornadaId: number }) {
 }
 
 const styles = StyleSheet.create({
-  partido: { flexDirection: 'row', alignItems: 'center', gap: Spacing.two },
+  partido: { flexDirection: 'row', alignItems: 'center', gap: Spacing.one + Spacing.half },
   local: { flex: 1, textAlign: 'right' },
-  marcador: { width: 76, textAlign: 'center' },
+  marcador: { width: 68, textAlign: 'center' },
   visitante: { flex: 1 },
 });

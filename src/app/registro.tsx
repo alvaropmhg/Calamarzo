@@ -3,6 +3,7 @@ import type { Metadata } from 'expo-router/server';
 import { useState } from 'react';
 
 import { Boton } from '@/components/boton';
+import { Cabezal } from '@/components/cabezal';
 import { Campo } from '@/components/campo';
 import { ConfirmarEmail } from '@/components/confirmar-email';
 import { EnlacesLegales } from '@/components/enlaces-legales';
@@ -18,6 +19,8 @@ import { supabase } from '@/lib/supabase';
 export function generateMetadata(): Metadata {
   return { title: 'Crear cuenta | Última Ronda' };
 }
+
+const cabezal = <Cabezal titulo="Crear cuenta" estrecho />;
 
 export default function RegistroScreen() {
   const [nick, setNick] = useState('');
@@ -69,7 +72,7 @@ export default function RegistroScreen() {
   }
 
   return (
-    <Pantalla estrecha>
+    <Pantalla estrecha cabezal={cabezal}>
       <Campo
         etiqueta="Nick"
         ayuda="Es el nombre que verán los demás jugadores."

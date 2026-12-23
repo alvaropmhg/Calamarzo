@@ -1,14 +1,12 @@
-/**
- * Learn more about light and dark modes:
- * https://docs.expo.dev/guides/color-schemes/
- */
+import { use } from 'react';
 
+import { SuperficieContext } from '@/components/superficie';
 import { Colors } from '@/constants/theme';
 import { useColorScheme } from '@/hooks/use-color-scheme';
 
+/** Los colores que tocan: los del bloque lima u oscuro en el que se está, o los del modo elegido. */
 export function useTheme() {
+  const superficie = use(SuperficieContext);
   const scheme = useColorScheme();
-  const theme = scheme === 'dark' ? 'dark' : 'light';
-
-  return Colors[theme];
+  return Colors[superficie ?? (scheme === 'dark' ? 'dark' : 'light')];
 }

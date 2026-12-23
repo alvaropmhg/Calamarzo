@@ -74,9 +74,14 @@ export function ElegirEquipo({
         </ThemedText>
       )}
       {elegido ? (
-        <ThemedText style={styles.elegido}>Has elegido: {elegido.equipos.nombre_corto}</ThemedText>
+        <View style={styles.elegido}>
+          <Camiseta equipoId={elegido.equipo_id} lado={40} />
+          <ThemedText type="heading" style={styles.nombreElegido}>
+            Has elegido: {elegido.equipos.nombre_corto}
+          </ThemedText>
+        </View>
       ) : (
-        <ThemedText themeColor="error">
+        <ThemedText themeColor="error" style={styles.falta}>
           Todavía no has elegido. Si no lo haces a tiempo,{' '}
           {conVidas ? 'caerás y tendrás que gastar una vida para volver.' : 'quedarás fuera.'}
         </ThemedText>
@@ -113,7 +118,7 @@ export function ElegirEquipo({
                     titulo={titulo}
                     detalle={ayuda && <AyudaEquipo ayuda={ayuda} elegido={esElegido} />}
                     aria-label={ayuda && `${titulo}, ${textoAyuda(ayuda)}`}
-                    imagen={<Camiseta equipoId={equipo.id} />}
+                    imagen={<Camiseta equipoId={equipo.id} lado={48} />}
                     aria-pressed={esElegido}
                     tipo={esElegido ? 'principal' : 'secundario'}
                     disabled={
@@ -135,7 +140,9 @@ export function ElegirEquipo({
 }
 
 const styles = StyleSheet.create({
-  elegido: { fontWeight: 600 },
+  elegido: { flexDirection: 'row', alignItems: 'center', gap: Spacing.two },
+  nombreElegido: { flex: 1 },
+  falta: { fontWeight: 600 },
   partido: { gap: Spacing.one },
   equipos: { flexDirection: 'row', gap: Spacing.two },
   equipo: { flex: 1 },

@@ -6,14 +6,16 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import { ActivarNotificaciones } from '@/components/activar-notificaciones';
 import { useAviso } from '@/components/aviso';
 import { Boton } from '@/components/boton';
+import { Cabezal } from '@/components/cabezal';
 import { Cargando, Vacio } from '@/components/estado';
-import { EstadoEnGrupo } from '@/components/estado-en-grupo';
+import { EstadoEnGrupo, meToca } from '@/components/estado-en-grupo';
 import { Etiqueta } from '@/components/etiqueta';
 import { Foto } from '@/components/foto';
 import { Icono } from '@/components/icono';
 import { MensajeError } from '@/components/mensaje-error';
 import { Pantalla } from '@/components/pantalla';
 import { PonerEnMovil } from '@/components/poner-en-movil';
+import { SuperficieContext } from '@/components/superficie';
 import { ThemedText } from '@/components/themed-text';
 import { Vidas } from '@/components/vidas';
 import { Radio, Spacing } from '@/constants/theme';
@@ -61,6 +63,8 @@ const pedirMisGrupos = async (usuarioId: string) => {
 
 type MiGrupo = NonNullable<Awaited<ReturnType<typeof pedirMisGrupos>>['data']>[number];
 
+const cabezal = <Cabezal titulo="Mis grupos" sinBarra />;
+
 export default function MisGruposScreen() {
   const theme = useTheme();
   const avisar = useAviso();
@@ -94,10 +98,7 @@ export default function MisGruposScreen() {
     }
   }
 
-  const estiloGrupo = StyleSheet.flatten([
-    styles.grupo,
-    { backgroundColor: theme.backgroundElement, borderColor: theme.border },
-  ]);
+  const estiloGrupo = { ...styles.grupo, backgroundColor: theme.backgroundElement };
 
   if (nuevoOrden) {
     const mover = (desde: number, hasta: number) => {
@@ -106,7 +107,7 @@ export default function MisGruposScreen() {
       setNuevoOrden(orden);
     };
     return (
-      <Pantalla>
+      <Pantalla cabezal={cabezal}>
         <ThemedText themeColor="textSecondary">
           Mueve los grupos con las flechas. Este orden solo lo ves tú.
         </ThemedText>
@@ -153,7 +154,7 @@ export default function MisGruposScreen() {
   }
 
   return (
-    <Pantalla>
+    <Pantalla cabezal={cabezal}>
       {invitar && (
         <ActivarNotificaciones
           onCambio={mirar}
@@ -168,18 +169,26 @@ export default function MisGruposScreen() {
       {!grupos && !error && <Cargando />}
       {grupos?.length === 0 && (
         <Vacio
-          icono="grupos"
+          sinDibujo
           titulo="Todavía no estás en ningún grupo"
           texto="Crea uno para jugar con tus amigos o entra en el suyo con un código."
         />
       )}
-      {grupos?.map((grupo) => (
-        <Link key={grupo.id} href={{ pathname: '/grupos/ver', params: { id: grupo.id } }} asChild>
-          <Pressable style={estiloGrupo}>
-            <DatosDelGrupo grupo={grupo} foto={fotos[rutaFoto('grupos', grupo.id)]} enLista />
-          </Pressable>
-        </Link>
-      ))}
+      {grupos?.map((grupo) => {
+        const datos = (
+          <DatosDelGrupo grupo={grupo} foto={fotos[rutaFoto('grupos', grupo.id)]} enLista />
+        );
+        const espera = grupo.juego !== undefined && meToca(grupo.juego);
+        return (
+          <Link key={grupo.id} href={{ pathname: '/grupos/ver', params: { id: grupo.id } }} asChild>
+            <Pressable
+              style={espera ? { ...estiloGrupo, backgroundColor: theme.lima } : estiloGrupo}>
+              {/* En lima, los grupos en los que falta que haga algo. */}
+              {espera ? <SuperficieContext value="lima">{datos}</SuperficieContext> : datos}
+            </Pressable>
+          </Link>
+        );
+      })}
       <View style={styles.acciones}>
         <View style={styles.accion}>
           <Boton titulo="Crear grupo" icono="mas" onPress={() => router.push('/grupos/nuevo')} />
@@ -250,11 +259,10 @@ const styles = StyleSheet.create({
     gap: Spacing.three,
     padding: Spacing.three,
     borderRadius: Radio.grande,
-    borderWidth: 1,
   },
   textos: { flex: 1, gap: Spacing.one },
   // Las vidas quedan a la derecha del todo; si al nombre no le queda este ancho, bajan de línea.
-  nombre: { flexGrow: 1, flexShrink: 1, flexBasis: 120, lineHeight: 24 },
+  nombre: { flexGrow: 1, flexShrink: 1, flexBasis: 120, fontSize: 24, lineHeight: 25 },
   nombreYVidas: {
     flexDirection: 'row',
     flexWrap: 'wrap',

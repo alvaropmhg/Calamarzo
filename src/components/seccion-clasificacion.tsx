@@ -1,15 +1,15 @@
-import { useCallback } from 'react';
+import { useCallback, type PropsWithChildren } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { ConFoto } from '@/components/con-foto';
 import { Cargando, Vacio } from '@/components/estado';
 import { MensajeError } from '@/components/mensaje-error';
 import { Pantalla } from '@/components/pantalla';
+import { Superficie } from '@/components/superficie';
 import { Tarjeta } from '@/components/tarjeta';
 import { ThemedText } from '@/components/themed-text';
 import { Radio, Spacing } from '@/constants/theme';
 import { useConsulta } from '@/hooks/use-consulta';
-import { useTheme } from '@/hooks/use-theme';
 import { porcentajeAcierto } from '@/lib/estadisticas';
 import { rutaFoto } from '@/lib/fotos';
 import type { Grupo } from '@/lib/grupos';
@@ -19,7 +19,6 @@ import { supabase } from '@/lib/supabase';
 type SeccionClasificacionProps = { grupo: Grupo; fotos: Record<string, string> };
 
 export function SeccionClasificacion({ grupo, fotos }: SeccionClasificacionProps) {
-  const theme = useTheme();
   const { sesion } = useSesion();
   const pedir = useCallback(
     () => supabase.rpc('clasificacion_grupo', { p_grupo_id: grupo.id }),
@@ -31,7 +30,6 @@ export function SeccionClasificacion({ grupo, fotos }: SeccionClasificacionProps
     return (
       <Pantalla>
         <Vacio
-          icono="trofeo"
           titulo="Aún no hay clasificación"
           texto="Aparecerá cuando el grupo empiece su primer juego."
         />
@@ -49,18 +47,15 @@ export function SeccionClasificacion({ grupo, fotos }: SeccionClasificacionProps
             // El primer puesto solo se destaca si ya ha ganado algo.
             const lider = i === 0 && fila.ganados > 0;
             return (
-              <View key={fila.usuario_id} style={styles.fila}>
-                <View
-                  style={[
-                    styles.puesto,
-                    { backgroundColor: lider ? theme.goldSoft : theme.backgroundSelected },
-                  ]}>
-                  <ThemedText type="smallBold" themeColor={lider ? 'gold' : 'textSecondary'}>
-                    {i + 1}
-                  </ThemedText>
-                </View>
+              <Fila key={fila.usuario_id} lider={lider}>
+                <ThemedText
+                  type="subtitle"
+                  themeColor={lider ? 'text' : 'textSecondary'}
+                  style={styles.puesto}>
+                  {i + 1}
+                </ThemedText>
                 <ConFoto uri={fotos[rutaFoto('usuarios', fila.usuario_id)]} nombre={fila.nick}>
-                  <ThemedText>
+                  <ThemedText style={styles.nick}>
                     {fila.nick}
                     {fila.usuario_id === sesion?.user.id && ' (tú)'}
                   </ThemedText>
@@ -79,12 +74,12 @@ export function SeccionClasificacion({ grupo, fotos }: SeccionClasificacionProps
                   </View>
                 </ConFoto>
                 <View style={styles.ganados}>
-                  <ThemedText type="heading">{fila.ganados}</ThemedText>
+                  <ThemedText type="subtitle">{fila.ganados}</ThemedText>
                   <ThemedText type="small" themeColor="textSecondary">
                     {fila.ganados === 1 ? 'ganado' : 'ganados'}
                   </ThemedText>
                 </View>
-              </View>
+              </Fila>
             );
           })}
           <ThemedText type="small" themeColor="textSecondary">
@@ -96,15 +91,27 @@ export function SeccionClasificacion({ grupo, fotos }: SeccionClasificacionProps
   );
 }
 
+/** El primer puesto va en lima. */
+function Fila({ lider, children }: PropsWithChildren<{ lider: boolean }>) {
+  return lider ? (
+    <Superficie fondo="lima" style={[styles.fila, styles.lider]}>
+      {children}
+    </Superficie>
+  ) : (
+    <View style={styles.fila}>{children}</View>
+  );
+}
+
 const styles = StyleSheet.create({
   fila: { flexDirection: 'row', alignItems: 'center', gap: Spacing.two },
-  puesto: {
-    width: 28,
-    height: 28,
-    borderRadius: Radio.pequeno,
-    alignItems: 'center',
-    justifyContent: 'center',
+  // Hasta el borde de la tarjeta, para que los nombres sigan alineados.
+  lider: {
+    marginHorizontal: -Spacing.two,
+    padding: Spacing.two,
+    borderRadius: Radio.medio,
   },
+  puesto: { minWidth: 26, textAlign: 'center', fontVariant: ['tabular-nums'] },
+  nick: { fontWeight: 700 },
   detalles: { flexDirection: 'row', flexWrap: 'wrap', columnGap: Spacing.three },
   ganados: { alignItems: 'flex-end' },
 });

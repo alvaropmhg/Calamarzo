@@ -60,12 +60,19 @@ a {
 }
 
 /* Sobre lima, el borde del teclado y el ratón necesitan más contraste. */
-[data-portada='lima'] :focus-visible {
+[data-superficie='lima'] :focus-visible {
   outline-color: #10160c;
 }
 
-[data-portada='lima'] a:hover {
+[data-superficie='lima'] :is(a, [role='button']):not([aria-disabled='true']):hover {
   opacity: 0.85;
+}
+
+/* El título de las bandas con las que empiezan las pantallas. */
+[data-cabezal='titulo'] {
+  font-size: clamp(36px, calc(18.6vw - 22px), 60px) !important;
+  line-height: 1 !important;
+  text-wrap: balance;
 }
 
 [data-portada='titulo'] {

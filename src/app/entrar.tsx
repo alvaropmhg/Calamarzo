@@ -3,6 +3,7 @@ import type { Metadata } from 'expo-router/server';
 import { useState } from 'react';
 
 import { Boton } from '@/components/boton';
+import { Cabezal } from '@/components/cabezal';
 import { Campo } from '@/components/campo';
 import { ConfirmarEmail } from '@/components/confirmar-email';
 import { MensajeError } from '@/components/mensaje-error';
@@ -14,6 +15,8 @@ import { supabase } from '@/lib/supabase';
 export function generateMetadata(): Metadata {
   return { title: 'Entrar | Última Ronda' };
 }
+
+const cabezal = <Cabezal titulo="Entrar" estrecho />;
 
 export default function EntrarScreen() {
   const [email, setEmail] = useState('');
@@ -44,7 +47,7 @@ export default function EntrarScreen() {
   }
 
   return (
-    <Pantalla estrecha>
+    <Pantalla estrecha cabezal={cabezal}>
       <Campo
         etiqueta="Email"
         value={email}

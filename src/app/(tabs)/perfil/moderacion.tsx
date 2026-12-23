@@ -111,7 +111,7 @@ export default function ModeracionScreen() {
       <MensajeError>{errorResolver ?? error}</MensajeError>
       {!denuncias && !error && <Cargando />}
       {denuncias?.length === 0 && (
-        <Vacio icono="listo" titulo="Todo revisado" texto="No hay denuncias pendientes." />
+        <Vacio titulo="Todo revisado" texto="No hay denuncias pendientes." />
       )}
       {denuncias?.map((denuncia) => {
         const nombre = denuncia.denunciado ?? denuncia.grupo ?? 'Grupo eliminado';

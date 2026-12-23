@@ -8,6 +8,10 @@ import { Spacing } from '@/constants/theme';
 import { fechaCorta } from '@/lib/fechas';
 import type { MiJuego } from '@/lib/juego';
 
+/** Si está esperando a que elija equipo o a que vuelva a entrar. */
+export const meToca = ({ estado, equipo, limite, vuelta }: MiJuego) =>
+  Boolean(vuelta || (estado === 'vivo' && limite && !equipo));
+
 /** Lo que me toca hacer en el juego de un grupo, para verlo sin abrirlo. */
 export function EstadoEnGrupo({ juego }: { juego: MiJuego }) {
   const { estado, equipo, equipo_id: equipoId, limite, vivos, elegidos, vuelta } = juego;

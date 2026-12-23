@@ -13,10 +13,10 @@ export function Tarjeta({ titulo, children }: TarjetaProps) {
     <View
       style={[
         styles.tarjeta,
-        { backgroundColor: theme.backgroundElement, borderColor: theme.border },
+        { backgroundColor: theme.backgroundElement },
       ]}>
       {titulo && (
-        <ThemedText type="heading" role="heading" aria-level={2}>
+        <ThemedText type="section" role="heading" aria-level={2}>
           {titulo}
         </ThemedText>
       )}
@@ -29,7 +29,6 @@ const styles = StyleSheet.create({
   tarjeta: {
     padding: Spacing.three + Spacing.one,
     borderRadius: Radio.grande,
-    borderWidth: 1,
     gap: Spacing.three - Spacing.one,
   },
 });

@@ -4,6 +4,7 @@ import { useEffect } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { Boton } from '@/components/boton';
+import { Cabezal } from '@/components/cabezal';
 import { Cargando, Vacio } from '@/components/estado';
 import { Icono, type NombreIcono } from '@/components/icono';
 import { MensajeError } from '@/components/mensaje-error';
@@ -39,6 +40,8 @@ const DIBUJOS: Record<string, Dibujo> = {
   logro: { icono: 'medalla', color: 'gold', fondo: 'goldSoft' },
 };
 
+const cabezal = <Cabezal titulo="Avisos" sinBarra />;
+
 export default function AvisosScreen() {
   const { datos: avisos, error } = useConsulta(pedirAvisos, 'avisos');
   const { contar } = useSinLeer();
@@ -55,7 +58,7 @@ export default function AvisosScreen() {
   }, [avisos, contar]);
 
   return (
-    <Pantalla>
+    <Pantalla cabezal={cabezal}>
       {sinActivar && (
         <Boton
           titulo="Recíbelos en tu móvil"
@@ -68,7 +71,7 @@ export default function AvisosScreen() {
       {!avisos && !error && <Cargando />}
       {avisos?.length === 0 && (
         <Vacio
-          icono="campana"
+          sinDibujo
           titulo="No tienes avisos"
           texto="Aquí verás cuándo toca elegir equipo, si sigues en juego y los logros que consigas."
         />
@@ -105,11 +108,10 @@ function FilaAviso({ aviso }: { aviso: Aviso }) {
         style={StyleSheet.flatten([
           styles.aviso,
           {
-            backgroundColor: theme.backgroundElement,
-            borderColor: aviso.leido ? theme.border : theme.accent,
+            backgroundColor: aviso.leido ? theme.backgroundElement : theme.primarySoft,
           },
         ])}>
-        <View style={[styles.icono, { backgroundColor: theme[fondo] }]}>
+        <View style={[styles.icono, { backgroundColor: aviso.leido ? theme[fondo] : theme.backgroundElement }]}>
           <Icono nombre={icono} color={color} />
         </View>
         <View style={styles.textos}>
@@ -132,7 +134,6 @@ const styles = StyleSheet.create({
     gap: Spacing.three,
     padding: Spacing.three,
     borderRadius: Radio.grande,
-    borderWidth: 1,
   },
   icono: {
     width: 44,

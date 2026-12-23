@@ -4,6 +4,7 @@ import { useState } from 'react';
 
 import { useAviso } from '@/components/aviso';
 import { Boton } from '@/components/boton';
+import { Cabezal } from '@/components/cabezal';
 import { Campo } from '@/components/campo';
 import { CampoCodigo } from '@/components/campo-codigo';
 import { MensajeError } from '@/components/mensaje-error';
@@ -19,6 +20,8 @@ export function generateMetadata(): Metadata {
 }
 
 type Paso = 'email' | 'codigo' | 'contrasena';
+
+const cabezal = <Cabezal titulo="Recuperar contraseña" estrecho />;
 
 export default function RecuperarScreen() {
   const avisar = useAviso();
@@ -76,7 +79,7 @@ export default function RecuperarScreen() {
 
   if (paso === 'email') {
     return (
-      <Pantalla estrecha>
+      <Pantalla estrecha cabezal={cabezal}>
         <ThemedText themeColor="textSecondary">
           Escribe el email de tu cuenta y te enviaremos un código para poner otra contraseña.
         </ThemedText>
@@ -101,7 +104,7 @@ export default function RecuperarScreen() {
 
   if (paso === 'codigo') {
     return (
-      <Pantalla estrecha>
+      <Pantalla estrecha cabezal={cabezal}>
         <ThemedText themeColor="textSecondary">
           Si hay una cuenta con {email.trim()}, le hemos enviado un código. Escríbelo aquí.
         </ThemedText>
@@ -132,7 +135,7 @@ export default function RecuperarScreen() {
   }
 
   return (
-    <Pantalla estrecha>
+    <Pantalla estrecha cabezal={cabezal}>
       <Campo
         etiqueta="Contraseña nueva"
         ayuda="Al menos 8 caracteres."

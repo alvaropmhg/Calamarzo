@@ -1,6 +1,8 @@
+import { use } from 'react';
 import { StyleSheet, View } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 
+import { SuperficieContext } from '@/components/superficie';
 import { Colors } from '@/constants/theme';
 import { useColorScheme } from '@/hooks/use-color-scheme';
 import { textoVidas, type MisVidas } from '@/lib/grupos';
@@ -22,9 +24,13 @@ type VidasProps = {
 
 /** Mis vidas en un juego: un calamar lleno por cada una que me queda y vacío por cada gastada. */
 export function Vidas({ vidas: { quedan, total }, enCabecera = false }: VidasProps) {
-  const oscuro = useColorScheme() === 'dark' || enCabecera;
+  const superficie = use(SuperficieContext);
+  const modoOscuro = useColorScheme() === 'dark';
+  const oscuro = enCabecera || (superficie ? superficie === 'oscura' : modoOscuro);
   const { ink, primary } = Colors.light;
-  const [lleno, ojos, vacio] = oscuro ? [primary, ink, '#7D8773'] : [ink, primary, '#8C9581'];
+  const [lleno, ojos, vacio] = oscuro
+    ? [primary, ink, '#7D8773']
+    : [ink, primary, superficie === 'lima' ? '#5E7A12' : '#8C9581'];
   return (
     <View
       role="img"

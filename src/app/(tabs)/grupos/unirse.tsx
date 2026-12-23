@@ -69,7 +69,7 @@ export default function UnirseScreen() {
         />
       </Tarjeta>
       <MensajeError>{error}</MensajeError>
-      <ThemedText role="heading" aria-level={2} type="heading">
+      <ThemedText role="heading" aria-level={2} type="section">
         Grupos públicos
       </ThemedText>
       <MensajeError>{errorPublicos}</MensajeError>

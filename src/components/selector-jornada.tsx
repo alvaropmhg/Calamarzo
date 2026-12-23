@@ -22,7 +22,7 @@ export function SelectorJornada({ numero, onAnterior, onSiguiente }: SelectorJor
         disabled={!onAnterior}
         onPress={onAnterior}
       />
-      <ThemedText type="subtitle" role="heading" aria-level={1} style={styles.titulo}>
+      <ThemedText type="title" role="heading" aria-level={2} style={styles.titulo}>
         Jornada {numero}
       </ThemedText>
       <Boton
@@ -39,5 +39,5 @@ export function SelectorJornada({ numero, onAnterior, onSiguiente }: SelectorJor
 
 const styles = StyleSheet.create({
   selector: { flexDirection: 'row', alignItems: 'center', gap: Spacing.three },
-  titulo: { flex: 1, textAlign: 'center' },
+  titulo: { flex: 1, textAlign: 'center', fontSize: 36, lineHeight: 40 },
 });

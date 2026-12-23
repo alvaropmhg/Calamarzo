@@ -41,7 +41,6 @@ export default function BloqueadosScreen() {
       {!bloqueados && !error && <Cargando />}
       {bloqueados?.length === 0 && (
         <Vacio
-          icono="grupos"
           titulo="No has bloqueado a nadie"
           texto="Puedes hacerlo desde el chat, en «Más», debajo de un mensaje."
         />

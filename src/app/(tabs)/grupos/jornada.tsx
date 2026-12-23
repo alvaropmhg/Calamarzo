@@ -3,7 +3,7 @@ import type { Metadata } from 'expo-router/server';
 import { useCallback } from 'react';
 import { StyleSheet, View } from 'react-native';
 
-import { CabeceraOscura } from '@/components/cabecera-oscura';
+import { Cabezal } from '@/components/cabezal';
 import { Camiseta } from '@/components/camiseta';
 import { CompartirResumen } from '@/components/compartir-resumen';
 import { ConFoto } from '@/components/con-foto';
@@ -54,7 +54,6 @@ export default function ResumenScreen() {
       <Pantalla>
         <MensajeError>{error}</MensajeError>
         <Vacio
-          icono="reloj"
           titulo="Aún no hay resumen"
           texto="Aparecerá cuando cierre el plazo de la primera jornada del juego."
         />
@@ -69,8 +68,18 @@ export default function ResumenScreen() {
   const irA = (nueva: number) =>
     jornadas[nueva] && (() => router.setParams({ jornada: String(jornadas[nueva].numero) }));
 
+  const { titulo, texto } = resumir(edicion, jornada.numero);
+
   return (
-    <Pantalla>
+    <Pantalla
+      cabezal={
+        <Cabezal
+          sobre={`${edicion.temporadas.ligas.nombre} · Jornada ${jornada.numero}`}
+          titulo={titulo}
+          tituloLargo={titulo.length > 20}>
+          <ThemedText themeColor="textSecondary">{texto}</ThemedText>
+        </Cabezal>
+      }>
       <MensajeError>{error}</MensajeError>
       <SelectorJornada
         numero={jornada.numero}
@@ -86,6 +95,15 @@ export default function ResumenScreen() {
   );
 }
 
+/** Quién sigue, quién cae y quién gana en una jornada, con el titular que lo cuenta. */
+function resumir(edicion: Edicion, numero: number) {
+  const reparto = repartir(edicion, numero);
+  const esFinal = edicion.estado === 'terminada' && numero === ultimaJornada(edicion);
+  const ganadores = edicion.participantes.filter((p) => esFinal && p.estado === 'ganador');
+  const nicks = ganadores.map((p) => p.usuarios.nick);
+  return { reparto, ganadores, ...textoResumen(reparto, nicks) };
+}
+
 type ResumenProps = { edicion: Edicion; jornada: { id: number; numero: number } };
 
 function Resumen({ edicion, jornada }: ResumenProps) {
@@ -93,13 +111,7 @@ function Resumen({ edicion, jornada }: ResumenProps) {
   const { datos: partidos, error } = useConsulta(pedir, `partidos:${jornada.id}`);
   const { fotos } = useFotos(edicion.participantes.map((p) => rutaFoto('usuarios', p.usuario_id)));
 
-  const reparto = repartir(edicion, jornada.numero);
-  const esFinal = edicion.estado === 'terminada' && jornada.numero === ultimaJornada(edicion);
-  const ganadores = edicion.participantes.filter((p) => esFinal && p.estado === 'ganador');
-  const { titulo, texto } = textoResumen(
-    reparto,
-    ganadores.map((p) => p.usuarios.nick)
-  );
+  const { reparto, ganadores, titulo } = resumir(edicion, jornada.numero);
   const secciones = [
     { titulo: 'Siguen', jugadas: reparto.siguen },
     { titulo: 'Por decidir', jugadas: reparto.pendientes },
@@ -148,17 +160,6 @@ function Resumen({ edicion, jornada }: ResumenProps) {
 
   return (
     <>
-      <CabeceraOscura>
-        <ThemedText type="small" themeColor="primary" style={styles.sobre}>
-          {edicion.temporadas.ligas.nombre}
-        </ThemedText>
-        <ThemedText type="subtitle" role="heading" aria-level={2} themeColor="onInk">
-          {titulo}
-        </ThemedText>
-        <ThemedText themeColor="onInkSecondary" style={styles.texto}>
-          {texto}
-        </ThemedText>
-      </CabeceraOscura>
       <MensajeError>{error}</MensajeError>
       {partidos && <CompartirResumen datos={imagen} />}
       {secciones.map(
@@ -199,7 +200,7 @@ function FilaJugada({ jugada, etiqueta, vida, partido, foto }: FilaJugadaProps) 
   return (
     <View style={styles.fila}>
       <ConFoto uri={foto} nombre={nick}>
-        <ThemedText>
+        <ThemedText style={styles.nick}>
           {nick}
           {participante.usuario_id === sesion?.user.id && ' (tú)'}
         </ThemedText>
@@ -234,8 +235,7 @@ function FilaJugada({ jugada, etiqueta, vida, partido, foto }: FilaJugadaProps) 
 }
 
 const styles = StyleSheet.create({
-  sobre: { fontWeight: 600 },
-  texto: { maxWidth: 420 },
+  nick: { fontWeight: 700 },
   fila: { flexDirection: 'row', alignItems: 'center', gap: Spacing.two },
   equipo: { flexDirection: 'row', alignItems: 'center', gap: Spacing.one },
   nombre: { flexShrink: 1 },

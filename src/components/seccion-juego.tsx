@@ -4,7 +4,7 @@ import { StyleSheet, View } from 'react-native';
 
 import { useAviso } from '@/components/aviso';
 import { Boton } from '@/components/boton';
-import { CabeceraOscura } from '@/components/cabecera-oscura';
+import { Cabezal } from '@/components/cabezal';
 import { Camiseta } from '@/components/camiseta';
 import { ConFoto } from '@/components/con-foto';
 import { ElegirEquipo } from '@/components/elegir-equipo';
@@ -125,7 +125,6 @@ export function SeccionJuego({ grupo, administro, fotos, onCambio }: SeccionJueg
         <MensajeError>{error}</MensajeError>
         {empezar || (
           <Vacio
-            icono="trofeo"
             titulo="El juego no ha empezado"
             texto="Empezará cuando lo decida quien administra el grupo."
           />
@@ -136,6 +135,7 @@ export function SeccionJuego({ grupo, administro, fotos, onCambio }: SeccionJueg
 
   const yo = edicion.participantes.find((p) => p.usuario_id === sesion?.user.id);
   const { titulo, texto } = textoEstado(edicion, yo);
+  const heCaido = yo?.estado === 'eliminado';
   const misVidas = yo ? edicion.vidas - yo.perdonadas.length : 0;
   const plazo = activa && yo?.estado === 'eliminado' ? plazoVuelta(yo) : null;
   // La primera jornada ya ha cerrado si la próxima es otra o no queda ninguna.
@@ -149,27 +149,28 @@ export function SeccionJuego({ grupo, administro, fotos, onCambio }: SeccionJueg
   ).length;
 
   return (
-    <Pantalla>
+    <Pantalla
+      cabezal={
+        <Cabezal
+          sobre={`${
+            activa
+              ? `${vivos} de ${edicion.participantes.length} siguen en juego`
+              : 'Último juego terminado'
+          } · ${edicion.temporadas.ligas.nombre}`}
+          titulo={titulo}
+          tituloLargo={titulo.length > 20}
+          nivel={2}
+          fondo={heCaido ? 'oscura' : 'lima'}
+          dibujo={heCaido ? 'caido' : 'calamar'}>
+          <ThemedText themeColor="textSecondary">{texto}</ThemedText>
+          {activa && yo && edicion.vidas > 0 && (
+            <ThemedText type="smallBold">
+              Te quedan {misVidas} de {textoVidas(edicion.vidas)}
+            </ThemedText>
+          )}
+        </Cabezal>
+      }>
       <MensajeError>{error}</MensajeError>
-      <CabeceraOscura>
-        <ThemedText type="small" themeColor="primary" style={styles.sobre}>
-          {activa
-            ? `${vivos} de ${edicion.participantes.length} siguen en juego`
-            : 'Último juego terminado'}{' '}
-          · {edicion.temporadas.ligas.nombre}
-        </ThemedText>
-        <ThemedText type="subtitle" role="heading" aria-level={2} themeColor="onInk">
-          {titulo}
-        </ThemedText>
-        <ThemedText themeColor="onInkSecondary" style={styles.resumen}>
-          {texto}
-        </ThemedText>
-        {activa && yo && edicion.vidas > 0 && (
-          <ThemedText type="small" themeColor="onInkSecondary">
-            Te quedan {misVidas} de {textoVidas(edicion.vidas)}
-          </ThemedText>
-        )}
-      </CabeceraOscura>
       {hayResumen && (
         <Boton
           titulo="Ver el resumen de la jornada"
@@ -212,7 +213,7 @@ export function SeccionJuego({ grupo, administro, fotos, onCambio }: SeccionJueg
             <ConFoto
               uri={fotos[rutaFoto('usuarios', participante.usuario_id)]}
               nombre={participante.usuarios.nick}>
-              <ThemedText>
+              <ThemedText style={styles.nick}>
                 {participante.usuarios.nick}
                 {participante.id === yo?.id && ' (tú)'}
               </ThemedText>
@@ -346,8 +347,7 @@ function EmpezarJuego({ grupo, otro, onEmpezado }: EmpezarJuegoProps) {
 }
 
 const styles = StyleSheet.create({
-  sobre: { fontWeight: 600 },
-  resumen: { maxWidth: 420 },
+  nick: { fontWeight: 700 },
   jugador: { flexDirection: 'row', alignItems: 'center', gap: Spacing.two },
   selecciones: { flexDirection: 'row', flexWrap: 'wrap', columnGap: Spacing.three },
   seleccion: { flexDirection: 'row', alignItems: 'center', gap: Spacing.one },

@@ -105,7 +105,7 @@ export function SeccionGrupo({ grupo, administro, fotos, onCambio }: SeccionGrup
           Envíales el enlace para unirse o dales este código.
         </ThemedText>
         <View style={styles.codigo}>
-          <ThemedText type="subtitle" selectable style={styles.letras}>
+          <ThemedText type="title" selectable style={styles.letras}>
             {grupo.codigo}
           </ThemedText>
           <Boton
@@ -180,5 +180,5 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     gap: Spacing.two,
   },
-  letras: { letterSpacing: 3 },
+  letras: { fontSize: 44, lineHeight: 48, letterSpacing: 2 },
 });

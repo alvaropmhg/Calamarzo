@@ -13,7 +13,6 @@ export default function NoEncontradaScreen() {
   return (
     <Pantalla estrecha>
       <Vacio
-        icono="cerrar"
         titulo="No encontramos esta página"
         texto="Puede que el enlace esté incompleto."
       />

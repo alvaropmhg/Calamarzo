@@ -35,7 +35,6 @@ export function ConfirmarEmail({ email, onVolver }: ConfirmarEmailProps) {
   return (
     <Pantalla estrecha>
       <Vacio
-        icono="enviar"
         titulo="Confirma tu email"
         texto={`Escribe el código que hemos enviado a ${email}. Si ya tenías una cuenta activa con ese email, no te llegará: vuelve y entra con ella.`}
       />

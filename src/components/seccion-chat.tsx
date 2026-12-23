@@ -125,7 +125,6 @@ export function SeccionChat({ grupoId, administro }: SeccionChatProps) {
           )}
           {mensajes.length === 0 && (
             <Vacio
-              icono="chat"
               titulo="Todavía no hay mensajes"
               texto="Escribe el primero. Solo lo verá la gente del grupo."
             />

@@ -11,6 +11,7 @@ export type ThemedTextProps = TextProps & {
     | 'smallBold'
     | 'subtitle'
     | 'heading'
+    | 'section'
     | 'link'
     | 'linkPrimary'
     | 'code';
@@ -53,6 +54,12 @@ const styles = StyleSheet.create({
     fontFamily: FuenteTitulo,
     fontSize: 22,
     lineHeight: 28,
+  },
+  /** Título de un bloque dentro de una pantalla. */
+  section: {
+    fontFamily: FuenteTitulo,
+    fontSize: 28,
+    lineHeight: 30,
   },
   link: {
     lineHeight: 30,

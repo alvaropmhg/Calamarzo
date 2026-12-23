@@ -5,7 +5,7 @@ import { StyleSheet, View } from 'react-native';
 
 import { useAviso } from '@/components/aviso';
 import { Boton } from '@/components/boton';
-import { CabeceraOscura } from '@/components/cabecera-oscura';
+import { Cabezal } from '@/components/cabezal';
 import { Cargando, Vacio } from '@/components/estado';
 import { MensajeError } from '@/components/mensaje-error';
 import { Pantalla } from '@/components/pantalla';
@@ -79,7 +79,6 @@ export default function InvitacionScreen() {
     return (
       <Pantalla estrecha>
         <Vacio
-          icono="grupos"
           titulo="Esta invitación no vale"
           texto="El enlace no está completo o el grupo ya no existe. Pide otro a quien te lo envió."
         />
@@ -91,22 +90,21 @@ export default function InvitacionScreen() {
   const completo = grupo.num_miembros >= grupo.max_participantes;
 
   return (
-    <Pantalla estrecha>
-      <CabeceraOscura>
-        <ThemedText type="small" themeColor="primary" style={styles.sobre}>
-          Te han invitado a
-        </ThemedText>
-        <ThemedText type="subtitle" role="heading" aria-level={1} themeColor="onInk">
-          {grupo.nombre}
-        </ThemedText>
-        {grupo.descripcion !== '' && (
-          <ThemedText themeColor="onInk">{grupo.descripcion}</ThemedText>
-        )}
-        <ThemedText themeColor="onInkSecondary">
-          {grupo.liga} · {grupo.vidas > 0 ? textoVidas(grupo.vidas) : 'Sin vidas'} ·{' '}
-          {grupo.num_miembros} de {grupo.max_participantes} jugadores
-        </ThemedText>
-      </CabeceraOscura>
+    <Pantalla
+      estrecha
+      cabezal={
+        <Cabezal
+          sobre="Te han invitado a"
+          titulo={grupo.nombre}
+          tituloLargo={grupo.nombre.length > 24}
+          estrecho>
+          {grupo.descripcion !== '' && <ThemedText>{grupo.descripcion}</ThemedText>}
+          <ThemedText themeColor="textSecondary">
+            {grupo.liga} · {grupo.vidas > 0 ? textoVidas(grupo.vidas) : 'Sin vidas'} ·{' '}
+            {grupo.num_miembros} de {grupo.max_participantes} jugadores
+          </ThemedText>
+        </Cabezal>
+      }>
       <MensajeError>{error}</MensajeError>
       {grupo.soy_miembro ? (
         <>
@@ -138,6 +136,5 @@ export default function InvitacionScreen() {
 }
 
 const styles = StyleSheet.create({
-  sobre: { fontWeight: 600 },
   botones: { gap: Spacing.two },
 });

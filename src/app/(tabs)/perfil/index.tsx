@@ -4,7 +4,7 @@ import { useCallback, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { Boton } from '@/components/boton';
-import { CabeceraOscura } from '@/components/cabecera-oscura';
+import { Cabezal } from '@/components/cabezal';
 import { Foto } from '@/components/foto';
 import { Icono } from '@/components/icono';
 import { Medalla } from '@/components/medalla';
@@ -50,26 +50,20 @@ export default function PerfilScreen() {
   }
 
   return (
-    <Pantalla>
-      <CabeceraOscura>
-        <View style={styles.persona}>
-          <Foto uri={fotos[ruta]} nombre={perfil?.nick ?? ''} lado={72} />
-          <View style={styles.nombre}>
-            <ThemedText
-              type={(perfil?.nick.length ?? 0) > 12 ? 'heading' : 'subtitle'}
-              role="heading"
-              aria-level={1}
-              themeColor="onInk">
-              {perfil?.nick ?? ' '}
-            </ThemedText>
-            <ThemedText type="small" themeColor="onInkSecondary">
-              {sesion?.user.email}
-            </ThemedText>
-          </View>
-        </View>
-      </CabeceraOscura>
-
-      <ThemedText type="heading" role="heading" aria-level={2}>
+    <Pantalla
+      cabezal={
+        <Cabezal
+          titulo={perfil?.nick ?? ' '}
+          tituloLargo={(perfil?.nick.length ?? 0) > 9}
+          foto={<Foto uri={fotos[ruta]} nombre={perfil?.nick ?? ''} lado={88} />}
+          dibujo={null}
+          sinBarra>
+          <ThemedText type="small" themeColor="textSecondary">
+            {sesion?.user.email}
+          </ThemedText>
+        </Cabezal>
+      }>
+      <ThemedText type="section" role="heading" aria-level={2}>
         Mis estadísticas
       </ThemedText>
       <MensajeError>{error}</MensajeError>
@@ -86,7 +80,7 @@ export default function PerfilScreen() {
         Cuentan los juegos de los grupos en los que sigues.
       </ThemedText>
 
-      <ThemedText type="heading" role="heading" aria-level={2}>
+      <ThemedText type="section" role="heading" aria-level={2}>
         Mis logros
       </ThemedText>
       <MensajeError>{errorLogros}</MensajeError>
@@ -95,7 +89,7 @@ export default function PerfilScreen() {
           <Pressable
             style={StyleSheet.flatten([
               styles.logros,
-              { backgroundColor: theme.backgroundElement, borderColor: theme.border },
+              { backgroundColor: theme.backgroundElement },
             ])}>
             <View style={styles.resumen}>
               <View style={styles.medallas}>
@@ -150,9 +144,9 @@ function Dato({ valor, texto }: { valor?: number | string | null; texto: string 
     <View
       style={[
         styles.dato,
-        { backgroundColor: theme.backgroundElement, borderColor: theme.border },
+        { backgroundColor: theme.backgroundElement },
       ]}>
-      <ThemedText type="subtitle">{valor ?? '–'}</ThemedText>
+      <ThemedText type="title" style={styles.cifra}>{valor ?? '–'}</ThemedText>
       <ThemedText type="small" themeColor="textSecondary">
         {texto}
       </ThemedText>
@@ -161,24 +155,21 @@ function Dato({ valor, texto }: { valor?: number | string | null; texto: string 
 }
 
 const styles = StyleSheet.create({
-  persona: { flexDirection: 'row', alignItems: 'center', gap: Spacing.three },
-  nombre: { flex: 1 },
   logros: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: Spacing.three,
     padding: Spacing.three,
     borderRadius: Radio.grande,
-    borderWidth: 1,
   },
   resumen: { flex: 1, gap: Spacing.two },
   medallas: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.one },
   datos: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.two },
+  cifra: { fontSize: 52, lineHeight: 52, fontVariant: ['tabular-nums'] },
   dato: {
     flexGrow: 1,
     flexBasis: 130,
     padding: Spacing.three,
     borderRadius: Radio.grande,
-    borderWidth: 1,
   },
 });

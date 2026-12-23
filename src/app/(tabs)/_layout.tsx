@@ -70,12 +70,13 @@ function Menu() {
       />
       <Tabs.Screen
         name="calendario"
-        options={{ title: 'Calendario', tabBarIcon: icono('calendario') }}
+        options={{ title: 'Calendario', headerShown: false, tabBarIcon: icono('calendario') }}
       />
       <Tabs.Screen
         name="avisos"
         options={{
           title: 'Avisos',
+          headerShown: false,
           tabBarIcon: icono('campana'),
           tabBarBadge: sinLeer > 0 ? sinLeer : undefined,
           tabBarBadgeStyle: { backgroundColor: theme.onInk, color: theme.ink, fontWeight: 700 },

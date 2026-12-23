@@ -6,7 +6,7 @@ import { ThemedText } from '@/components/themed-text';
 import { Radio, Spacing, type ThemeColor } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 
-type Tipo = 'principal' | 'secundario' | 'peligro' | 'oscuro' | 'tinta' | 'contorno';
+type Tipo = 'principal' | 'secundario' | 'peligro';
 
 type BotonProps = Omit<PressableProps, 'children' | 'style'> & {
   titulo: string;
@@ -25,10 +25,6 @@ type BotonProps = Omit<PressableProps, 'children' | 'style'> & {
 const COLORES: Record<Tipo, { fondo: ThemeColor; texto: ThemeColor; borde: ThemeColor }> = {
   principal: { fondo: 'primary', texto: 'onPrimary', borde: 'primary' },
   secundario: { fondo: 'backgroundElement', texto: 'text', borde: 'border' },
-  oscuro: { fondo: 'ink', texto: 'onInk', borde: 'onInkSecondary' },
-  // Sobre fondo lima: el importante y el otro.
-  tinta: { fondo: 'ink', texto: 'onInk', borde: 'ink' },
-  contorno: { fondo: 'primary', texto: 'onPrimary', borde: 'onPrimary' },
   peligro: { fondo: 'errorSoft', texto: 'error', borde: 'errorSoft' },
 };
 
@@ -88,7 +84,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   fila: { flexDirection: 'row', gap: Spacing.two },
-  columna: { gap: Spacing.one },
+  columna: { gap: Spacing.one, flexGrow: 1 },
   cuadrado: { width: 48, paddingHorizontal: 0 },
   atenuado: { opacity: 0.5 },
   pulsado: { opacity: 0.8, transform: [{ scale: 0.98 }] },

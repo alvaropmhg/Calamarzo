@@ -42,7 +42,6 @@ export function ErrorPantalla({ error, retry }: ErrorBoundaryProps) {
         <Cargando />
       ) : (
         <Vacio
-          icono="campana"
           titulo="Algo ha fallado"
           texto="Comprueba tu conexión y vuelve a intentarlo.">
           <Boton
