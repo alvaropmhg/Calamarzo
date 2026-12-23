@@ -1,7 +1,9 @@
 import { Link, router } from 'expo-router';
 import type { Metadata } from 'expo-router/server';
+import { useCallback, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
+import { useAviso } from '@/components/aviso';
 import { Boton } from '@/components/boton';
 import { Cargando, Vacio } from '@/components/estado';
 import { Etiqueta } from '@/components/etiqueta';
@@ -15,23 +17,120 @@ import { Radio, Spacing } from '@/constants/theme';
 import { useConsulta } from '@/hooks/use-consulta';
 import { useFotos } from '@/hooks/use-fotos';
 import { useTheme } from '@/hooks/use-theme';
+import { mensajeDeError } from '@/lib/errores';
 import { rutaFoto } from '@/lib/fotos';
+import { memoria } from '@/lib/memoria';
+import { useSesion } from '@/lib/sesion';
 import { supabase } from '@/lib/supabase';
 
 export function generateMetadata(): Metadata {
   return { title: 'Mis grupos | Última Ronda' };
 }
 
-const pedirMisGrupos = () =>
-  supabase
+const pedirMisGrupos = async (usuarioId: string) => {
+  const { data, error } = await supabase
     .from('grupos')
-    .select('id, nombre, max_participantes, miembros_grupo(count), grupo_ediciones(estado)')
+    .select(
+      'id, nombre, max_participantes, miembros_grupo(count), grupo_ediciones(estado), mio:miembros_grupo(orden)'
+    )
+    .eq('mio.usuario_id', usuarioId)
     .order('created_at', { ascending: false });
+  // Los que aún no tienen puesto son los nuevos: van delante, del más reciente al más antiguo.
+  const puesto = (grupo: NonNullable<typeof data>[number]) => grupo.mio[0]?.orden ?? 0;
+  return error
+    ? { data: null, error }
+    : { data: [...data].sort((a, b) => puesto(a) - puesto(b)), error: null };
+};
+
+type MiGrupo = NonNullable<Awaited<ReturnType<typeof pedirMisGrupos>>['data']>[number];
 
 export default function MisGruposScreen() {
   const theme = useTheme();
-  const { datos: grupos, error } = useConsulta(pedirMisGrupos, 'mis-grupos');
-  const { fotos } = useFotos(grupos?.map((grupo) => rutaFoto('grupos', grupo.id)) ?? []);
+  const avisar = useAviso();
+  const { sesion } = useSesion();
+  const usuarioId = sesion?.user.id ?? '';
+  const pedir = useCallback(() => pedirMisGrupos(usuarioId), [usuarioId]);
+  const { datos: grupos, error, recargar } = useConsulta(pedir, 'mis-grupos');
+  // Las rutas ordenadas, para no pedir otra vez las fotos al mover un grupo.
+  const { fotos } = useFotos(grupos?.map((grupo) => rutaFoto('grupos', grupo.id)).sort() ?? []);
+  // Los grupos en el orden que se está eligiendo, o null si no se está ordenando.
+  const [nuevoOrden, setNuevoOrden] = useState<MiGrupo[] | null>(null);
+  const [guardando, setGuardando] = useState(false);
+  const [errorOrden, setErrorOrden] = useState<string | null>(null);
+
+  async function guardarOrden(orden: MiGrupo[]) {
+    setGuardando(true);
+    const { error: fallo } = await supabase.rpc('ordenar_grupos', {
+      p_grupos: orden.map((grupo) => grupo.id),
+    });
+    setGuardando(false);
+    setErrorOrden(fallo && mensajeDeError(fallo));
+    if (!fallo) {
+      // Para no enseñar el orden anterior mientras llega el nuevo.
+      memoria.set('mis-grupos', orden);
+      setNuevoOrden(null);
+      recargar();
+      avisar('Orden guardado');
+    }
+  }
+
+  const estiloGrupo = StyleSheet.flatten([
+    styles.grupo,
+    { backgroundColor: theme.backgroundElement, borderColor: theme.border },
+  ]);
+
+  if (nuevoOrden) {
+    const mover = (desde: number, hasta: number) => {
+      const orden = [...nuevoOrden];
+      orden.splice(hasta, 0, ...orden.splice(desde, 1));
+      setNuevoOrden(orden);
+    };
+    return (
+      <Pantalla>
+        <ThemedText themeColor="textSecondary">
+          Mueve los grupos con las flechas. Este orden solo lo ves tú.
+        </ThemedText>
+        {nuevoOrden.map((grupo, i) => (
+          <View key={grupo.id} style={estiloGrupo}>
+            <DatosDelGrupo grupo={grupo} foto={fotos[rutaFoto('grupos', grupo.id)]} />
+            <View style={styles.flechas}>
+              <Boton
+                titulo={`Subir ${grupo.nombre}`}
+                icono="subir"
+                soloIcono
+                tipo="secundario"
+                disabled={i === 0}
+                onPress={() => mover(i, i - 1)}
+              />
+              <Boton
+                titulo={`Bajar ${grupo.nombre}`}
+                icono="bajar"
+                soloIcono
+                tipo="secundario"
+                disabled={i === nuevoOrden.length - 1}
+                onPress={() => mover(i, i + 1)}
+              />
+            </View>
+          </View>
+        ))}
+        <MensajeError>{errorOrden}</MensajeError>
+        <Boton
+          titulo="Guardar orden"
+          cargando={guardando}
+          onPress={() => guardarOrden(nuevoOrden)}
+        />
+        <Boton
+          titulo="Cancelar"
+          tipo="secundario"
+          disabled={guardando}
+          onPress={() => {
+            setErrorOrden(null);
+            setNuevoOrden(null);
+          }}
+        />
+      </Pantalla>
+    );
+  }
 
   return (
     <Pantalla>
@@ -46,25 +145,8 @@ export default function MisGruposScreen() {
       )}
       {grupos?.map((grupo) => (
         <Link key={grupo.id} href={{ pathname: '/grupos/ver', params: { id: grupo.id } }} asChild>
-          <Pressable
-            style={StyleSheet.flatten([
-              styles.grupo,
-              { backgroundColor: theme.backgroundElement, borderColor: theme.border },
-            ])}>
-            <Foto uri={fotos[rutaFoto('grupos', grupo.id)]} nombre={grupo.nombre} lado={52} />
-            <View style={styles.textos}>
-              <ThemedText type="heading" role="heading" aria-level={2} style={styles.nombre}>
-                {grupo.nombre}
-              </ThemedText>
-              <View style={styles.detalles}>
-                <ThemedText type="small" themeColor="textSecondary">
-                  {grupo.miembros_grupo[0].count} de {grupo.max_participantes} jugadores
-                </ThemedText>
-                {grupo.grupo_ediciones.some((edicion) => edicion.estado === 'activa') && (
-                  <Etiqueta tono="bien">En juego</Etiqueta>
-                )}
-              </View>
-            </View>
+          <Pressable style={estiloGrupo}>
+            <DatosDelGrupo grupo={grupo} foto={fotos[rutaFoto('grupos', grupo.id)]} />
             <Icono nombre="siguiente" lado={20} color="textSecondary" />
           </Pressable>
         </Link>
@@ -81,9 +163,40 @@ export default function MisGruposScreen() {
             onPress={() => router.push('/grupos/unirse')}
           />
         </View>
+        {grupos && grupos.length > 1 && (
+          <View style={styles.accion}>
+            <Boton
+              titulo="Ordenar mis grupos"
+              icono="ordenar"
+              tipo="secundario"
+              onPress={() => setNuevoOrden(grupos)}
+            />
+          </View>
+        )}
       </View>
       <PonerEnMovil sitio="grupos" />
     </Pantalla>
+  );
+}
+
+function DatosDelGrupo({ grupo, foto }: { grupo: MiGrupo; foto?: string }) {
+  return (
+    <>
+      <Foto uri={foto} nombre={grupo.nombre} lado={52} />
+      <View style={styles.textos}>
+        <ThemedText type="heading" role="heading" aria-level={2} style={styles.nombre}>
+          {grupo.nombre}
+        </ThemedText>
+        <View style={styles.detalles}>
+          <ThemedText type="small" themeColor="textSecondary">
+            {grupo.miembros_grupo[0].count} de {grupo.max_participantes} jugadores
+          </ThemedText>
+          {grupo.grupo_ediciones.some((edicion) => edicion.estado === 'activa') && (
+            <Etiqueta tono="bien">En juego</Etiqueta>
+          )}
+        </View>
+      </View>
+    </>
   );
 }
 
@@ -105,6 +218,7 @@ const styles = StyleSheet.create({
     columnGap: Spacing.two,
     rowGap: Spacing.one,
   },
+  flechas: { gap: Spacing.one },
   acciones: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.two },
   accion: { flexGrow: 1, flexBasis: 200 },
 });

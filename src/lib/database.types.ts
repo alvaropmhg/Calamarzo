@@ -283,18 +283,21 @@ export type Database = {
         Row: {
           fecha_union: string;
           grupo_id: string;
+          orden: number | null;
           rol: string;
           usuario_id: string;
         };
         Insert: {
           fecha_union?: string;
           grupo_id: string;
+          orden?: number | null;
           rol?: string;
           usuario_id: string;
         };
         Update: {
           fecha_union?: string;
           grupo_id?: string;
+          orden?: number | null;
           rol?: string;
           usuario_id?: string;
         };
@@ -583,6 +586,7 @@ export type Database = {
         }[];
       };
       eliminar_mi_cuenta: { Args: never; Returns: undefined };
+      ordenar_grupos: { Args: { p_grupos: string[] }; Returns: undefined };
       resolver_denuncia: { Args: { p_accion: string; p_id: number }; Returns: undefined };
       ayuda_equipos: {
         Args: { p_temporada_id: number };
