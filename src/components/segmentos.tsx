@@ -54,9 +54,10 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    gap: Spacing.one + Spacing.half,
+    gap: Spacing.one,
     minHeight: 48,
-    paddingHorizontal: Spacing.two + Spacing.half,
+    // Justo para que las cuatro del grupo quepan en los móviles más estrechos.
+    paddingHorizontal: Spacing.one + Spacing.half,
     borderBottomWidth: 3,
   },
 });

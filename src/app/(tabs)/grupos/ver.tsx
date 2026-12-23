@@ -1,7 +1,7 @@
 import { router, Stack, useLocalSearchParams } from 'expo-router';
 import type { Metadata } from 'expo-router/server';
 import { useCallback } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
 
 import { Cargando, Vacio } from '@/components/estado';
 import { Foto } from '@/components/foto';
@@ -32,11 +32,15 @@ const SECCIONES = [
   { id: 'grupo', titulo: 'Grupo', icono: 'grupos' },
 ] as const;
 
+/** Lo que ocupan en la cabecera el botón de volver, el de ajustes y sus márgenes. */
+const LADOS_CABECERA = 124;
+
 type Seccion = (typeof SECCIONES)[number]['id'];
 
 export default function GrupoScreen() {
   const { id = '', seccion } = useLocalSearchParams<{ id?: string; seccion?: string }>();
   const { sesion } = useSesion();
+  const { width: ancho } = useWindowDimensions();
   const pedir = useCallback(() => pedirGrupo(id), [id]);
   const { datos: grupos, error, recargar } = useConsulta(pedir, `grupo:${id}`);
   const grupo = grupos?.[0];
@@ -75,14 +79,14 @@ export default function GrupoScreen() {
         options={{
           title: grupo.nombre,
           headerTitle: () => (
-            <View style={styles.titulo}>
+            <View style={[styles.titulo, { maxWidth: ancho - LADOS_CABECERA }]}>
               <Foto uri={fotos[rutaGrupo]} nombre={grupo.nombre} />
               <ThemedText
                 type="heading"
                 role="heading"
                 aria-level={1}
                 themeColor="onInk"
-                numberOfLines={1}
+                numberOfLines={2}
                 style={styles.nombre}>
                 {grupo.nombre}
               </ThemedText>
@@ -121,8 +125,9 @@ export default function GrupoScreen() {
 
 const styles = StyleSheet.create({
   pagina: { flex: 1 },
-  titulo: { flexDirection: 'row', alignItems: 'center', gap: Spacing.two, maxWidth: 240 },
-  nombre: { flexShrink: 1 },
+  titulo: { flexDirection: 'row', alignItems: 'center', gap: Spacing.two },
+  // Con dos líneas cabe en la cabecera el nombre más largo en casi todos los móviles.
+  nombre: { flexShrink: 1, fontSize: 20, lineHeight: 22 },
   ajustes: {
     width: 44,
     height: 44,

@@ -53,16 +53,18 @@ export default function MisGruposScreen() {
             ])}>
             <Foto uri={fotos[rutaFoto('grupos', grupo.id)]} nombre={grupo.nombre} lado={52} />
             <View style={styles.textos}>
-              <ThemedText type="heading" role="heading" aria-level={2} numberOfLines={1}>
+              <ThemedText type="heading" role="heading" aria-level={2} style={styles.nombre}>
                 {grupo.nombre}
               </ThemedText>
-              <ThemedText type="small" themeColor="textSecondary">
-                {grupo.miembros_grupo[0].count} de {grupo.max_participantes} jugadores
-              </ThemedText>
+              <View style={styles.detalles}>
+                <ThemedText type="small" themeColor="textSecondary">
+                  {grupo.miembros_grupo[0].count} de {grupo.max_participantes} jugadores
+                </ThemedText>
+                {grupo.grupo_ediciones.some((edicion) => edicion.estado === 'activa') && (
+                  <Etiqueta tono="bien">En juego</Etiqueta>
+                )}
+              </View>
             </View>
-            {grupo.grupo_ediciones.some((edicion) => edicion.estado === 'activa') && (
-              <Etiqueta tono="bien">En juego</Etiqueta>
-            )}
             <Icono nombre="siguiente" lado={20} color="textSecondary" />
           </Pressable>
         </Link>
@@ -94,7 +96,15 @@ const styles = StyleSheet.create({
     borderRadius: Radio.grande,
     borderWidth: 1,
   },
-  textos: { flex: 1 },
+  textos: { flex: 1, gap: Spacing.one },
+  nombre: { lineHeight: 24 },
+  detalles: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    alignItems: 'center',
+    columnGap: Spacing.two,
+    rowGap: Spacing.one,
+  },
   acciones: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.two },
   accion: { flexGrow: 1, flexBasis: 200 },
 });

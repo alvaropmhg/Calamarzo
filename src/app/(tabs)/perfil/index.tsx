@@ -55,10 +55,14 @@ export default function PerfilScreen() {
         <View style={styles.persona}>
           <Foto uri={fotos[ruta]} nombre={perfil?.nick ?? ''} lado={72} />
           <View style={styles.nombre}>
-            <ThemedText type="subtitle" role="heading" aria-level={1} themeColor="onInk">
+            <ThemedText
+              type={(perfil?.nick.length ?? 0) > 12 ? 'heading' : 'subtitle'}
+              role="heading"
+              aria-level={1}
+              themeColor="onInk">
               {perfil?.nick ?? ' '}
             </ThemedText>
-            <ThemedText type="small" themeColor="onInkSecondary" numberOfLines={1}>
+            <ThemedText type="small" themeColor="onInkSecondary">
               {sesion?.user.email}
             </ThemedText>
           </View>
@@ -166,7 +170,7 @@ const styles = StyleSheet.create({
   datos: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.two },
   dato: {
     flexGrow: 1,
-    flexBasis: 150,
+    flexBasis: 130,
     padding: Spacing.three,
     borderRadius: Radio.grande,
     borderWidth: 1,

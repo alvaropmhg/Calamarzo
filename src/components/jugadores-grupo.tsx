@@ -158,5 +158,5 @@ export function JugadoresGrupo({ grupo, administro, fotos, onCambio }: Jugadores
 
 const styles = StyleSheet.create({
   fila: { flexDirection: 'row', alignItems: 'center', gap: Spacing.two },
-  nick: { flex: 1 },
+  nick: { flex: 1, minWidth: 0 },
 });

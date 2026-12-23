@@ -76,7 +76,7 @@ function EstadoParticipante({ participante }: { participante: Participante }) {
       if (plazoVuelta(participante)) {
         return <Etiqueta tono="oro">Puede volver</Etiqueta>;
       }
-      return <Etiqueta tono="mal">{`Fuera en la J${participante.eliminado_en}`}</Etiqueta>;
+      return <Etiqueta tono="mal">{`Fuera en J${participante.eliminado_en}`}</Etiqueta>;
   }
 }
 

@@ -64,19 +64,24 @@ export function SeccionClasificacion({ grupo, fotos }: SeccionClasificacionProps
                     {fila.nick}
                     {fila.usuario_id === sesion?.user.id && ' (tú)'}
                   </ThemedText>
-                  <ThemedText type="small" themeColor="textSecondary">
-                    Acierto: {porcentajeAcierto(fila.aciertos, fila.fallos)}
-                  </ThemedText>
-                  {fila.vidas !== null && fila.vidas > 0 && (
+                  <View style={styles.detalles}>
                     <ThemedText type="small" themeColor="textSecondary">
-                      Vidas gastadas: {fila.vidas_gastadas}
+                      Jugados: {fila.jugados}
                     </ThemedText>
-                  )}
+                    <ThemedText type="small" themeColor="textSecondary">
+                      Acierto: {porcentajeAcierto(fila.aciertos, fila.fallos)}
+                    </ThemedText>
+                    {fila.vidas !== null && fila.vidas > 0 && (
+                      <ThemedText type="small" themeColor="textSecondary">
+                        Vidas gastadas: {fila.vidas_gastadas}
+                      </ThemedText>
+                    )}
+                  </View>
                 </ConFoto>
                 <View style={styles.ganados}>
                   <ThemedText type="heading">{fila.ganados}</ThemedText>
                   <ThemedText type="small" themeColor="textSecondary">
-                    de {fila.jugados} ganados
+                    {fila.ganados === 1 ? 'ganado' : 'ganados'}
                   </ThemedText>
                 </View>
               </View>
@@ -92,13 +97,14 @@ export function SeccionClasificacion({ grupo, fotos }: SeccionClasificacionProps
 }
 
 const styles = StyleSheet.create({
-  fila: { flexDirection: 'row', alignItems: 'center', gap: Spacing.three - Spacing.one },
+  fila: { flexDirection: 'row', alignItems: 'center', gap: Spacing.two },
   puesto: {
-    width: 32,
-    height: 32,
+    width: 28,
+    height: 28,
     borderRadius: Radio.pequeno,
     alignItems: 'center',
     justifyContent: 'center',
   },
+  detalles: { flexDirection: 'row', flexWrap: 'wrap', columnGap: Spacing.three },
   ganados: { alignItems: 'flex-end' },
 });
