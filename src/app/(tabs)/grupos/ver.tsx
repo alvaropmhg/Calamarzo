@@ -38,6 +38,18 @@ const LADOS_CABECERA = 72;
 /** Lo que ocupa el botón de ajustes, que solo ve quien administra. */
 const ANCHO_AJUSTES = 52;
 
+/** Lo que ocupa cada letra del nombre en la cabecera, tirando a ancha. */
+const ANCHO_LETRA = 8.7;
+
+/** Lo que necesita un nombre para leerse entero en dos líneas. Si no lo tiene, las vidas bajan. */
+function anchoEnDosLineas(nombre: string) {
+  const palabras = nombre.split(' ');
+  const largos = palabras.map((_, i) =>
+    Math.max(palabras.slice(0, i).join(' ').length, palabras.slice(i).join(' ').length)
+  );
+  return Math.min(...largos) * ANCHO_LETRA;
+}
+
 type Seccion = (typeof SECCIONES)[number]['id'];
 
 export default function GrupoScreen() {
@@ -97,7 +109,7 @@ export default function GrupoScreen() {
                   aria-level={1}
                   themeColor="onInk"
                   numberOfLines={2}
-                  style={styles.nombre}>
+                  style={[styles.nombre, { flexBasis: anchoEnDosLineas(grupo.nombre) }]}>
                   {grupo.nombre}
                 </ThemedText>
                 {vidas && <Vidas vidas={vidas} enCabecera />}
@@ -139,13 +151,12 @@ const styles = StyleSheet.create({
   pagina: { flex: 1 },
   titulo: { flexDirection: 'row', alignItems: 'center', gap: Spacing.two },
   // Con dos líneas cabe en la cabecera el nombre más largo en casi todos los móviles.
-  nombre: { flexGrow: 1, flexShrink: 1, flexBasis: 200, fontSize: 20, lineHeight: 21 },
+  nombre: { flexGrow: 1, flexShrink: 1, fontSize: 20, lineHeight: 21 },
   nombreYVidas: {
     flex: 1,
     flexDirection: 'row',
     flexWrap: 'wrap',
     alignItems: 'center',
-    justifyContent: 'flex-end',
     columnGap: Spacing.two,
   },
   ajustes: {
