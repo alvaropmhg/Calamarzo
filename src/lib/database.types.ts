@@ -579,6 +579,20 @@ export type Database = {
         Returns: undefined;
       };
       probar_notificacion: { Args: { p_endpoint: string }; Returns: undefined };
+      mis_juegos: {
+        Args: never;
+        Returns: {
+          elegidos: number;
+          equipo: string | null;
+          equipo_id: number | null;
+          estado: string | null;
+          grupo_id: string;
+          jornada: number | null;
+          limite: string | null;
+          vivos: number;
+          vuelta: string | null;
+        }[];
+      };
       quien_ha_elegido: { Args: { p_edicion_id: string }; Returns: string[] };
       quitar_suscripcion: { Args: { p_endpoint: string }; Returns: undefined };
       aceptar_normas: { Args: never; Returns: undefined };
