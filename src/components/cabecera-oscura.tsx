@@ -34,7 +34,8 @@ const styles = StyleSheet.create({
     position: 'absolute',
     top: 0,
     bottom: 0,
-    right: -120,
+    // El balón queda en el margen, para que no tape el texto.
+    right: -168,
     width: 360,
     pointerEvents: 'none',
   },

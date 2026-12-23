@@ -43,6 +43,7 @@ export type Jugada = {
 export function repartir(edicion: Edicion, numero: number) {
   const siguen: Jugada[] = [];
   const caen: Jugada[] = [];
+  const pierdenVida: Jugada[] = [];
   const pendientes: Jugada[] = [];
   for (const participante of edicion.participantes) {
     if (participante.eliminado_en !== null && participante.eliminado_en < numero) {
@@ -54,15 +55,56 @@ export function repartir(edicion: Edicion, numero: number) {
         ? siguen
         : seleccion?.resultado === 'pendiente'
           ? pendientes
-          : caen;
+          : vidaPerdida(edicion, participante, numero)
+            ? pierdenVida
+            : caen;
     lista.push({ participante, seleccion });
   }
-  return { siguen, caen, pendientes };
+  return { siguen, caen, pierdenVida, pendientes };
 }
+
+export type VidaPerdida = {
+  /** Si ya ha vuelto a entrar o todavía está a tiempo de hacerlo. */
+  haVuelto: boolean;
+  /** Las que le quedan sin contar la que pierde en esta jornada. */
+  quedan: number;
+  total: number;
+};
+
+/** La vida que le cuesta una jornada fallada. null si no la falló o si quedó fuera del todo. */
+export function vidaPerdida(
+  { estado, vidas }: Edicion,
+  participante: Participante,
+  numero: number
+): VidaPerdida | null {
+  const haVuelto = participante.perdonadas.includes(numero);
+  const puedeVolver =
+    estado === 'activa' && participante.eliminado_en === numero && plazoVuelta(participante);
+  if (!haVuelto && !puedeVolver) {
+    return null;
+  }
+  const antes = participante.perdonadas.filter((perdonada) => perdonada < numero).length;
+  return { haVuelto, quedan: vidas - antes - 1, total: vidas };
+}
+
+export function textoVidaPerdida({ haVuelto, quedan }: VidaPerdida) {
+  const cuantas = quedan === 1 ? 'le queda 1 vida' : `le quedan ${quedan} vidas`;
+  if (haVuelto) {
+    return quedan === 0 ? 'No le quedan más vidas' : cuantas.replace('l', 'L');
+  }
+  return quedan === 0 ? 'Si vuelve, será su última vida' : `Si vuelve, ${cuantas}`;
+}
+
+const enLista = (frases: string[]) =>
+  frases.length > 1
+    ? `${frases.slice(0, -1).join(', ')} y ${frases[frases.length - 1]}`
+    : frases.join('');
+
+const conMayuscula = (frase: string) => frase.charAt(0).toUpperCase() + frase.slice(1);
 
 /** El titular de una jornada y una frase que lo explica. */
 export function textoResumen(
-  { siguen, caen, pendientes }: ReturnType<typeof repartir>,
+  { siguen, caen, pierdenVida, pendientes }: ReturnType<typeof repartir>,
   ganadores: string[]
 ) {
   if (ganadores.length > 0) {
@@ -74,23 +116,36 @@ export function textoResumen(
           : `Aquí terminó el juego. Ganan: ${ganadores.join(', ')}.`,
     };
   }
-  const quienSigue = siguen.length === 1 ? 'Sigue 1' : `Siguen ${siguen.length}`;
-  const quienCae = caen.length === 1 ? 'cae 1' : `caen ${caen.length}`;
+  const contar = (jugadas: Jugada[], uno: string, varios: string) =>
+    jugadas.length > 0 ? [jugadas.length === 1 ? uno : varios] : [];
+  const quienSigue = contar(siguen, 'sigue 1', `siguen ${siguen.length}`);
+  const quienFalla = [
+    ...contar(caen, 'cae 1', `caen ${caen.length}`),
+    ...contar(pierdenVida, '1 pierde una vida', `${pierdenVida.length} pierden una vida`),
+  ];
   if (pendientes.length > 0) {
+    const decididos = enLista([...quienSigue, ...quienFalla]);
     return {
       titulo:
         pendientes.length === 1 ? 'Falta 1 por decidir' : `Faltan ${pendientes.length} por decidir`,
-      texto: `De momento: ${quienSigue.toLowerCase()} y ${quienCae}.`,
+      texto: decididos ? `De momento: ${decididos}.` : 'Todavía no se sabe nada de nadie.',
     };
   }
-  if (caen.length === 0) {
-    return { titulo: 'No cae nadie', texto: `${quienSigue} en juego.` };
+  if (quienFalla.length === 0) {
+    return { titulo: 'No cae nadie', texto: `${conMayuscula(enLista(quienSigue))} en juego.` };
   }
   if (siguen.length === 0) {
-    return { titulo: 'Nadie supera la jornada', texto: `En total, ${quienCae}.` };
+    return { titulo: 'Nadie supera la jornada', texto: `En total, ${enLista(quienFalla)}.` };
+  }
+  // Con vidas, los tres datos no caben en el titular.
+  if (pierdenVida.length > 0) {
+    return {
+      titulo: conMayuscula(enLista(quienFalla)),
+      texto: `${conMayuscula(enLista(quienSigue))} sin fallar.`,
+    };
   }
   return {
-    titulo: `${quienSigue} y ${quienCae}`,
+    titulo: conMayuscula(enLista([...quienSigue, ...quienFalla])),
     texto: 'Estos son los equipos que eligió cada uno.',
   };
 }
@@ -99,6 +154,7 @@ export type EtiquetaJugada = { tono: 'bien' | 'mal' | 'oro'; texto: string };
 
 /** Lo que le pasó a una persona en una jornada, si no lo dice ya el grupo en el que sale. */
 export function etiquetaDe(
+  edicion: Edicion,
   { participante }: Jugada,
   numero: number,
   gana: boolean
@@ -106,13 +162,11 @@ export function etiquetaDe(
   if (gana) {
     return { tono: 'oro', texto: 'Ha ganado' };
   }
-  if (participante.perdonadas.includes(numero)) {
-    return { tono: 'bien', texto: 'Volvió con una vida' };
+  const vida = vidaPerdida(edicion, participante, numero);
+  if (vida) {
+    return vida.haVuelto
+      ? { tono: 'bien', texto: 'Ha vuelto' }
+      : { tono: 'oro', texto: 'Puede volver' };
   }
-  if (participante.eliminado_en !== numero) {
-    return null;
-  }
-  return plazoVuelta(participante)
-    ? { tono: 'oro', texto: 'Puede volver' }
-    : { tono: 'mal', texto: 'Fuera' };
+  return participante.eliminado_en === numero ? { tono: 'mal', texto: 'Fuera' } : null;
 }

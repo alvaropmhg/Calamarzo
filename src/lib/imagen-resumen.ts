@@ -1,7 +1,8 @@
+import { TRAZOS } from '@/components/icono';
 import { Colors, FuenteTitulo } from '@/constants/theme';
 import { BORDES, CAMISETA_NEUTRA, CAMISETAS, MANGAS, RAYAS, SILUETA } from '@/lib/camisetas';
 import { marcador, type Partido } from '@/lib/partidos';
-import type { EtiquetaJugada, Jugada } from '@/lib/resumen';
+import type { EtiquetaJugada, Jugada, VidaPerdida } from '@/lib/resumen';
 
 /** Todo lo que sale en la imagen del resumen. */
 export type DatosImagen = {
@@ -14,12 +15,17 @@ export type DatosImagen = {
 };
 
 type Tono = 'bien' | 'mal' | 'oro';
-type JugadaImagen = { jugada: Jugada; partido?: Partido; etiqueta: EtiquetaJugada | null };
+type JugadaImagen = {
+  jugada: Jugada;
+  partido?: Partido;
+  etiqueta: EtiquetaJugada | null;
+  vida: VidaPerdida | null;
+};
 
 const ANCHO = 1080;
 const ALTO_MINIMO = 1350;
 const MARGEN = 72;
-const ALTO_FILA = 96;
+const ALTO_FILA = 104;
 const ALTO_SECCION = 92;
 const ALTO_PIE = 150;
 /** Las que caben sin que la imagen sea más alta que un estado de WhatsApp. */
@@ -36,9 +42,9 @@ const TONOS: Record<Tono, { texto: string; fondo: string }> = {
 const titular = (lado: number) => `${lado}px ${FuenteTitulo}`;
 const normal = (lado: number, grosor = 400) => `${grosor} ${lado}px ${LETRA}`;
 
-/** Reparte las filas: tres como mínimo para cada sección y el resto para las primeras. */
+/** Reparte las filas: unas pocas para cada sección y el resto para las primeras. */
 function repartirFilas(cuantas: number[]) {
-  const filas = cuantas.map((n) => Math.min(n, 3));
+  const filas = cuantas.map((n) => Math.min(n, cuantas.length > 3 ? 2 : 3));
   let libres = MAX_FILAS - filas.reduce((suma, n) => suma + n, 0);
   return filas.map((n, i) => {
     const mas = Math.min(libres, cuantas[i] - n);
@@ -56,6 +62,21 @@ function recortar(c: CanvasRenderingContext2D, texto: string, ancho: number) {
     letras.pop();
   }
   return `${letras.join('').trimEnd()}…`;
+}
+
+/** Los nombres largos, con la letra más pequeña antes que cortados. */
+function escribirNombre(
+  c: CanvasRenderingContext2D,
+  nombre: string,
+  { x, y, ancho, lado }: { x: number; y: number; ancho: number; lado: number }
+) {
+  let actual = lado;
+  c.font = titular(actual);
+  while (c.measureText(nombre).width > ancho && actual > 30) {
+    actual -= 2;
+    c.font = titular(actual);
+  }
+  c.fillText(recortar(c, nombre, ancho), x, y);
 }
 
 /** Parte un texto en las líneas que hagan falta. */
@@ -132,6 +153,25 @@ function dibujarEtiqueta(c: CanvasRenderingContext2D, { tono, texto }: EtiquetaJ
   return ancho + 24;
 }
 
+/** Un corazón por vida del juego: llenos los que le quedan. */
+function dibujarVidas(c: CanvasRenderingContext2D, { quedan, total }: VidaPerdida, y: number) {
+  const corazon = new Path2D(TRAZOS.corazon);
+  for (let i = 0; i < total; i++) {
+    c.save();
+    c.translate(ANCHO - MARGEN - (total - i) * 38, y - 17);
+    c.scale(34 / 24, 34 / 24);
+    c.lineWidth = 2;
+    c.strokeStyle = i < quedan ? COLOR.error : COLOR.onInkSecondary;
+    c.fillStyle = COLOR.error;
+    if (i < quedan) {
+      c.fill(corazon);
+    }
+    c.stroke(corazon);
+    c.restore();
+  }
+  return total * 38 + 24;
+}
+
 /** El partido con el equipo elegido en claro, o solo el equipo si no se sabe el partido. */
 function trozosPartido({ jugada: { seleccion }, partido }: JugadaImagen) {
   if (!seleccion) {
@@ -150,17 +190,19 @@ function trozosPartido({ jugada: { seleccion }, partido }: JugadaImagen) {
 }
 
 function dibujarFila(c: CanvasRenderingContext2D, fila: JugadaImagen, y: number) {
-  const { jugada, etiqueta } = fila;
+  const { jugada, etiqueta, vida } = fila;
   const centro = y + ALTO_FILA / 2;
   if (jugada.seleccion) {
     dibujarCamiseta(c, jugada.seleccion.equipo_id, MARGEN, centro - 32, 64);
   }
   const x = MARGEN + 88;
-  const ocupado = etiqueta ? dibujarEtiqueta(c, etiqueta, centro) : 0;
+  const ocupado = Math.max(
+    etiqueta ? dibujarEtiqueta(c, etiqueta, vida ? centro - 23 : centro) : 0,
+    vida ? dibujarVidas(c, vida, centro + 26) : 0
+  );
   const ancho = ANCHO - MARGEN - ocupado - x;
-  c.font = titular(44);
   c.fillStyle = COLOR.onInk;
-  c.fillText(recortar(c, jugada.participante.usuarios.nick, ancho), x, centro - 4);
+  escribirNombre(c, jugada.participante.usuarios.nick, { x, y: centro - 4, ancho, lado: 44 });
 
   const trozos = trozosPartido(fila);
   let lado = 28;
@@ -229,14 +271,8 @@ export async function crearImagen(datos: DatosImagen): Promise<File> {
   c.font = titular(52);
   c.fillStyle = COLOR.primary;
   c.fillText('ÚLTIMA RONDA', MARGEN, 112);
-  // Los nombres largos, con la letra más pequeña antes que cortados.
-  let lado = 64;
-  do {
-    c.font = titular(lado);
-    lado -= 2;
-  } while (c.measureText(datos.grupo).width > anchoCabecera && lado >= 34);
   c.fillStyle = COLOR.onInk;
-  c.fillText(recortar(c, datos.grupo, anchoCabecera), MARGEN, 192);
+  escribirNombre(c, datos.grupo, { x: MARGEN, y: 192, ancho: anchoCabecera, lado: 64 });
   c.font = normal(34, 600);
   c.fillStyle = COLOR.onInkSecondary;
   c.fillText(`${datos.liga} · Jornada ${datos.jornada}`, MARGEN, 248);

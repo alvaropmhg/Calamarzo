@@ -27,9 +27,12 @@ import {
   pedirResumen,
   repartir,
   textoResumen,
+  textoVidaPerdida,
   ultimaJornada,
+  vidaPerdida,
   type EtiquetaJugada,
   type Jugada,
+  type VidaPerdida,
 } from '@/lib/resumen';
 import { useSesion } from '@/lib/sesion';
 
@@ -100,6 +103,7 @@ function Resumen({ edicion, jornada }: ResumenProps) {
   const secciones = [
     { titulo: 'Siguen', jugadas: reparto.siguen },
     { titulo: 'Por decidir', jugadas: reparto.pendientes },
+    { titulo: 'Pierden una vida', jugadas: reparto.pierdenVida },
     { titulo: 'Caen', jugadas: reparto.caen },
   ];
 
@@ -114,7 +118,8 @@ function Resumen({ edicion, jornada }: ResumenProps) {
       jugada,
       partido: partidoDe(jugada),
       // Lo que no diga ya el título de su sección.
-      etiqueta: gana(jugada) ? null : etiquetaDe(jugada, jornada.numero, false),
+      etiqueta: gana(jugada) ? null : etiquetaDe(edicion, jugada, jornada.numero, false),
+      vida: gana(jugada) ? null : vidaPerdida(edicion, jugada.participante, jornada.numero),
     }));
   const todas = secciones.flatMap(({ jugadas }) => jugadas);
   const sinGanar = (jugadas: Jugada[]) => jugadas.filter((jugada) => !gana(jugada));
@@ -131,6 +136,11 @@ function Resumen({ edicion, jornada }: ResumenProps) {
         jugadas: enImagen(todas.filter(gana)),
       },
       { titulo: 'Caen', tono: 'mal', jugadas: enImagen(sinGanar(reparto.caen)) },
+      {
+        titulo: reparto.pierdenVida.length === 1 ? 'Pierde una vida' : 'Pierden una vida',
+        tono: 'oro',
+        jugadas: enImagen(sinGanar(reparto.pierdenVida)),
+      },
       { titulo: 'Por decidir', tono: 'oro', jugadas: enImagen(reparto.pendientes) },
       { titulo: 'Siguen', tono: 'bien', jugadas: enImagen(sinGanar(reparto.siguen)) },
     ],
@@ -159,7 +169,10 @@ function Resumen({ edicion, jornada }: ResumenProps) {
                 <FilaJugada
                   key={jugada.participante.id}
                   jugada={jugada}
-                  etiqueta={etiquetaDe(jugada, jornada.numero, gana(jugada))}
+                  etiqueta={etiquetaDe(edicion, jugada, jornada.numero, gana(jugada))}
+                  vida={
+                    gana(jugada) ? null : vidaPerdida(edicion, jugada.participante, jornada.numero)
+                  }
                   partido={partidoDe(jugada)}
                   foto={fotos[rutaFoto('usuarios', jugada.participante.usuario_id)]}
                 />
@@ -174,11 +187,12 @@ function Resumen({ edicion, jornada }: ResumenProps) {
 type FilaJugadaProps = {
   jugada: Jugada;
   etiqueta: EtiquetaJugada | null;
+  vida: VidaPerdida | null;
   partido?: Partido;
   foto?: string;
 };
 
-function FilaJugada({ jugada, etiqueta, partido, foto }: FilaJugadaProps) {
+function FilaJugada({ jugada, etiqueta, vida, partido, foto }: FilaJugadaProps) {
   const { sesion } = useSesion();
   const { participante, seleccion } = jugada;
   const { nick } = participante.usuarios;
@@ -206,6 +220,11 @@ function FilaJugada({ jugada, etiqueta, partido, foto }: FilaJugadaProps) {
             {partido.estado === 'terminado'
               ? `${partido.local.nombre_corto} ${marcador(partido)} ${partido.visitante.nombre_corto}`
               : `${partido.local.nombre_corto} - ${partido.visitante.nombre_corto} · ${marcador(partido)}`}
+          </ThemedText>
+        )}
+        {vida && (
+          <ThemedText type="small" themeColor="gold">
+            {textoVidaPerdida(vida)}
           </ThemedText>
         )}
       </ConFoto>

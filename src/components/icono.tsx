@@ -5,7 +5,7 @@ import type { ThemeColor } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 
 /** Dibujos de línea de 24 × 24. */
-const TRAZOS = {
+export const TRAZOS = {
   grupos:
     'M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7Z M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6 M16 4.3a3.5 3.5 0 0 1 0 6.4 M18 14.4c2.1.8 3.5 2.8 3.5 5.6',
   calendario:
