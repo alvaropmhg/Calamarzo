@@ -176,8 +176,7 @@ export default function MisGruposScreen() {
       {grupos?.map((grupo) => (
         <Link key={grupo.id} href={{ pathname: '/grupos/ver', params: { id: grupo.id } }} asChild>
           <Pressable style={estiloGrupo}>
-            <DatosDelGrupo grupo={grupo} foto={fotos[rutaFoto('grupos', grupo.id)]} conJuego />
-            <Icono nombre="siguiente" lado={20} color="textSecondary" />
+            <DatosDelGrupo grupo={grupo} foto={fotos[rutaFoto('grupos', grupo.id)]} enLista />
           </Pressable>
         </Link>
       ))}
@@ -210,10 +209,10 @@ export default function MisGruposScreen() {
   );
 }
 
-type DatosDelGrupoProps = { grupo: MiGrupo; foto?: string; conJuego?: boolean };
+type DatosDelGrupoProps = { grupo: MiGrupo; foto?: string; enLista?: boolean };
 
-function DatosDelGrupo({ grupo, foto, conJuego }: DatosDelGrupoProps) {
-  const vidas = conJuego ? misVidas(grupo.grupo_ediciones) : null;
+function DatosDelGrupo({ grupo, foto, enLista }: DatosDelGrupoProps) {
+  const vidas = enLista ? misVidas(grupo.grupo_ediciones) : null;
   return (
     <>
       <Foto uri={foto} nombre={grupo.nombre} lado={52} />
@@ -224,15 +223,21 @@ function DatosDelGrupo({ grupo, foto, conJuego }: DatosDelGrupoProps) {
           </ThemedText>
           {vidas && <Vidas vidas={vidas} />}
         </View>
-        <View style={styles.detalles}>
-          <ThemedText type="small" themeColor="textSecondary">
-            {grupo.miembros_grupo[0].count} de {grupo.max_participantes} jugadores
-          </ThemedText>
-          {grupo.grupo_ediciones.some((edicion) => edicion.estado === 'activa') && (
-            <Etiqueta tono="bien">En juego</Etiqueta>
-          )}
+        {/* La flecha va debajo de las vidas, para que nunca se toquen. */}
+        <View style={styles.debajo}>
+          <View style={styles.textos}>
+            <View style={styles.detalles}>
+              <ThemedText type="small" themeColor="textSecondary">
+                {grupo.miembros_grupo[0].count} de {grupo.max_participantes} jugadores
+              </ThemedText>
+              {grupo.grupo_ediciones.some((edicion) => edicion.estado === 'activa') && (
+                <Etiqueta tono="bien">En juego</Etiqueta>
+              )}
+            </View>
+            {enLista && grupo.juego && <EstadoEnGrupo juego={grupo.juego} />}
+          </View>
+          {enLista && <Icono nombre="siguiente" lado={20} color="textSecondary" />}
         </View>
-        {conJuego && grupo.juego && <EstadoEnGrupo juego={grupo.juego} />}
       </View>
     </>
   );
@@ -248,14 +253,17 @@ const styles = StyleSheet.create({
     borderWidth: 1,
   },
   textos: { flex: 1, gap: Spacing.one },
-  nombre: { flexShrink: 1, lineHeight: 24 },
+  // Las vidas quedan a la derecha del todo; si al nombre no le queda este ancho, bajan de línea.
+  nombre: { flexGrow: 1, flexShrink: 1, flexBasis: 120, lineHeight: 24 },
   nombreYVidas: {
     flexDirection: 'row',
     flexWrap: 'wrap',
     alignItems: 'center',
+    justifyContent: 'flex-end',
     columnGap: Spacing.two,
     rowGap: Spacing.half,
   },
+  debajo: { flexDirection: 'row', alignItems: 'center', gap: Spacing.three },
   detalles: {
     flexDirection: 'row',
     flexWrap: 'wrap',

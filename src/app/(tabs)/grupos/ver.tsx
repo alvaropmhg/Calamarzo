@@ -1,6 +1,6 @@
 import { router, Stack, useLocalSearchParams } from 'expo-router';
 import type { Metadata } from 'expo-router/server';
-import { useCallback } from 'react';
+import { useCallback, useState } from 'react';
 import { Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
 
 import { Cargando, Vacio } from '@/components/estado';
@@ -33,15 +33,19 @@ const SECCIONES = [
   { id: 'grupo', titulo: 'Grupo', icono: 'grupos' },
 ] as const;
 
-/** Lo que ocupan en la cabecera el botón de volver, el de ajustes y sus márgenes. */
-const LADOS_CABECERA = 124;
+/** Lo que ocupan en la cabecera el botón de volver y los márgenes. */
+const LADOS_CABECERA = 72;
+/** Lo que ocupa el botón de ajustes, que solo ve quien administra. */
+const ANCHO_AJUSTES = 52;
 
 type Seccion = (typeof SECCIONES)[number]['id'];
 
 export default function GrupoScreen() {
   const { id = '', seccion } = useLocalSearchParams<{ id?: string; seccion?: string }>();
   const { sesion } = useSesion();
-  const { width: ancho } = useWindowDimensions();
+  const { width: anchoVentana } = useWindowDimensions();
+  // Con el menú a la izquierda, la página es más estrecha que la ventana.
+  const [anchoPagina, setAnchoPagina] = useState<number | null>(null);
   const usuarioId = sesion?.user.id ?? '';
   const pedir = useCallback(() => pedirGrupo(id, usuarioId), [id, usuarioId]);
   const { datos: grupos, error, recargar } = useConsulta(pedir, `grupo:${id}`);
@@ -72,17 +76,19 @@ export default function GrupoScreen() {
   const administro = grupo.miembros_grupo.some(
     (miembro) => miembro.usuario_id === sesion?.user.id && miembro.rol === 'admin'
   );
+  const anchoTitulo =
+    (anchoPagina ?? anchoVentana) - LADOS_CABECERA - (administro ? ANCHO_AJUSTES : 0);
   const vidas = misVidas(grupo.grupo_ediciones);
   // La sección va en la dirección, para no perderla al recargar la página.
   const actual: Seccion = SECCIONES.find((s) => s.id === seccion)?.id ?? 'juego';
 
   return (
-    <View style={styles.pagina}>
+    <View style={styles.pagina} onLayout={(e) => setAnchoPagina(e.nativeEvent.layout.width)}>
       <Stack.Screen
         options={{
           title: grupo.nombre,
           headerTitle: () => (
-            <View style={[styles.titulo, { maxWidth: ancho - LADOS_CABECERA }]}>
+            <View style={[styles.titulo, { width: anchoTitulo }]}>
               <Foto uri={fotos[rutaGrupo]} nombre={grupo.nombre} />
               <View style={styles.nombreYVidas}>
                 <ThemedText
@@ -133,12 +139,13 @@ const styles = StyleSheet.create({
   pagina: { flex: 1 },
   titulo: { flexDirection: 'row', alignItems: 'center', gap: Spacing.two },
   // Con dos líneas cabe en la cabecera el nombre más largo en casi todos los móviles.
-  nombre: { flexShrink: 1, fontSize: 20, lineHeight: 21 },
+  nombre: { flexGrow: 1, flexShrink: 1, flexBasis: 200, fontSize: 20, lineHeight: 21 },
   nombreYVidas: {
-    flexShrink: 1,
+    flex: 1,
     flexDirection: 'row',
     flexWrap: 'wrap',
     alignItems: 'center',
+    justifyContent: 'flex-end',
     columnGap: Spacing.two,
   },
   ajustes: {
