@@ -12,6 +12,8 @@ const MENSAJES: Record<string, string> = {
   otp_expired: 'El código no es correcto o ha caducado.',
   weak_password: 'Elige una contraseña más difícil de adivinar.',
   same_password: 'La contraseña nueva debe ser distinta de la actual.',
+  captcha_failed:
+    'No hemos podido comprobar que no eres un robot. Recarga la página y prueba otra vez.',
   over_email_send_rate_limit: 'Hemos enviado demasiados emails. Prueba dentro de un rato.',
   over_request_rate_limit: 'Demasiados intentos. Prueba dentro de un rato.',
 };

@@ -56,7 +56,7 @@ const APARTADOS = [
     titulo: 'Con qué servicios trabajamos',
     puntos: [
       'Supabase guarda la base de datos, las cuentas, las fotos y las copias de seguridad. Nuestros servidores están en París.',
-      'Cloudflare publica la web.',
+      'Cloudflare publica la web y comprueba que no eres un robot al crear la cuenta, entrar o pedir un código. Para eso analiza datos técnicos de tu navegador y tu conexión.',
       'Las notificaciones llegan a través del servicio de tu navegador: Apple, Google, Mozilla o Microsoft. Van cifradas, así que no pueden leer su texto.',
       'Google (Gmail) envía los emails con códigos y recibe los que nos escribes.',
     ],

@@ -1,3 +1,4 @@
+import { pedirCaptcha } from '@/lib/captcha';
 import { mensajeDeError } from '@/lib/errores';
 import { quitarFotos, rutaFoto } from '@/lib/fotos';
 import { supabase } from '@/lib/supabase';
@@ -7,7 +8,11 @@ import { supabase } from '@/lib/supabase';
  * Entrar otra vez comprueba la contraseña, y vale también para quien no había entrado.
  */
 export async function eliminarCuenta(email: string, password: string) {
-  const { data, error } = await supabase.auth.signInWithPassword({ email, password });
+  const { data, error } = await supabase.auth.signInWithPassword({
+    email,
+    password,
+    options: { captchaToken: await pedirCaptcha() },
+  });
   if (error) {
     return mensajeDeError(error);
   }

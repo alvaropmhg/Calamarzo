@@ -9,6 +9,7 @@ import { CampoCodigo } from '@/components/campo-codigo';
 import { MensajeError } from '@/components/mensaje-error';
 import { Pantalla } from '@/components/pantalla';
 import { ThemedText } from '@/components/themed-text';
+import { pedirCaptcha } from '@/lib/captcha';
 import { revisarContrasena } from '@/lib/contrasena';
 import { mensajeDeError } from '@/lib/errores';
 import { supabase } from '@/lib/supabase';
@@ -29,7 +30,8 @@ export default function RecuperarScreen() {
   const [error, setError] = useState<string | null>(null);
   const [enviando, setEnviando] = useState(false);
 
-  const pedirCodigo = () => supabase.auth.resetPasswordForEmail(email.trim());
+  const pedirCodigo = async () =>
+    supabase.auth.resetPasswordForEmail(email.trim(), { captchaToken: await pedirCaptcha() });
 
   /** Hace la petición y devuelve si ha ido bien. */
   async function enviar(
