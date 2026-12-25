@@ -11,6 +11,7 @@ import { Elecciones } from '@/components/elecciones';
 import { ElegirEquipo } from '@/components/elegir-equipo';
 import { Cargando, Vacio } from '@/components/estado';
 import { Etiqueta } from '@/components/etiqueta';
+import { GuiaRapida } from '@/components/guia-rapida';
 import { Icono } from '@/components/icono';
 import { MensajeError } from '@/components/mensaje-error';
 import { Pantalla } from '@/components/pantalla';
@@ -24,6 +25,7 @@ import { mensajeDeError } from '@/lib/errores';
 import { fechaYHora, tiempoQueQueda } from '@/lib/fechas';
 import { rutaFoto } from '@/lib/fotos';
 import { textoVidas, type Grupo } from '@/lib/grupos';
+import { guiaVista, recordarGuiaVista } from '@/lib/guia';
 import { pedirJuego, plazoVuelta, type Edicion, type Participante } from '@/lib/juego';
 import { useSesion } from '@/lib/sesion';
 import { supabase } from '@/lib/supabase';
@@ -121,6 +123,8 @@ type SeccionJuegoProps = {
 export function SeccionJuego({ grupo, administro, fotos, onCambio }: SeccionJuegoProps) {
   const grupoId = grupo.id;
   const { sesion } = useSesion();
+  const usuarioId = sesion?.user.id ?? '';
+  const [conGuia, setConGuia] = useState(() => !guiaVista(usuarioId));
   const pedir = useCallback(() => pedirJuego(grupoId), [grupoId]);
   const { datos, error, recargar } = useConsulta(pedir, `juego:${grupoId}`);
 
@@ -137,9 +141,23 @@ export function SeccionJuego({ grupo, administro, fotos, onCambio }: SeccionJueg
     <EmpezarJuego grupo={grupo} otro={edicion !== null} onEmpezado={recargarTodo} />
   );
 
+  const yo = edicion?.participantes.find((p) => p.usuario_id === usuarioId);
+  // Solo para quien puede jugar y todavía no ha elegido nunca en este grupo.
+  const guia = conGuia && !yo?.selecciones.length && (!activa || yo?.estado === 'vivo') && (
+    <GuiaRapida
+      grupo={grupo}
+      primeraVez
+      onCerrar={() => {
+        recordarGuiaVista(usuarioId);
+        setConGuia(false);
+      }}
+    />
+  );
+
   if (!edicion) {
     return (
       <Pantalla>
+        {guia}
         <MensajeError>{error}</MensajeError>
         {empezar || (
           <Vacio
@@ -151,7 +169,6 @@ export function SeccionJuego({ grupo, administro, fotos, onCambio }: SeccionJueg
     );
   }
 
-  const yo = edicion.participantes.find((p) => p.usuario_id === sesion?.user.id);
   const heCaido = yo?.estado === 'eliminado';
   const misVidas = yo ? edicion.vidas - yo.perdonadas.length : 0;
   const plazo = activa && yo?.estado === 'eliminado' ? plazoVuelta(yo) : null;
@@ -202,6 +219,7 @@ export function SeccionJuego({ grupo, administro, fotos, onCambio }: SeccionJueg
           )}
         </Cabezal>
       }>
+      {guia}
       <MensajeError>{error}</MensajeError>
       {hayResumen && (
         <Boton

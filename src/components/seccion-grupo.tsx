@@ -6,6 +6,7 @@ import { useAviso } from '@/components/aviso';
 import { Boton } from '@/components/boton';
 import { Confirmar } from '@/components/confirmar';
 import { Denunciar } from '@/components/denunciar';
+import { GuiaRapida } from '@/components/guia-rapida';
 import { JugadoresGrupo } from '@/components/jugadores-grupo';
 import { MensajeError } from '@/components/mensaje-error';
 import { Pantalla } from '@/components/pantalla';
@@ -30,6 +31,7 @@ type SeccionGrupoProps = {
 export function SeccionGrupo({ grupo, administro, fotos, onCambio }: SeccionGrupoProps) {
   const { sesion } = useSesion();
   const avisar = useAviso();
+  const [viendoGuia, setViendoGuia] = useState(false);
   const [confirmando, setConfirmando] = useState(false);
   const [denunciando, setDenunciando] = useState(false);
   const [saliendo, setSaliendo] = useState(false);
@@ -125,6 +127,13 @@ export function SeccionGrupo({ grupo, administro, fotos, onCambio }: SeccionGrup
         )}
       </Tarjeta>
       <JugadoresGrupo grupo={grupo} administro={administro} fotos={fotos} onCambio={onCambio} />
+      <Boton
+        titulo="Cómo se juega"
+        icono="calamar"
+        tipo="secundario"
+        onPress={() => setViendoGuia(true)}
+      />
+      {viendoGuia && <GuiaRapida grupo={grupo} onCerrar={() => setViendoGuia(false)} />}
       <MensajeError>{error}</MensajeError>
       {!administro && (
         <Boton
