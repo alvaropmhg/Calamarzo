@@ -1,6 +1,7 @@
 import type { ColorValue } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 
+import { CALAMAR } from '@/components/vidas';
 import type { ThemeColor } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 
@@ -29,6 +30,7 @@ export const TRAZOS = {
   copiar: 'M9 9h11v11H9Z M15 9V4H4v11h5',
   campana: 'M6 16V10.5a6 6 0 0 1 12 0V16l1.5 2h-15Z M10 21h4',
   reloj: 'M12 20.5a8.5 8.5 0 1 0 0-17 8.5 8.5 0 0 0 0 17Z M12 7.5V12l3 2',
+  calamar: `${CALAMAR.cuerpo} ${CALAMAR.patas}`,
   corazon: 'M12 20s-8-4.8-8-10.4A4.4 4.4 0 0 1 12 7a4.4 4.4 0 0 1 8 2.6C20 15.2 12 20 12 20Z',
   cerrar: 'M6 6l12 12 M18 6L6 18',
   medalla: 'M12 14.5a5.5 5.5 0 1 0 0-11 5.5 5.5 0 0 0 0 11Z M8.5 13.5L7 21l5-2.5L17 21l-1.5-7.5',

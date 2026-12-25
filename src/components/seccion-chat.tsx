@@ -1,6 +1,6 @@
 import { useFocusEffect } from 'expo-router';
 import { useHeaderHeight } from 'expo-router/react-navigation';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { Fragment, useCallback, useEffect, useRef, useState } from 'react';
 import {
   KeyboardAvoidingView,
   ScrollView,
@@ -18,12 +18,15 @@ import { MensajeChat } from '@/components/mensaje-chat';
 import { MensajeError } from '@/components/mensaje-error';
 import { NormasChat } from '@/components/normas-chat';
 import { Pantalla } from '@/components/pantalla';
+import { ThemedText } from '@/components/themed-text';
 import { MaxContentWidth, Radio, Spacing } from '@/constants/theme';
+import { useAhora } from '@/hooks/use-ahora';
 import { useConsulta } from '@/hooks/use-consulta';
 import { useFotos } from '@/hooks/use-fotos';
 import { useTheme } from '@/hooks/use-theme';
 import { escucharChat, MAX_TEXTO, pedirChat, type Mensaje } from '@/lib/chat';
 import { mensajeDeError } from '@/lib/errores';
+import { diaCercano } from '@/lib/fechas';
 import { rutaFoto } from '@/lib/fotos';
 import { pedirPerfil } from '@/lib/perfil';
 import { useSesion } from '@/lib/sesion';
@@ -41,6 +44,7 @@ export function SeccionChat({ grupoId, administro }: SeccionChatProps) {
   const { sesion } = useSesion();
   const usuarioId = sesion?.user.id ?? '';
   const theme = useTheme();
+  const ahora = useAhora();
   const altoCabecera = useHeaderHeight();
   const lista = useRef<ScrollViewInstance>(null);
   const [cuantos, setCuantos] = useState(TANDA);
@@ -129,36 +133,44 @@ export function SeccionChat({ grupoId, administro }: SeccionChatProps) {
               texto="Escribe el primero. Solo lo verá la gente del grupo."
             />
           )}
-          {mensajes.map((mensaje) => {
+          {mensajes.map((mensaje, i) => {
+            const fecha = diaCercano(mensaje.created_at, ahora);
+            const cambiaElDia = i === 0 || diaCercano(mensajes[i - 1].created_at, ahora) !== fecha;
             const esMio = mensaje.usuario_id === usuarioId;
             return (
-              <MensajeChat
-                key={mensaje.id}
-                mensaje={mensaje}
-                esMio={esMio}
-                foto={fotos[rutaFoto('usuarios', mensaje.usuario_id)]}
-                onBorrar={esMio || administro ? () => borrar(mensaje.id) : undefined}
-                onDenunciar={
-                  esMio
-                    ? undefined
-                    : () =>
-                        setDenunciado({
-                          grupoId,
-                          mensajeId: mensaje.id,
-                          usuarioId: mensaje.usuario_id,
-                          nombre: nombrePara(mensaje),
-                        })
-                }
-                onBloquear={
-                  esMio
-                    ? undefined
-                    : () =>
-                        setABloquear({
-                          usuarioId: mensaje.usuario_id,
-                          nombre: nombrePara(mensaje),
-                        })
-                }
-              />
+              <Fragment key={mensaje.id}>
+                {cambiaElDia && (
+                  <ThemedText type="smallBold" themeColor="textSecondary" style={styles.dia}>
+                    {fecha}
+                  </ThemedText>
+                )}
+                <MensajeChat
+                  mensaje={mensaje}
+                  esMio={esMio}
+                  foto={fotos[rutaFoto('usuarios', mensaje.usuario_id)]}
+                  onBorrar={esMio || administro ? () => borrar(mensaje.id) : undefined}
+                  onDenunciar={
+                    esMio
+                      ? undefined
+                      : () =>
+                          setDenunciado({
+                            grupoId,
+                            mensajeId: mensaje.id,
+                            usuarioId: mensaje.usuario_id,
+                            nombre: nombrePara(mensaje),
+                          })
+                  }
+                  onBloquear={
+                    esMio
+                      ? undefined
+                      : () =>
+                          setABloquear({
+                            usuarioId: mensaje.usuario_id,
+                            nombre: nombrePara(mensaje),
+                          })
+                  }
+                />
+              </Fragment>
             );
           })}
         </View>
@@ -223,6 +235,7 @@ const styles = StyleSheet.create({
   lista: { flex: 1 },
   contenido: { flexGrow: 1, alignItems: 'center', padding: Spacing.three },
   columna: { width: '100%', maxWidth: MaxContentWidth, gap: Spacing.two },
+  dia: { textAlign: 'center', paddingVertical: Spacing.one },
   pie: {
     alignItems: 'center',
     borderTopWidth: 1,

@@ -36,3 +36,14 @@ export function marcador({
       return hora_confirmada ? hora(fecha) : '–';
   }
 }
+
+/** Los equipos con los que voy en una jornada, en todos mis grupos. */
+export const pedirMisEquipos = (jornadaId: number, usuarioId: string) =>
+  supabase
+    .from('selecciones')
+    .select(
+      `equipo_id, jornadas(numero),
+      participantes!inner(eliminado_en, grupo_ediciones(grupos(nombre)))`
+    )
+    .eq('jornada_id', jornadaId)
+    .eq('participantes.usuario_id', usuarioId);

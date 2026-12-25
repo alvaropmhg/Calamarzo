@@ -11,10 +11,13 @@ import { Pantalla } from '@/components/pantalla';
 import { SelectorJornada } from '@/components/selector-jornada';
 import { Tarjeta } from '@/components/tarjeta';
 import { ThemedText } from '@/components/themed-text';
-import { Spacing } from '@/constants/theme';
+import { Radio, Spacing } from '@/constants/theme';
 import { useConsulta } from '@/hooks/use-consulta';
+import { useTheme } from '@/hooks/use-theme';
 import { dia } from '@/lib/fechas';
-import { marcador, pedirPartidos, type Partido } from '@/lib/partidos';
+import { marcador, pedirMisEquipos, pedirPartidos, type Partido } from '@/lib/partidos';
+import { enLista } from '@/lib/textos';
+import { useSesion } from '@/lib/sesion';
 import { supabase } from '@/lib/supabase';
 
 export function generateMetadata(): Metadata {
@@ -105,8 +108,29 @@ function porDias(partidos: Partido[]) {
 }
 
 function Partidos({ jornadaId }: { jornadaId: number }) {
+  const theme = useTheme();
   const pedir = useCallback(() => pedirPartidos(jornadaId), [jornadaId]);
   const { datos: partidos, error } = useConsulta(pedir, `partidos:${jornadaId}`);
+  const { sesion } = useSesion();
+  const usuarioId = sesion?.user.id ?? '';
+  const pedirMios = useCallback(
+    () => pedirMisEquipos(jornadaId, usuarioId),
+    [jornadaId, usuarioId]
+  );
+  // Si falla, el calendario se ve igual, sin marcar nada.
+  const { datos: mios } = useConsulta(pedirMios, `mis-equipos:${jornadaId}`);
+
+  /** En qué grupos voy con un equipo. No cuenta lo que elegí para después de caer. */
+  const gruposCon = (equipoId: number) => [
+    ...new Set(
+      mios
+        ?.filter(
+          ({ equipo_id, jornadas, participantes: { eliminado_en } }) =>
+            equipo_id === equipoId && (eliminado_en === null || eliminado_en >= jornadas.numero)
+        )
+        .map(({ participantes }) => participantes.grupo_ediciones.grupos.nombre)
+    ),
+  ];
 
   return (
     <>
@@ -114,20 +138,40 @@ function Partidos({ jornadaId }: { jornadaId: number }) {
       {!partidos && !error && <Cargando />}
       {porDias(partidos ?? []).map(({ titulo, partidos: delDia }) => (
         <Tarjeta key={titulo} titulo={titulo}>
-          {delDia.map((partido) => (
-            <View key={partido.id} style={styles.partido}>
-              <ThemedText style={styles.local}>{partido.local.nombre_corto}</ThemedText>
-              <Camiseta equipoId={partido.local.id} />
-              <ThemedText
-                type={partido.estado === 'terminado' ? 'heading' : 'smallBold'}
-                themeColor={partido.estado === 'terminado' ? 'text' : 'textSecondary'}
-                style={styles.marcador}>
-                {marcador(partido)}
-              </ThemedText>
-              <Camiseta equipoId={partido.visitante.id} />
-              <ThemedText style={styles.visitante}>{partido.visitante.nombre_corto}</ThemedText>
-            </View>
-          ))}
+          {delDia.map((partido) => {
+            const elegidos = [partido.local, partido.visitante]
+              .map((equipo) => ({ ...equipo, grupos: gruposCon(equipo.id) }))
+              .filter(({ grupos }) => grupos.length > 0);
+            return (
+              <View
+                key={partido.id}
+                style={
+                  elegidos.length > 0 && [styles.elegido, { backgroundColor: theme.primarySoft }]
+                }>
+                <View style={styles.partido}>
+                  <ThemedText style={styles.local}>{partido.local.nombre_corto}</ThemedText>
+                  <Camiseta equipoId={partido.local.id} />
+                  <ThemedText
+                    type={partido.estado === 'terminado' ? 'heading' : 'smallBold'}
+                    themeColor={partido.estado === 'terminado' ? 'text' : 'textSecondary'}
+                    style={styles.marcador}>
+                    {marcador(partido)}
+                  </ThemedText>
+                  <Camiseta equipoId={partido.visitante.id} />
+                  <ThemedText style={styles.visitante}>{partido.visitante.nombre_corto}</ThemedText>
+                </View>
+                {elegidos.map(({ id, nombre_corto, grupos }) => (
+                  <ThemedText key={id} type="small" themeColor="accent" style={styles.miEquipo}>
+                    {partido.estado === 'terminado' ? 'Ibas' : 'Vas'} con{' '}
+                    <ThemedText type="smallBold" themeColor="accent">
+                      {nombre_corto}
+                    </ThemedText>{' '}
+                    en {enLista(grupos)}
+                  </ThemedText>
+                ))}
+              </View>
+            );
+          })}
         </Tarjeta>
       ))}
     </>
@@ -135,6 +179,9 @@ function Partidos({ jornadaId }: { jornadaId: number }) {
 }
 
 const styles = StyleSheet.create({
+  // Hasta el borde de la tarjeta, para que los partidos sigan alineados.
+  elegido: { marginHorizontal: -Spacing.two, padding: Spacing.two, borderRadius: Radio.medio },
+  miEquipo: { textAlign: 'center' },
   partido: { flexDirection: 'row', alignItems: 'center', gap: Spacing.one + Spacing.half },
   local: { flex: 1, textAlign: 'right' },
   marcador: { width: 68, textAlign: 'center' },

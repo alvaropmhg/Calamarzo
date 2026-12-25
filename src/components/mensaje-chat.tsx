@@ -2,11 +2,12 @@ import { useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { Foto } from '@/components/foto';
+import { Icono } from '@/components/icono';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
 import { Radio, Spacing } from '@/constants/theme';
 import type { Mensaje } from '@/lib/chat';
-import { fechaCorta } from '@/lib/fechas';
+import { hora } from '@/lib/fechas';
 
 type MensajeChatProps = {
   mensaje: Mensaje;
@@ -28,8 +29,7 @@ export function MensajeChat({
   onBloquear,
 }: MensajeChatProps) {
   const [confirmando, setConfirmando] = useState(false);
-  // En los mensajes de otras personas, las opciones salen al pulsar «Más».
-  const [abierto, setAbierto] = useState(esMio);
+  const [abierto, setAbierto] = useState(false);
   // Quien sale del grupo deja de verse, aunque sus mensajes sigan aquí.
   const nick = (mensaje.usuarios as Mensaje['usuarios'] | null)?.nick ?? 'Ya no está en el grupo';
 
@@ -41,13 +41,20 @@ export function MensajeChat({
         <ThemedText selectable>{mensaje.texto}</ThemedText>
         <View style={styles.pie}>
           <ThemedText type="small" themeColor="textSecondary">
-            {fechaCorta(mensaje.created_at)}
+            {hora(mensaje.created_at)}
           </ThemedText>
-          {!abierto && (
-            <Pressable role="button" hitSlop={Spacing.two} onPress={() => setAbierto(true)}>
-              <ThemedText type="small" themeColor="textSecondary">
-                Más
-              </ThemedText>
+          {(onBorrar || onDenunciar || onBloquear) && (
+            <Pressable
+              role="button"
+              aria-label={esMio ? 'Opciones de tu mensaje' : `Opciones del mensaje de ${nick}`}
+              aria-expanded={abierto}
+              hitSlop={Spacing.three}
+              onPress={() => {
+                setAbierto(!abierto);
+                setConfirmando(false);
+              }}
+              style={styles.menu}>
+              <Icono nombre="menu" lado={18} color="textSecondary" />
             </Pressable>
           )}
           {abierto && onBorrar && (
@@ -102,5 +109,6 @@ const styles = StyleSheet.create({
     borderRadius: Radio.medio,
     gap: Spacing.half,
   },
-  pie: { flexDirection: 'row', flexWrap: 'wrap', columnGap: Spacing.three },
+  menu: { width: 24, height: 24, alignItems: 'center', justifyContent: 'center' },
+  pie: { flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', columnGap: Spacing.three },
 });

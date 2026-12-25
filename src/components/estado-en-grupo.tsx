@@ -5,7 +5,8 @@ import { Camiseta } from '@/components/camiseta';
 import { Icono } from '@/components/icono';
 import { ThemedText } from '@/components/themed-text';
 import { Spacing } from '@/constants/theme';
-import { fechaCorta } from '@/lib/fechas';
+import { useAhora } from '@/hooks/use-ahora';
+import { tiempoQueQueda } from '@/lib/fechas';
 import type { MiJuego } from '@/lib/juego';
 
 /** Si está esperando a que elija equipo o a que vuelva a entrar. */
@@ -14,6 +15,7 @@ export const meToca = ({ estado, equipo, limite, vuelta }: MiJuego) =>
 
 /** Lo que me toca hacer en el juego de un grupo, para verlo sin abrirlo. */
 export function EstadoEnGrupo({ juego }: { juego: MiJuego }) {
+  const ahora = useAhora();
   const { estado, equipo, equipo_id: equipoId, limite, vivos, elegidos, vuelta } = juego;
 
   if (vuelta) {
@@ -22,7 +24,7 @@ export function EstadoEnGrupo({ juego }: { juego: MiJuego }) {
         <ThemedText type="smallBold" themeColor="gold">
           Puedes volver a entrar
         </ThemedText>
-        <Detalle>Hasta el {fechaCorta(vuelta)}</Detalle>
+        <Detalle>{tiempoQueQueda(vuelta, ahora)}</Detalle>
       </Fila>
     );
   }
@@ -47,7 +49,7 @@ export function EstadoEnGrupo({ juego }: { juego: MiJuego }) {
       <ThemedText type="smallBold" themeColor="gold">
         Te falta elegir
       </ThemedText>
-      <Detalle>Hasta el {fechaCorta(limite)}</Detalle>
+      <Detalle>{tiempoQueQueda(limite, ahora)}</Detalle>
       <Detalle>{cuantos}</Detalle>
     </Fila>
   );

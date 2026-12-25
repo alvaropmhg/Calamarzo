@@ -14,6 +14,25 @@ export const CALAMAR = {
   ojos: 'M9.9 10.6h.01 M14.1 10.6h.01',
 };
 
+type CalamarProps = { color: string; /** Sin ojos sale vacío. */ ojos?: string; lado?: number };
+
+/** Un calamar pequeño. Decorativo: el texto que lo acompaña dice qué es. */
+export function Calamar({ color, ojos, lado = 18 }: CalamarProps) {
+  return (
+    <Svg aria-hidden width={lado} height={lado} viewBox="0 0 24 24" fill="none">
+      <Path d={CALAMAR.patas} stroke={color} strokeWidth={2} strokeLinecap="round" />
+      <Path
+        d={CALAMAR.cuerpo}
+        fill={ojos ? color : 'none'}
+        stroke={color}
+        strokeWidth={ojos ? 0.8 : 1.6}
+        strokeLinejoin="round"
+      />
+      {ojos && <Path d={CALAMAR.ojos} stroke={ojos} strokeWidth={2.8} strokeLinecap="round" />}
+    </Svg>
+  );
+}
+
 type VidasProps = {
   vidas: MisVidas;
   /** En la cabecera, que es oscura también en el modo claro. */
@@ -31,22 +50,7 @@ export function Vidas({ vidas: { quedan, total }, enCabecera = false }: VidasPro
       style={styles.vidas}>
       {Array.from({ length: total }, (_, i) => {
         const queda = i < quedan;
-        const color = queda ? lleno : vacio;
-        return (
-          <Svg key={i} aria-hidden width={18} height={18} viewBox="0 0 24 24" fill="none">
-            <Path d={CALAMAR.patas} stroke={color} strokeWidth={2} strokeLinecap="round" />
-            <Path
-              d={CALAMAR.cuerpo}
-              fill={queda ? color : 'none'}
-              stroke={color}
-              strokeWidth={queda ? 0.8 : 1.6}
-              strokeLinejoin="round"
-            />
-            {queda && (
-              <Path d={CALAMAR.ojos} stroke={ojos} strokeWidth={2.8} strokeLinecap="round" />
-            )}
-          </Svg>
-        );
+        return <Calamar key={i} color={queda ? lleno : vacio} ojos={queda ? ojos : undefined} />;
       })}
     </View>
   );

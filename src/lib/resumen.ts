@@ -1,5 +1,6 @@
 import { pedirJuego, plazoVuelta, type Edicion, type Participante } from '@/lib/juego';
 import { supabase } from '@/lib/supabase';
+import { enLista } from '@/lib/textos';
 
 /** El último juego de un grupo y sus jornadas con el plazo cerrado, de la primera a la última. */
 export async function pedirResumen(grupoId: string) {
@@ -95,11 +96,6 @@ export function textoVidaPerdida({ haVuelto, quedan }: VidaPerdida) {
   return quedan === 0 ? 'Si vuelve, será su última vida' : `Si vuelve, ${cuantas}`;
 }
 
-const enLista = (frases: string[]) =>
-  frases.length > 1
-    ? `${frases.slice(0, -1).join(', ')} y ${frases[frases.length - 1]}`
-    : frases.join('');
-
 const conMayuscula = (frase: string) => frase.charAt(0).toUpperCase() + frase.slice(1);
 
 /** El titular de una jornada y una frase que lo explica. */
@@ -148,6 +144,37 @@ export function textoResumen(
     titulo: conMayuscula(enLista([...quienSigue, ...quienFalla])),
     texto: 'Estos son los equipos que eligió cada uno.',
   };
+}
+
+/** Lo que me pasó en una jornada. null si ya estaba fuera o no juego. */
+export function miResultado(edicion: Edicion, numero: number, usuarioId: string | undefined) {
+  const reparto = repartir(edicion, numero);
+  const mia = (jugadas: Jugada[]) =>
+    jugadas.find(({ participante }) => participante.usuario_id === usuarioId);
+  const esFinal = edicion.estado === 'terminada' && numero === ultimaJornada(edicion);
+  const todas = Object.values(reparto).flat();
+  const jugada = mia(todas);
+  if (!jugada) {
+    return null;
+  }
+  const { participante } = jugada;
+  if (esFinal && participante.estado === 'ganador') {
+    return { jugada, titulo: '¡Has ganado!', cae: false };
+  }
+  if (mia(reparto.siguen)) {
+    // En una jornada antigua, puede que haya caído después.
+    const sigue = participante.estado === 'vivo';
+    return { jugada, titulo: sigue ? 'Sigues' : 'Superaste la jornada', cae: false };
+  }
+  if (mia(reparto.pendientes)) {
+    return { jugada, titulo: 'Aún no se sabe', cae: false };
+  }
+  const vida = vidaPerdida(edicion, participante, numero);
+  if (vida) {
+    const titulo = vida.haVuelto ? 'Perdiste una vida' : 'Has caído, pero puedes volver';
+    return { jugada, titulo, cae: !vida.haVuelto };
+  }
+  return { jugada, titulo: 'Has caído', cae: true };
 }
 
 export type EtiquetaJugada = { tono: 'bien' | 'mal' | 'oro'; texto: string };

@@ -27,6 +27,20 @@ export function dia(fecha: string) {
   return texto[0].toUpperCase() + texto.slice(1);
 }
 
+/** "Hoy", "Ayer" o el día entero. */
+export function diaCercano(fecha: string, ahora: number) {
+  const ayer = new Date(ahora);
+  ayer.setDate(ayer.getDate() - 1);
+  switch (new Date(fecha).toDateString()) {
+    case new Date(ahora).toDateString():
+      return 'Hoy';
+    case ayer.toDateString():
+      return 'Ayer';
+    default:
+      return dia(fecha);
+  }
+}
+
 /** Por ejemplo: "14:00". */
 export const hora = (fecha: string) =>
   new Date(fecha).toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' });
