@@ -45,6 +45,8 @@ export function JugadoresGrupo({ grupo, administro, fotos, onCambio }: Jugadores
     recargar,
   } = useConsulta(pedir, `expulsados:${grupo.id}`);
   const [elegido, setElegido] = useState<Grupo['miembros_grupo'][number] | null>(null);
+  // De quién se ven las opciones.
+  const [abierto, setAbierto] = useState<string | null>(null);
   const [denunciado, setDenunciado] = useState<Denunciado | null>(null);
   const [enviando, setEnviando] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -85,37 +87,57 @@ export function JugadoresGrupo({ grupo, administro, fotos, onCambio }: Jugadores
           const { nick } = miembro.usuarios;
           const soyYo = miembro.usuario_id === sesion?.user.id;
           return (
-            <View key={miembro.usuario_id} style={styles.fila}>
-              <ConFoto uri={fotos[rutaFoto('usuarios', miembro.usuario_id)]} nombre={nick}>
-                <ThemedText>
-                  {nick}
-                  {soyYo && ' (tú)'}
-                </ThemedText>
-              </ConFoto>
-              {miembro.rol === 'admin' && <Etiqueta>Administra</Etiqueta>}
-              {!soyYo && (
-                <Boton
-                  titulo={`Denunciar a ${nick}`}
-                  icono="bandera"
-                  soloIcono
-                  tipo="secundario"
-                  onPress={() =>
-                    setDenunciado({
-                      grupoId: grupo.id,
-                      usuarioId: miembro.usuario_id,
-                      nombre: nick,
-                    })
-                  }
-                />
-              )}
-              {administro && !soyYo && (
-                <Boton
-                  titulo={`Echar a ${nick}`}
-                  icono="cerrar"
-                  soloIcono
-                  tipo="secundario"
-                  onPress={() => setElegido(miembro)}
-                />
+            <View key={miembro.usuario_id} style={styles.miembro}>
+              <View style={styles.fila}>
+                <ConFoto uri={fotos[rutaFoto('usuarios', miembro.usuario_id)]} nombre={nick}>
+                  <ThemedText>
+                    {nick}
+                    {soyYo && ' (tú)'}
+                  </ThemedText>
+                </ConFoto>
+                {miembro.rol === 'admin' && <Etiqueta>Administra</Etiqueta>}
+                {!soyYo && (
+                  <Boton
+                    titulo={`Opciones de ${nick}`}
+                    icono="menu"
+                    soloIcono
+                    tipo="secundario"
+                    aria-expanded={abierto === miembro.usuario_id}
+                    onPress={() =>
+                      setAbierto(abierto === miembro.usuario_id ? null : miembro.usuario_id)
+                    }
+                  />
+                )}
+              </View>
+              {abierto === miembro.usuario_id && (
+                <View style={styles.opciones}>
+                  <View style={styles.opcion}>
+                    <Boton
+                      titulo="Denunciar"
+                      aria-label={`Denunciar a ${nick}`}
+                      icono="bandera"
+                      tipo="secundario"
+                      onPress={() =>
+                        setDenunciado({
+                          grupoId: grupo.id,
+                          usuarioId: miembro.usuario_id,
+                          nombre: nick,
+                        })
+                      }
+                    />
+                  </View>
+                  {administro && (
+                    <View style={styles.opcion}>
+                      <Boton
+                        titulo="Echar del grupo"
+                        aria-label={`Echar a ${nick}`}
+                        icono="cerrar"
+                        tipo="peligro"
+                        onPress={() => setElegido(miembro)}
+                      />
+                    </View>
+                  )}
+                </View>
               )}
             </View>
           );
@@ -158,5 +180,8 @@ export function JugadoresGrupo({ grupo, administro, fotos, onCambio }: Jugadores
 
 const styles = StyleSheet.create({
   fila: { flexDirection: 'row', alignItems: 'center', gap: Spacing.two },
+  miembro: { gap: Spacing.two },
+  opciones: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.two },
+  opcion: { flexGrow: 1 },
   nick: { flex: 1, minWidth: 0 },
 });

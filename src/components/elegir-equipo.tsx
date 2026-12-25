@@ -3,7 +3,6 @@ import { StyleSheet, View } from 'react-native';
 
 import { useAviso } from '@/components/aviso';
 import { BotonEquipo } from '@/components/boton-equipo';
-import { Camiseta } from '@/components/camiseta';
 import { MensajeError } from '@/components/mensaje-error';
 import { Tarjeta } from '@/components/tarjeta';
 import { ThemedText } from '@/components/themed-text';
@@ -21,6 +20,8 @@ type ElegirEquipoProps = {
   yo: Participante;
   /** Le quedan vidas para volver si falla. */
   conVidas: boolean;
+  /** Con qué resultado se sigue. */
+  reglas: string;
   onElegido: () => void;
 };
 
@@ -30,6 +31,7 @@ export function ElegirEquipo({
   jornada,
   yo,
   conVidas,
+  reglas,
   onElegido,
 }: ElegirEquipoProps) {
   const avisar = useAviso();
@@ -61,25 +63,15 @@ export function ElegirEquipo({
   }
 
   return (
-    <Tarjeta titulo={`Jornada ${jornada.numero}: elige tu equipo`}>
-      {jornada.limite && (
-        <ThemedText>
-          Tienes hasta el {fechaYHora(jornada.limite)}. Puedes cambiar hasta entonces.
-        </ThemedText>
-      )}
+    <Tarjeta
+      titulo={`Jornada ${jornada.numero}: ${elegido ? 'cambia si quieres' : 'elige tu equipo'}`}>
+      <ThemedText>{reglas}</ThemedText>
       {jornada.partidos.some((partido) => !partido.hora_confirmada) && (
         <ThemedText themeColor="textSecondary">
           La liga aún no ha confirmado todos los horarios, así que la hora límite puede adelantarse.
         </ThemedText>
       )}
-      {elegido ? (
-        <View style={styles.elegido}>
-          <Camiseta equipoId={elegido.equipo_id} lado={40} />
-          <ThemedText type="heading" style={styles.nombreElegido}>
-            Has elegido: {elegido.equipos.nombre_corto}
-          </ThemedText>
-        </View>
-      ) : (
+      {!elegido && (
         <ThemedText themeColor="error" style={styles.falta}>
           Todavía no has elegido. Si no lo haces a tiempo,{' '}
           {conVidas ? 'caerás y tendrás que gastar una vida para volver.' : 'quedarás fuera.'}
@@ -92,7 +84,8 @@ export function ElegirEquipo({
         </ThemedText>
       ) : (
         <ThemedText type="small" themeColor="textSecondary">
-          Posición y últimos cinco partidos: G ganado, E empatado, P perdido. El último, a la derecha.
+          Posición y últimos cinco partidos: G ganado, E empatado, P perdido. El último, a la
+          derecha.
         </ThemedText>
       )}
       {jornada.partidos.map((partido) => (
@@ -132,8 +125,6 @@ export function ElegirEquipo({
 }
 
 const styles = StyleSheet.create({
-  elegido: { flexDirection: 'row', alignItems: 'center', gap: Spacing.two },
-  nombreElegido: { flex: 1 },
   falta: { fontWeight: 600 },
   partido: { gap: Spacing.one },
   equipos: { flexDirection: 'row', gap: Spacing.two },

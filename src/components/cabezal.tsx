@@ -4,6 +4,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Path } from 'react-native-svg';
 
 import { Cesped } from '@/components/campo-de-juego';
+import { Camiseta } from '@/components/camiseta';
 import { Superficie, type Fondo } from '@/components/superficie';
 import { TarjetaRoja } from '@/components/tarjeta-arbitro';
 import { ThemedText } from '@/components/themed-text';
@@ -20,6 +21,8 @@ type CabezalProps = PropsWithChildren<{
   fondo?: Fondo;
   /** Un calamar entero, uno caído o nada. */
   dibujo?: 'calamar' | 'caido' | null;
+  /** La camiseta de un equipo en el centro del campo, en lugar del dibujo. */
+  camiseta?: number;
   /** Una foto delante del título. */
   foto?: ReactNode;
   /** Más pequeño, para nombres largos. */
@@ -36,7 +39,8 @@ export function Cabezal({
   sobre,
   nivel = 1,
   fondo = 'campo',
-  dibujo = 'calamar',
+  camiseta,
+  dibujo = camiseta === undefined ? 'calamar' : null,
   foto,
   tituloLargo,
   estrecho,
@@ -53,7 +57,7 @@ export function Cabezal({
         <View aria-hidden style={styles.lineas}>
           <View style={[styles.centro, estrecho && styles.estrecho, styles.campo]}>
             {/* El centro del campo, con el calamar en el punto de saque. */}
-            {dibujo && (
+            {(dibujo || camiseta !== undefined) && (
               <>
                 <View style={styles.circulo} />
                 <View style={styles.medio} />
@@ -94,6 +98,11 @@ export function Cabezal({
             />
           )}
           {dibujo === 'caido' && <Caido />}
+          {camiseta !== undefined && (
+            <View aria-hidden style={styles.camiseta}>
+              <Camiseta equipoId={camiseta} lado={100} />
+            </View>
+          )}
         </View>
       </Superficie>
     </>
@@ -177,6 +186,12 @@ const styles = StyleSheet.create({
   },
   // El mismo calamar, con 3 puntos más por cada lado para el contorno.
   contorno: { width: 118, height: 119, margin: -3, marginTop: Spacing.three - 3 },
+  camiseta: {
+    width: 112,
+    alignItems: 'center',
+    alignSelf: 'flex-end',
+    marginBottom: Spacing.three,
+  },
   caido: { width: 112, height: 112, alignSelf: 'flex-end', marginBottom: Spacing.three },
   roja: { position: 'absolute', right: -6, top: -6, zIndex: 1 },
 });

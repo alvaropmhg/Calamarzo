@@ -18,9 +18,10 @@ import { Tarjeta } from '@/components/tarjeta';
 import { ThemedText } from '@/components/themed-text';
 import { Vidas } from '@/components/vidas';
 import { Spacing } from '@/constants/theme';
+import { useAhora } from '@/hooks/use-ahora';
 import { useConsulta } from '@/hooks/use-consulta';
 import { mensajeDeError } from '@/lib/errores';
-import { fechaYHora } from '@/lib/fechas';
+import { fechaYHora, tiempoQueQueda } from '@/lib/fechas';
 import { rutaFoto } from '@/lib/fotos';
 import { textoVidas, type Grupo } from '@/lib/grupos';
 import { pedirJuego, plazoVuelta, type Edicion, type Participante } from '@/lib/juego';
@@ -60,12 +61,30 @@ function textoEstado(edicion: Edicion, yo: Participante | undefined) {
   if (yo.estado === 'eliminado') {
     return { titulo: 'Has quedado fuera', texto: `Caíste en la jornada ${yo.eliminado_en}.` };
   }
-  return {
-    titulo: 'Sigues en juego',
-    texto: edicion.permite_empate
-      ? 'Sigues si tu equipo gana o empata. No puedes repetir equipo.'
-      : 'Sigues solo si tu equipo gana. No puedes repetir equipo.',
-  };
+  return { titulo: 'Sigues en juego', texto: textoReglas(edicion) };
+}
+
+const textoReglas = (edicion: Edicion) =>
+  edicion.permite_empate
+    ? 'Sigues si tu equipo gana o empata. No puedes repetir equipo.'
+    : 'Sigues solo si tu equipo gana. No puedes repetir equipo.';
+
+/** Si todavía puede jugar: sigue o está a tiempo de volver. */
+const puedeSeguir = (participante: Participante) =>
+  participante.estado === 'vivo' ||
+  (participante.estado === 'eliminado' && plazoVuelta(participante) !== null);
+
+/** Hasta cuándo se puede elegir, con lo que falta. */
+function Plazo({ limite, elegido }: { limite: string; elegido: boolean }) {
+  const ahora = useAhora();
+  return (
+    <>
+      <ThemedText type="smallBold">{tiempoQueQueda(limite, ahora)}</ThemedText>
+      <ThemedText type="small" themeColor="textSecondary">
+        {elegido ? 'Puedes cambiar hasta el' : 'Tienes hasta el'} {fechaYHora(limite)}.
+      </ThemedText>
+    </>
+  );
 }
 
 function EstadoParticipante({ participante }: { participante: Participante }) {
@@ -135,13 +154,22 @@ export function SeccionJuego({ grupo, administro, fotos, onCambio }: SeccionJueg
   }
 
   const yo = edicion.participantes.find((p) => p.usuario_id === sesion?.user.id);
-  const { titulo, texto } = textoEstado(edicion, yo);
   const heCaido = yo?.estado === 'eliminado';
   const misVidas = yo ? edicion.vidas - yo.perdonadas.length : 0;
   const plazo = activa && yo?.estado === 'eliminado' ? plazoVuelta(yo) : null;
   // La primera jornada ya ha cerrado si la próxima es otra o no queda ninguna.
   const hayResumen = jornada?.numero !== edicion.inicio.numero;
   const vivos = edicion.participantes.filter((p) => p.estado === 'vivo').length;
+
+  // Con una jornada abierta, la cabecera dice lo que toca hacer.
+  const meToca = activa && yo?.estado === 'vivo' && jornada !== null;
+  const miEquipo = meToca && yo.selecciones.find((s) => s.jornada_id === jornada.id);
+  const { titulo, texto } = meToca
+    ? {
+        titulo: miEquipo ? `Vas con ${miEquipo.equipos.nombre_corto}` : 'Te falta elegir',
+        texto: null,
+      }
+    : textoEstado(edicion, yo);
 
   // Quién ha elegido solo importa mientras hay una jornada abierta.
   const eligiendo = activa && jornada && elegidos;
@@ -162,11 +190,16 @@ export function SeccionJuego({ grupo, administro, fotos, onCambio }: SeccionJueg
           tituloLargo={titulo.length > 20}
           nivel={2}
           fondo={heCaido ? 'oscura' : 'campo'}
-          dibujo={heCaido ? 'caido' : 'calamar'}>
-          <ThemedText themeColor="textSecondary">{texto}</ThemedText>
-          {activa && yo && edicion.vidas > 0 && (
+          {...(miEquipo
+            ? { camiseta: miEquipo.equipo_id }
+            : { dibujo: heCaido ? 'caido' : 'calamar' })}>
+          {texto && <ThemedText themeColor="textSecondary">{texto}</ThemedText>}
+          {meToca && jornada.limite && (
+            <Plazo limite={jornada.limite} elegido={Boolean(miEquipo)} />
+          )}
+          {activa && yo && puedeSeguir(yo) && edicion.vidas > 0 && (
             <ThemedText type="smallBold">
-              Te quedan {misVidas} de {textoVidas(edicion.vidas)}
+              {misVidas === 1 ? 'Te queda' : 'Te quedan'} {misVidas} de {textoVidas(edicion.vidas)}
             </ThemedText>
           )}
         </Cabezal>
@@ -196,6 +229,7 @@ export function SeccionJuego({ grupo, administro, fotos, onCambio }: SeccionJueg
           jornada={jornada}
           yo={yo}
           conVidas={misVidas > 0}
+          reglas={textoReglas(edicion)}
           onElegido={recargar}
         />
       )}
@@ -221,7 +255,7 @@ export function SeccionJuego({ grupo, administro, fotos, onCambio }: SeccionJueg
               {eligiendo && participante.estado === 'vivo' && (
                 <HaElegido si={elegidos.includes(participante.id)} />
               )}
-              {edicion.vidas > 0 && (
+              {edicion.vidas > 0 && puedeSeguir(participante) && (
                 <Vidas
                   vidas={{
                     quedan: edicion.vidas - participante.perdonadas.length,

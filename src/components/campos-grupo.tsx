@@ -4,16 +4,31 @@ import type { DatosGrupo } from '@/lib/grupos';
 
 type CamposGrupoProps = { datos: DatosGrupo; onCambio: (datos: DatosGrupo) => void };
 
-/** Campos para crear un grupo o cambiar sus ajustes. */
-export function CamposGrupo({ datos, onCambio }: CamposGrupoProps) {
+/** Campos para cambiar los ajustes de un grupo. */
+export function CamposGrupo(props: CamposGrupoProps) {
   return (
     <>
-      <Campo
-        etiqueta="Nombre"
-        value={datos.nombre}
-        onChangeText={(nombre) => onCambio({ ...datos, nombre })}
-        maxLength={50}
-      />
+      <CampoNombre {...props} />
+      <CamposOpcionales {...props} />
+    </>
+  );
+}
+
+export function CampoNombre({ datos, onCambio }: CamposGrupoProps) {
+  return (
+    <Campo
+      etiqueta="Nombre"
+      value={datos.nombre}
+      onChangeText={(nombre) => onCambio({ ...datos, nombre })}
+      maxLength={50}
+    />
+  );
+}
+
+/** Lo que ya tiene un valor que sirve a casi todos los grupos. */
+export function CamposOpcionales({ datos, onCambio }: CamposGrupoProps) {
+  return (
+    <>
       <Campo
         etiqueta="Descripción (opcional)"
         value={datos.descripcion}

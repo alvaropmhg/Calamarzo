@@ -4,7 +4,7 @@ import { useState } from 'react';
 
 import { useAviso } from '@/components/aviso';
 import { Boton } from '@/components/boton';
-import { CamposGrupo } from '@/components/campos-grupo';
+import { CampoNombre, CamposOpcionales } from '@/components/campos-grupo';
 import { CamposJuego } from '@/components/campos-juego';
 import { ElegirFoto } from '@/components/elegir-foto';
 import { MensajeError } from '@/components/mensaje-error';
@@ -30,6 +30,7 @@ export default function NuevoGrupoScreen() {
     liga: 'PD',
     vidas: 1,
   });
+  const [masOpciones, setMasOpciones] = useState(false);
   const [foto, setFoto] = useState<CambioFoto>(null);
   // El grupo ya creado, si su foto no se ha podido guardar.
   const [creado, setCreado] = useState<string | null>(null);
@@ -40,6 +41,8 @@ export default function NuevoGrupoScreen() {
     const problema = revisarGrupo(datos);
     setError(problema);
     if (problema) {
+      // Lo que falla puede estar plegado.
+      setMasOpciones(masOpciones || datos.nombre.trim().length >= 3);
       return;
     }
     setEnviando(true);
@@ -113,13 +116,29 @@ export default function NuevoGrupoScreen() {
 
   return (
     <Pantalla estrecha>
-      <Tarjeta titulo="Foto del grupo (opcional)">{elegirFoto}</Tarjeta>
-      <Tarjeta titulo="El grupo">
-        <CamposGrupo datos={datos} onCambio={setDatos} />
-      </Tarjeta>
-      <Tarjeta titulo="El juego">
+      <Tarjeta>
+        <CampoNombre datos={datos} onCambio={setDatos} />
         <CamposJuego datos={datos} onCambio={setDatos} />
       </Tarjeta>
+      <Boton
+        titulo="Más opciones"
+        icono={masOpciones ? 'subir' : 'bajar'}
+        tipo="secundario"
+        aria-expanded={masOpciones}
+        onPress={() => setMasOpciones(!masOpciones)}
+      />
+      {masOpciones ? (
+        <Tarjeta>
+          <ThemedText type="smallBold">Foto del grupo (opcional)</ThemedText>
+          {elegirFoto}
+          <CamposOpcionales datos={datos} onCambio={setDatos} />
+        </Tarjeta>
+      ) : (
+        <ThemedText type="small" themeColor="textSecondary">
+          Foto, descripción, máximo de jugadores y grupo público. Puedes cambiarlo después en los
+          ajustes del grupo.
+        </ThemedText>
+      )}
       <MensajeError>{error}</MensajeError>
       <Boton titulo={enviando ? 'Creando…' : 'Crear grupo'} cargando={enviando} onPress={crear} />
     </Pantalla>

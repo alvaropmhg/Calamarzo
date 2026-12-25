@@ -45,7 +45,10 @@ export function BotonEquipo({
       ]}>
       <Camiseta equipoId={equipo.id} lado={28} />
       <View style={styles.textos}>
-        <ThemedText type="smallBold" themeColor={elegido ? 'onPrimary' : 'text'} style={styles.nombre}>
+        <ThemedText
+          type="smallBold"
+          themeColor={elegido ? 'onPrimary' : 'text'}
+          style={styles.nombre}>
           {titulo}
         </ThemedText>
         {ayuda && <AyudaEquipo ayuda={ayuda} elegido={elegido} />}
