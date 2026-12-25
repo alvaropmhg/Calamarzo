@@ -16,6 +16,7 @@ import { MensajeError } from '@/components/mensaje-error';
 import { Pantalla } from '@/components/pantalla';
 import { Tarjeta } from '@/components/tarjeta';
 import { ThemedText } from '@/components/themed-text';
+import { Vidas } from '@/components/vidas';
 import { Spacing } from '@/constants/theme';
 import { useConsulta } from '@/hooks/use-consulta';
 import { mensajeDeError } from '@/lib/errores';
@@ -221,19 +222,26 @@ export function SeccionJuego({ grupo, administro, fotos, onCambio }: SeccionJueg
                 <HaElegido si={elegidos.includes(participante.id)} />
               )}
               {edicion.vidas > 0 && (
-                <ThemedText type="small" themeColor="textSecondary">
-                  Vidas gastadas: {participante.perdonadas.length} de {edicion.vidas}
-                </ThemedText>
+                <Vidas
+                  vidas={{
+                    quedan: edicion.vidas - participante.perdonadas.length,
+                    total: edicion.vidas,
+                  }}
+                />
               )}
               {participante.selecciones.length > 0 && (
                 <View style={styles.selecciones}>
                   {[...participante.selecciones]
                     .sort((a, b) => a.jornadas.numero - b.jornadas.numero)
                     .map((s) => (
-                      <View key={s.jornada_id} style={styles.seleccion}>
+                      <View
+                        key={s.jornada_id}
+                        role="img"
+                        aria-label={`Jornada ${s.jornadas.numero}: ${s.equipos.nombre_corto}, ${s.resultado}`}
+                        style={styles.seleccion}>
                         <Camiseta equipoId={s.equipo_id} lado={20} />
                         <ThemedText type="small" themeColor="textSecondary">
-                          J{s.jornadas.numero} {s.equipos.nombre_corto} {MARCAS[s.resultado]}
+                          {MARCAS[s.resultado]}
                         </ThemedText>
                       </View>
                     ))}
@@ -342,6 +350,6 @@ function EmpezarJuego({ grupo, otro, onEmpezado }: EmpezarJuegoProps) {
 const styles = StyleSheet.create({
   nick: { fontWeight: 700 },
   jugador: { flexDirection: 'row', alignItems: 'center', gap: Spacing.two },
-  selecciones: { flexDirection: 'row', flexWrap: 'wrap', columnGap: Spacing.three },
+  selecciones: { flexDirection: 'row', flexWrap: 'wrap', columnGap: Spacing.two },
   seleccion: { flexDirection: 'row', alignItems: 'center', gap: Spacing.one },
 });

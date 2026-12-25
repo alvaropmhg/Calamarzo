@@ -2,8 +2,7 @@ import { useCallback, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { useAviso } from '@/components/aviso';
-import { AyudaEquipo, textoAyuda } from '@/components/ayuda-equipo';
-import { Boton } from '@/components/boton';
+import { BotonEquipo } from '@/components/boton-equipo';
 import { Camiseta } from '@/components/camiseta';
 import { MensajeError } from '@/components/mensaje-error';
 import { Tarjeta } from '@/components/tarjeta';
@@ -93,8 +92,7 @@ export function ElegirEquipo({
         </ThemedText>
       ) : (
         <ThemedText type="small" themeColor="textSecondary">
-          Debajo de cada equipo ves su posición en la liga y sus últimos cinco partidos: G ganado, E
-          empatado y P perdido. El más reciente está a la derecha.
+          Posición y últimos cinco partidos: G ganado, E empatado, P perdido. El último, a la derecha.
         </ThemedText>
       )}
       {jornada.partidos.map((partido) => (
@@ -108,28 +106,22 @@ export function ElegirEquipo({
           </ThemedText>
           <View style={styles.equipos}>
             {[partido.local, partido.visitante].map((equipo) => {
-              const esElegido = equipo.id === elegido?.equipo_id;
               const usado = usados.has(equipo.id);
-              const titulo = `${esElegido ? '✓ ' : ''}${equipo.nombre_corto}${usado ? ' (usado)' : ''}`;
-              const ayuda = ayudas?.find((a) => a.equipo_id === equipo.id);
               return (
-                <View key={equipo.id} style={styles.equipo}>
-                  <Boton
-                    titulo={titulo}
-                    detalle={ayuda && <AyudaEquipo ayuda={ayuda} elegido={esElegido} />}
-                    aria-label={ayuda && `${titulo}, ${textoAyuda(ayuda)}`}
-                    imagen={<Camiseta equipoId={equipo.id} lado={56} />}
-                    aria-pressed={esElegido}
-                    tipo={esElegido ? 'principal' : 'secundario'}
-                    disabled={
-                      enviando ||
-                      usado ||
-                      partido.estado !== 'pendiente' ||
-                      new Date(partido.fecha) <= new Date()
-                    }
-                    onPress={() => elegir(equipo.id, equipo.nombre_corto)}
-                  />
-                </View>
+                <BotonEquipo
+                  key={equipo.id}
+                  equipo={equipo}
+                  ayuda={ayudas?.find((a) => a.equipo_id === equipo.id)}
+                  elegido={equipo.id === elegido?.equipo_id}
+                  usado={usado}
+                  disabled={
+                    enviando ||
+                    usado ||
+                    partido.estado !== 'pendiente' ||
+                    new Date(partido.fecha) <= new Date()
+                  }
+                  onPress={() => elegir(equipo.id, equipo.nombre_corto)}
+                />
               );
             })}
           </View>
@@ -145,5 +137,4 @@ const styles = StyleSheet.create({
   falta: { fontWeight: 600 },
   partido: { gap: Spacing.one },
   equipos: { flexDirection: 'row', gap: Spacing.two },
-  equipo: { flex: 1 },
 });

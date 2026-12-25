@@ -23,7 +23,7 @@ export function AyudaEquipo({ ayuda, elegido }: { ayuda: Ayuda; elegido: boolean
   return (
     <View style={styles.ayuda}>
       <ThemedText type="small" themeColor={elegido ? 'onPrimary' : 'textSecondary'}>
-        {ayuda.posicion}.º · {ayuda.puntos} pts
+        {ayuda.posicion}.º
       </ThemedText>
       <View style={styles.letras}>
         {[...ayuda.ultimos].map((letra, i) => {
@@ -42,8 +42,8 @@ export function AyudaEquipo({ ayuda, elegido }: { ayuda: Ayuda; elegido: boolean
 }
 
 const styles = StyleSheet.create({
-  ayuda: { alignItems: 'center', gap: Spacing.one },
-  letras: { flexDirection: 'row', gap: 3 },
-  letra: { width: 18, height: 18, borderRadius: 5, alignItems: 'center', justifyContent: 'center' },
-  texto: { fontSize: 11, lineHeight: 14, fontWeight: 700 },
+  ayuda: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', columnGap: Spacing.one },
+  letras: { flexDirection: 'row', gap: 1 },
+  letra: { width: 13, height: 16, borderRadius: 4, alignItems: 'center', justifyContent: 'center' },
+  texto: { fontSize: 10, lineHeight: 14, fontWeight: 700 },
 });
