@@ -66,3 +66,7 @@ export function tiempoQueQueda(limite: string, ahora: number) {
     .join(' y ');
   return `${partes[primera].cuantos === 1 ? 'Queda' : 'Quedan'} ${texto}`;
 }
+
+/** Por ejemplo: "diciembre de 2026". */
+export const mesYAno = (fecha: string) =>
+  new Date(fecha).toLocaleDateString('es-ES', { month: 'long', year: 'numeric' });

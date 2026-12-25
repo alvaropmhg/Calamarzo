@@ -14,6 +14,7 @@ export default function GruposLayout() {
       <Stack.Screen name="unirse" options={{ title: 'Unirse a un grupo' }} />
       <Stack.Screen name="ver" options={{ title: 'Grupo' }} />
       <Stack.Screen name="jornada" options={{ title: 'Resumen de la jornada' }} />
+      <Stack.Screen name="historial" options={{ title: 'Juego terminado' }} />
       <Stack.Screen name="ajustes" options={{ title: 'Ajustes del grupo' }} />
     </Stack>
   );
