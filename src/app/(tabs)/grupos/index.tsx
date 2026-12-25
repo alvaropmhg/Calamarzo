@@ -12,17 +12,17 @@ import { EstadoEnGrupo, meToca } from '@/components/estado-en-grupo';
 import { Etiqueta } from '@/components/etiqueta';
 import { Foto } from '@/components/foto';
 import { Icono } from '@/components/icono';
+import { LineaDeMarco, usePlaca } from '@/components/marco';
 import { MensajeError } from '@/components/mensaje-error';
 import { Pantalla } from '@/components/pantalla';
 import { PonerEnMovil } from '@/components/poner-en-movil';
 import { SuperficieContext } from '@/components/superficie';
 import { ThemedText } from '@/components/themed-text';
 import { Vidas } from '@/components/vidas';
-import { Radio, Spacing } from '@/constants/theme';
+import { Colors, Spacing } from '@/constants/theme';
 import { useConsulta } from '@/hooks/use-consulta';
 import { useFotos } from '@/hooks/use-fotos';
 import { useEstadoNotificaciones } from '@/hooks/use-notificaciones';
-import { useTheme } from '@/hooks/use-theme';
 import { mensajeDeError } from '@/lib/errores';
 import { rutaFoto } from '@/lib/fotos';
 import { misVidas } from '@/lib/grupos';
@@ -66,7 +66,7 @@ type MiGrupo = NonNullable<Awaited<ReturnType<typeof pedirMisGrupos>>['data']>[n
 const cabezal = <Cabezal titulo="Mis grupos" sinBarra />;
 
 export default function MisGruposScreen() {
-  const theme = useTheme();
+  const placa = usePlaca();
   const avisar = useAviso();
   const { sesion } = useSesion();
   const usuarioId = sesion?.user.id ?? '';
@@ -98,7 +98,7 @@ export default function MisGruposScreen() {
     }
   }
 
-  const estiloGrupo = { ...styles.grupo, backgroundColor: theme.backgroundElement };
+  const estiloGrupo = { ...placa, ...styles.grupo };
 
   if (nuevoOrden) {
     const mover = (desde: number, hasta: number) => {
@@ -182,9 +182,9 @@ export default function MisGruposScreen() {
         return (
           <Link key={grupo.id} href={{ pathname: '/grupos/ver', params: { id: grupo.id } }} asChild>
             <Pressable
-              style={espera ? { ...estiloGrupo, backgroundColor: theme.lima } : estiloGrupo}>
-              {/* En lima, los grupos en los que falta que haga algo. */}
-              {espera ? <SuperficieContext value="lima">{datos}</SuperficieContext> : datos}
+              style={espera ? { ...estiloGrupo, ...ESPERA } : estiloGrupo}>
+              {/* En amarillo, los grupos en los que falta que haga algo. */}
+              {espera ? <SuperficieContext value="sol">{datos}</SuperficieContext> : datos}
             </Pressable>
           </Link>
         );
@@ -226,6 +226,7 @@ function DatosDelGrupo({ grupo, foto, enLista }: DatosDelGrupoProps) {
   const flecha = enLista && <Icono nombre="siguiente" lado={20} color="textSecondary" />;
   return (
     <>
+      <LineaDeMarco />
       <Foto uri={foto} nombre={grupo.nombre} lado={52} />
       <View style={styles.textos}>
         <View style={styles.nombreYVidas}>
@@ -254,13 +255,14 @@ function DatosDelGrupo({ grupo, foto, enLista }: DatosDelGrupoProps) {
   );
 }
 
+const ESPERA = { backgroundColor: Colors.sol.background, borderColor: Colors.sol.marco };
+
 const styles = StyleSheet.create({
   grupo: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: Spacing.three,
     padding: Spacing.three,
-    borderRadius: Radio.grande,
   },
   textos: { flex: 1, gap: Spacing.one },
   // Las vidas quedan a la derecha del todo; si al nombre no le queda este ancho, bajan de línea.
@@ -269,8 +271,8 @@ const styles = StyleSheet.create({
     flexShrink: 1,
     flexBasis: 120,
     minWidth: 0, // Para que una palabra muy larga se parta en vez de salirse.
-    fontSize: 24,
-    lineHeight: 25,
+    fontSize: 21,
+    lineHeight: 24,
   },
   nombreYVidas: {
     flexDirection: 'row',

@@ -39,7 +39,7 @@ const LADOS_CABECERA = 72;
 const ANCHO_AJUSTES = 52;
 
 /** Lo que ocupa cada letra del nombre en la cabecera, tirando a ancha. */
-const ANCHO_LETRA = 8.7;
+const ANCHO_LETRA = 8;
 
 /** Lo que necesita un nombre para leerse entero en dos líneas. Si no lo tiene, las vidas bajan. */
 function anchoEnDosLineas(nombre: string) {
@@ -150,7 +150,7 @@ const styles = StyleSheet.create({
   pagina: { flex: 1 },
   titulo: { flexDirection: 'row', alignItems: 'center', gap: Spacing.two },
   // Con dos líneas cabe en la cabecera el nombre más largo en casi todos los móviles.
-  nombre: { flexGrow: 1, flexShrink: 1, fontSize: 20, lineHeight: 21 },
+  nombre: { flexGrow: 1, flexShrink: 1, fontSize: 18, lineHeight: 21 },
   nombreYVidas: {
     flex: 1,
     flexDirection: 'row',

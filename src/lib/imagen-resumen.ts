@@ -231,7 +231,7 @@ function dibujarFila(c: CanvasRenderingContext2D, fila: JugadaImagen, y: number)
 
 async function cargarCalamar() {
   const imagen = new Image();
-  imagen.src = '/iconos/icono-512.png';
+  imagen.src = '/iconos/calamar.png';
   await imagen.decode();
   return imagen;
 }
@@ -249,8 +249,18 @@ export async function crearImagen(datos: DatosImagen): Promise<File> {
     throw new Error('Sin lienzo');
   }
 
-  c.font = titular(124);
-  const lineas = enLineas(c, datos.titulo.toUpperCase(), ANCHO - 2 * MARGEN).slice(0, 2);
+  // Los titulares largos, con la letra más pequeña antes que cortados.
+  let ladoTitulo = 124;
+  const partirTitulo = () => {
+    c.font = titular(ladoTitulo);
+    return enLineas(c, datos.titulo.toUpperCase(), ANCHO - 2 * MARGEN);
+  };
+  let lineas = partirTitulo();
+  while (lineas.length > 2 && ladoTitulo > 72) {
+    ladoTitulo -= 4;
+    lineas = partirTitulo();
+  }
+  lineas = lineas.slice(0, 2);
   const secciones = datos.secciones.filter(({ jugadas }) => jugadas.length > 0);
   const filas = repartirFilas(secciones.map(({ jugadas }) => jugadas.length));
   const inicioListas = 402 + lineas.length * 118;
@@ -268,12 +278,8 @@ export async function crearImagen(datos: DatosImagen): Promise<File> {
   c.arc(ANCHO, 230, 250, 0, 2 * Math.PI);
   c.stroke();
 
-  c.save();
-  c.beginPath();
-  c.roundRect(ANCHO - MARGEN - 200, 64, 200, 200, 44);
-  c.clip();
-  c.drawImage(calamar, ANCHO - MARGEN - 200, 64, 200, 200);
-  c.restore();
+  const altoCalamar = (200 * calamar.height) / calamar.width;
+  c.drawImage(calamar, ANCHO - MARGEN - 200, 64, 200, altoCalamar);
 
   const anchoCabecera = ANCHO - 2 * MARGEN - 230;
   c.font = titular(52);
@@ -285,7 +291,7 @@ export async function crearImagen(datos: DatosImagen): Promise<File> {
   c.fillStyle = COLOR.onInkSecondary;
   c.fillText(`${datos.liga} · Jornada ${datos.jornada}`, MARGEN, 248);
 
-  c.font = titular(124);
+  c.font = titular(ladoTitulo);
   c.fillStyle = COLOR.primary;
   lineas.forEach((linea, i) => c.fillText(linea, MARGEN, 410 + i * 118));
 

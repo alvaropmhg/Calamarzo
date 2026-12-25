@@ -135,7 +135,13 @@ function Partidos({ jornadaId }: { jornadaId: number }) {
 }
 
 const styles = StyleSheet.create({
-  partido: { flexDirection: 'row', alignItems: 'center', gap: Spacing.one + Spacing.half },
+  partido: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: Spacing.one + Spacing.half,
+    // Para que los nombres largos no pisen el marco en los móviles estrechos.
+    marginHorizontal: -Spacing.two,
+  },
   local: { flex: 1, textAlign: 'right' },
   marcador: { width: 68, textAlign: 'center' },
   visitante: { flex: 1 },

@@ -160,7 +160,7 @@ export function SeccionJuego({ grupo, administro, fotos, onCambio }: SeccionJueg
           titulo={titulo}
           tituloLargo={titulo.length > 20}
           nivel={2}
-          fondo={heCaido ? 'oscura' : 'lima'}
+          fondo={heCaido ? 'oscura' : 'marca'}
           dibujo={heCaido ? 'caido' : 'calamar'}>
           <ThemedText themeColor="textSecondary">{texto}</ThemedText>
           {activa && yo && edicion.vidas > 0 && (

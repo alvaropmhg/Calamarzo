@@ -32,9 +32,9 @@ export function Segmentos<T extends string>({ opciones, actual, onCambiar }: Seg
               role="tab"
               aria-selected={activo}
               onPress={() => onCambiar(id)}
-              style={[styles.pestana, { borderColor: activo ? theme.primary : 'transparent' }]}>
-              <Icono nombre={icono} lado={18} color={activo ? 'primary' : 'onInkSecondary'} />
-              <ThemedText type="smallBold" themeColor={activo ? 'primary' : 'onInkSecondary'}>
+              style={[styles.pestana, { borderColor: activo ? theme.onInkAccent : 'transparent' }]}>
+              <Icono nombre={icono} lado={18} color={activo ? 'onInkAccent' : 'onInkSecondary'} />
+              <ThemedText type="smallBold" themeColor={activo ? 'onInkAccent' : 'onInkSecondary'}>
                 {titulo}
               </ThemedText>
             </Pressable>
@@ -58,6 +58,6 @@ const styles = StyleSheet.create({
     minHeight: 48,
     // Justo para que las cuatro del grupo quepan en los móviles más estrechos.
     paddingHorizontal: Spacing.one + Spacing.half,
-    borderBottomWidth: 3,
+    borderBottomWidth: 4,
   },
 });

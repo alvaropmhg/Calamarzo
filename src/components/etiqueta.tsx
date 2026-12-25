@@ -1,7 +1,7 @@
 import { StyleSheet, View } from 'react-native';
 
 import { ThemedText } from '@/components/themed-text';
-import { Spacing, type ThemeColor } from '@/constants/theme';
+import { Radio, Spacing, type ThemeColor } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 
 type Tono = 'normal' | 'bien' | 'mal' | 'oro';
@@ -26,6 +26,6 @@ export function Etiqueta({ children, tono = 'normal' }: { children: string; tono
 }
 
 const styles = StyleSheet.create({
-  etiqueta: { paddingHorizontal: Spacing.two + Spacing.half, paddingVertical: 3, borderRadius: 99 },
-  texto: { fontSize: 12, lineHeight: 16, fontWeight: 600 },
+  etiqueta: { paddingHorizontal: Spacing.two + Spacing.half, paddingVertical: 3, borderRadius: Radio.pequeno },
+  texto: { fontSize: 12, lineHeight: 16, fontWeight: 700 },
 });

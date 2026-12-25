@@ -2,7 +2,7 @@ import type { PropsWithChildren } from 'react';
 import { ActivityIndicator, Image, StyleSheet, View } from 'react-native';
 
 import { ThemedText } from '@/components/themed-text';
-import { Spacing } from '@/constants/theme';
+import { Radio, Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 
 export function Cargando() {
@@ -27,7 +27,7 @@ export function Vacio({ titulo, texto, sinDibujo, children }: VacioProps) {
   return (
     <View style={styles.centro}>
       {!sinDibujo && (
-        <View aria-hidden style={[styles.circulo, { backgroundColor: theme.lima }]}>
+        <View aria-hidden style={[styles.circulo, { backgroundColor: theme.marca }]}>
           <Image
             source={require('@/assets/images/calamar.png')}
             style={styles.calamar}
@@ -52,7 +52,7 @@ const styles = StyleSheet.create({
   circulo: {
     width: 128,
     height: 128,
-    borderRadius: 64,
+    borderRadius: Radio.grande,
     alignItems: 'center',
     justifyContent: 'center',
     marginBottom: Spacing.two,

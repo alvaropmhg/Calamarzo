@@ -35,7 +35,7 @@ export function Opciones<T extends string | number>({
                 styles.opcion,
                 {
                   backgroundColor: elegida ? theme.primary : theme.backgroundElement,
-                  borderColor: elegida ? theme.primary : theme.border,
+                  borderColor: elegida ? theme.primaryBorde : theme.border,
                 },
                 pressed && styles.pulsada,
               ]}>
@@ -59,10 +59,11 @@ const styles = StyleSheet.create({
     minHeight: 48,
     paddingHorizontal: Spacing.three,
     borderRadius: Radio.medio,
-    borderWidth: 1,
+    borderWidth: 1.5,
+    borderBottomWidth: 4,
     alignItems: 'center',
     justifyContent: 'center',
   },
   pulsada: { opacity: 0.8 },
-  texto: { fontWeight: 600, textAlign: 'center' },
+  texto: { fontWeight: 700, textAlign: 'center' },
 });

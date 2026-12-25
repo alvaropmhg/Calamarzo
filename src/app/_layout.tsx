@@ -1,4 +1,4 @@
-import { BarlowCondensed_800ExtraBold } from '@expo-google-fonts/barlow-condensed/800ExtraBold';
+import { LilitaOne_400Regular } from '@expo-google-fonts/lilita-one/400Regular';
 import { useFonts } from 'expo-font';
 import { Stack, ThemeProvider } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
@@ -18,7 +18,7 @@ const NOMBRE = 'Última Ronda';
 
 export default function RootLayout() {
   // Mientras se carga, los títulos salen con la letra del sistema.
-  useFonts({ [FuenteTitulo]: BarlowCondensed_800ExtraBold });
+  useFonts({ [FuenteTitulo]: LilitaOne_400Regular });
   const { tema } = useTemaNavegacion();
   return (
     <ThemeProvider value={tema}>

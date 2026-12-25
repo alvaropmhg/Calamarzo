@@ -23,9 +23,9 @@ type BotonProps = Omit<PressableProps, 'children' | 'style'> & {
 };
 
 const COLORES: Record<Tipo, { fondo: ThemeColor; texto: ThemeColor; borde: ThemeColor }> = {
-  principal: { fondo: 'primary', texto: 'onPrimary', borde: 'primary' },
+  principal: { fondo: 'primary', texto: 'onPrimary', borde: 'primaryBorde' },
   secundario: { fondo: 'backgroundElement', texto: 'text', borde: 'border' },
-  peligro: { fondo: 'errorSoft', texto: 'error', borde: 'errorSoft' },
+  peligro: { fondo: 'errorSoft', texto: 'error', borde: 'error' },
 };
 
 export function Boton({
@@ -79,7 +79,9 @@ const styles = StyleSheet.create({
     paddingHorizontal: Spacing.three,
     paddingVertical: Spacing.two,
     borderRadius: Radio.medio,
-    borderWidth: 1,
+    borderWidth: 1.5,
+    // Canto grueso, como una pieza de cerámica. Al pulsar se hunde.
+    borderBottomWidth: 4,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -87,6 +89,6 @@ const styles = StyleSheet.create({
   columna: { gap: Spacing.one, flexGrow: 1 },
   cuadrado: { width: 48, paddingHorizontal: 0 },
   atenuado: { opacity: 0.5 },
-  pulsado: { opacity: 0.8, transform: [{ scale: 0.98 }] },
-  texto: { fontWeight: 600, textAlign: 'center', flexShrink: 1 },
+  pulsado: { borderBottomWidth: 1.5, marginTop: 2.5, minHeight: 45.5 },
+  texto: { fontWeight: 700, textAlign: 'center', flexShrink: 1 },
 });

@@ -4,6 +4,7 @@ import { Image, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Path } from 'react-native-svg';
 
+import { Azulejos } from '@/components/azulejos';
 import { Boton } from '@/components/boton';
 import { Camiseta } from '@/components/camiseta';
 import { EnlacesLegales } from '@/components/enlaces-legales';
@@ -69,7 +70,7 @@ export function Portada() {
   return (
     <ScrollView style={{ backgroundColor: theme.background }} role="main">
       <View style={{ height: insets.top, backgroundColor: Colors.light.ink }} />
-      <Franja fondo="lima" sinMargenAbajo>
+      <Franja fondo="marca" sinMargenAbajo>
         <View style={[styles.columnas, styles.apertura]}>
           <View style={styles.presentacion}>
             <ThemedText
@@ -103,6 +104,7 @@ export function Portada() {
           </View>
         </View>
       </Franja>
+      <Azulejos filas={2} />
 
       <Franja fondo="oscura">
         <View style={styles.columnas}>
@@ -162,7 +164,7 @@ export function Portada() {
         </View>
       </Franja>
 
-      <Franja fondo="lima">
+      <Franja fondo="sol">
         <View style={styles.columnas}>
           <View style={styles.columna}>
             <Titulo>Monta un grupo con tus amigos</Titulo>
@@ -258,7 +260,7 @@ function Ronda({ nombre, siguen }: (typeof RONDAS)[number]) {
                 />
                 <Path
                   d={CALAMAR.cuerpo}
-                  fill={sigue ? color : theme.ink}
+                  fill={sigue ? color : theme.background}
                   stroke={color}
                   strokeWidth={sigue ? 0.8 : 1.4}
                   strokeLinejoin="round"
@@ -266,7 +268,7 @@ function Ronda({ nombre, siguen }: (typeof RONDAS)[number]) {
                 {sigue && (
                   <Path
                     d={CALAMAR.ojos}
-                    stroke={theme.ink}
+                    stroke={theme.vidaOjos}
                     strokeWidth={2.6}
                     strokeLinecap="round"
                   />
@@ -306,7 +308,7 @@ const styles = StyleSheet.create({
   hueco: { flexGrow: 1, flexShrink: 1, flexBasis: 360, alignItems: 'center' },
   // Sin `height`, la web usa el alto del archivo.
   calamar: { width: '100%', height: 'auto', maxWidth: 480, aspectRatio: 824 / 830 },
-  titulo: { fontSize: 44, lineHeight: 44 },
+  titulo: { fontSize: 38, lineHeight: 42 },
   fuerte: { fontWeight: 700 },
   ronda: { gap: Spacing.one },
   cuenta: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline' },
@@ -320,7 +322,7 @@ const styles = StyleSheet.create({
   tachado: { textDecorationLine: 'line-through' },
   ajuste: { gap: Spacing.half },
   nombreAjuste: { fontWeight: 600 },
-  valorAjuste: { fontSize: 36, lineHeight: 38 },
+  valorAjuste: { fontSize: 30, lineHeight: 34 },
   pie: {
     width: '100%',
     maxWidth: 512,

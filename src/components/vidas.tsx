@@ -1,10 +1,8 @@
-import { use } from 'react';
 import { StyleSheet, View } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 
-import { SuperficieContext } from '@/components/superficie';
 import { Colors } from '@/constants/theme';
-import { useColorScheme } from '@/hooks/use-color-scheme';
+import { useTheme } from '@/hooks/use-theme';
 import { textoVidas, type MisVidas } from '@/lib/grupos';
 
 /** El calamar del icono, simplificado para verse en pequeño. Dibujo de 24 × 24. */
@@ -18,19 +16,14 @@ export const CALAMAR = {
 
 type VidasProps = {
   vidas: MisVidas;
-  /** En la cabecera, que es oscura también en el modo claro. */
+  /** En la cabecera, que es azul en los dos modos. */
   enCabecera?: boolean;
 };
 
 /** Mis vidas en un juego: un calamar lleno por cada una que me queda y vacío por cada gastada. */
 export function Vidas({ vidas: { quedan, total }, enCabecera = false }: VidasProps) {
-  const superficie = use(SuperficieContext);
-  const modoOscuro = useColorScheme() === 'dark';
-  const oscuro = enCabecera || (superficie ? superficie === 'oscura' : modoOscuro);
-  const { ink, primary } = Colors.light;
-  const [lleno, ojos, vacio] = oscuro
-    ? [primary, ink, '#7D8773']
-    : [ink, primary, superficie === 'lima' ? '#5E7A12' : '#8C9581'];
+  const tema = useTheme();
+  const { vida: lleno, vidaOjos: ojos, vidaVacia: vacio } = enCabecera ? Colors.marca : tema;
   return (
     <View
       role="img"

@@ -3,18 +3,18 @@ import { Image, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Path } from 'react-native-svg';
 
+import { Azulejos } from '@/components/azulejos';
 import { Superficie, type Fondo } from '@/components/superficie';
 import { ThemedText } from '@/components/themed-text';
 import { CALAMAR } from '@/components/vidas';
 import { CALAMAR_ASOMA, Colors, MaxContentWidth, MaxFormWidth, Spacing } from '@/constants/theme';
-import { useColorScheme } from '@/hooks/use-color-scheme';
 
 type CabezalProps = PropsWithChildren<{
   titulo: string;
   /** Línea pequeña encima del título. */
   sobre?: string;
   nivel?: 1 | 2;
-  /** Lima para lo normal y oscuro para quien ha caído. */
+  /** Azul para lo normal y oscuro para quien ha caído. */
   fondo?: Fondo;
   /** Un calamar entero, uno caído o nada. */
   dibujo?: 'calamar' | 'caido' | null;
@@ -33,7 +33,7 @@ export function Cabezal({
   titulo,
   sobre,
   nivel = 1,
-  fondo = 'lima',
+  fondo = 'marca',
   dibujo = 'calamar',
   foto,
   tituloLargo,
@@ -42,7 +42,6 @@ export function Cabezal({
   children,
 }: CabezalProps) {
   const insets = useSafeAreaInsets();
-  const oscuro = useColorScheme() === 'dark';
   return (
     <>
       {sinBarra && <View style={{ height: insets.top, backgroundColor: Colors.light.ink }} />}
@@ -67,18 +66,16 @@ export function Cabezal({
           </View>
           {dibujo === 'calamar' && (
             <Image
-              // Sobre el fondo oscuro, sin el contorno lima no se verían las patas.
-              source={
-                oscuro
-                  ? require('@/assets/images/calamar-contorno.png')
-                  : require('@/assets/images/calamar.png')
-              }
-              style={[styles.calamar, oscuro && styles.contorno]}
+              source={require('@/assets/images/calamar.png')}
+              style={styles.calamar}
               resizeMode="contain"
               alt=""
             />
           )}
           {dibujo === 'caido' && <Caido />}
+        </View>
+        <View style={styles.cenefa}>
+          <Azulejos />
         </View>
       </Superficie>
     </>
@@ -105,18 +102,22 @@ function Caido() {
 }
 
 const styles = StyleSheet.create({
-  banda: { zIndex: 1, width: '100%', alignItems: 'center', paddingHorizontal: Spacing.three },
+  banda: { zIndex: 1, width: '100%', alignItems: 'center' },
   centro: {
     width: '100%',
-    maxWidth: MaxContentWidth,
+    maxWidth: MaxContentWidth + 2 * Spacing.three,
+    paddingHorizontal: Spacing.three,
+    // El calamar se sienta por delante de la cenefa.
+    zIndex: 1,
     flexDirection: 'row',
     alignItems: 'center',
     gap: Spacing.three,
   },
-  estrecho: { maxWidth: MaxFormWidth },
+  estrecho: { maxWidth: MaxFormWidth + 2 * Spacing.three },
+  cenefa: { width: '100%' },
   foto: { paddingVertical: Spacing.four },
   textos: { flex: 1, minWidth: 0, gap: Spacing.two, paddingVertical: Spacing.four },
-  titulo: { fontSize: 46, lineHeight: 46 },
+  titulo: { fontSize: 40, lineHeight: 42 },
   // Asoma por debajo de la banda. `Pantalla` deja ese hueco para que no tape nada.
   calamar: {
     width: 112,
@@ -126,7 +127,5 @@ const styles = StyleSheet.create({
     top: CALAMAR_ASOMA,
     pointerEvents: 'none',
   },
-  // El mismo calamar, con 3 puntos más por cada lado para el contorno.
-  contorno: { width: 118, height: 119, margin: -3, marginTop: Spacing.three - 3 },
   caido: { width: 100, height: 100 },
 });
