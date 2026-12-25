@@ -3,6 +3,7 @@ import { StyleSheet, View } from 'react-native';
 
 import { ConFoto } from '@/components/con-foto';
 import { Cargando, Vacio } from '@/components/estado';
+import { JuegosAnteriores } from '@/components/juegos-anteriores';
 import { MensajeError } from '@/components/mensaje-error';
 import { Pantalla } from '@/components/pantalla';
 import { Superficie } from '@/components/superficie';
@@ -91,6 +92,9 @@ export function SeccionClasificacion({ grupo, fotos }: SeccionClasificacionProps
             </ThemedText>
           )}
         </Tarjeta>
+      )}
+      {grupo.grupo_ediciones.some(({ estado }) => estado === 'terminada') && (
+        <JuegosAnteriores grupoId={grupo.id} />
       )}
     </Pantalla>
   );

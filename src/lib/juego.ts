@@ -1,16 +1,18 @@
 import { supabase } from '@/lib/supabase';
 
+/** Un juego con quien participa y lo que ha elegido cada uno. */
+export const CAMPOS_EDICION =
+  `id, estado, permite_empate, vidas, temporada_id, inicio:jornadas!grupo_ediciones_jornada_inicio_id_fkey(numero),
+  grupos(nombre), temporadas(ligas(nombre)),
+  participantes(id, usuario_id, estado, eliminado_en, perdonadas, usuarios(nick),
+    vuelta:jornadas!participantes_vuelta_id_fkey(numero, limite),
+    selecciones(jornada_id, equipo_id, resultado, equipos(nombre_corto), jornadas(numero)))`;
+
 /** Pide el juego más reciente de un grupo y la jornada en la que se puede elegir ahora. */
 export async function pedirJuego(grupoId: string) {
   const { data: edicion, error } = await supabase
     .from('grupo_ediciones')
-    .select(
-      `id, estado, permite_empate, vidas, temporada_id, inicio:jornadas!grupo_ediciones_jornada_inicio_id_fkey(numero),
-      grupos(nombre), temporadas(ligas(nombre)),
-      participantes(id, usuario_id, estado, eliminado_en, perdonadas, usuarios(nick),
-        vuelta:jornadas!participantes_vuelta_id_fkey(numero, limite),
-        selecciones(jornada_id, equipo_id, resultado, equipos(nombre_corto), jornadas(numero)))`
-    )
+    .select(CAMPOS_EDICION)
     .eq('grupo_id', grupoId)
     .order('created_at', { ascending: false })
     .limit(1)

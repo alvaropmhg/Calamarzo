@@ -5,9 +5,9 @@ import { StyleSheet, View } from 'react-native';
 import { useAviso } from '@/components/aviso';
 import { Boton } from '@/components/boton';
 import { Cabezal } from '@/components/cabezal';
-import { Camiseta } from '@/components/camiseta';
 import { CampoEmpate } from '@/components/campos-juego';
 import { ConFoto } from '@/components/con-foto';
+import { Elecciones } from '@/components/elecciones';
 import { ElegirEquipo } from '@/components/elegir-equipo';
 import { Cargando, Vacio } from '@/components/estado';
 import { Etiqueta } from '@/components/etiqueta';
@@ -29,8 +29,6 @@ import { guiaVista, recordarGuiaVista } from '@/lib/guia';
 import { pedirJuego, plazoVuelta, type Edicion, type Participante } from '@/lib/juego';
 import { useSesion } from '@/lib/sesion';
 import { supabase } from '@/lib/supabase';
-
-const MARCAS: Record<string, string> = { superada: '✓', fallada: '✗', pendiente: '…' };
 
 /** Primero quien ha ganado, luego quien sigue y después quien llegó más lejos. */
 function ordenar(participantes: Participante[]) {
@@ -281,24 +279,7 @@ export function SeccionJuego({ grupo, administro, fotos, onCambio }: SeccionJueg
                   }}
                 />
               )}
-              {participante.selecciones.length > 0 && (
-                <View style={styles.selecciones}>
-                  {[...participante.selecciones]
-                    .sort((a, b) => a.jornadas.numero - b.jornadas.numero)
-                    .map((s) => (
-                      <View
-                        key={s.jornada_id}
-                        role="img"
-                        aria-label={`Jornada ${s.jornadas.numero}: ${s.equipos.nombre_corto}, ${s.resultado}`}
-                        style={styles.seleccion}>
-                        <Camiseta equipoId={s.equipo_id} lado={20} />
-                        <ThemedText type="small" themeColor="textSecondary">
-                          {MARCAS[s.resultado]}
-                        </ThemedText>
-                      </View>
-                    ))}
-                </View>
-              )}
+              <Elecciones selecciones={participante.selecciones} />
             </ConFoto>
             <EstadoParticipante participante={participante} />
           </View>
@@ -402,6 +383,5 @@ function EmpezarJuego({ grupo, otro, onEmpezado }: EmpezarJuegoProps) {
 const styles = StyleSheet.create({
   nick: { fontWeight: 700 },
   jugador: { flexDirection: 'row', alignItems: 'center', gap: Spacing.two },
-  selecciones: { flexDirection: 'row', flexWrap: 'wrap', columnGap: Spacing.two },
   seleccion: { flexDirection: 'row', alignItems: 'center', gap: Spacing.one },
 });

@@ -7,6 +7,7 @@ import { Cabezal } from '@/components/cabezal';
 import { Camiseta } from '@/components/camiseta';
 import { CompartirResumen } from '@/components/compartir-resumen';
 import { ConFoto } from '@/components/con-foto';
+import { EquiposElegidos } from '@/components/equipos-elegidos';
 import { Cargando, Vacio } from '@/components/estado';
 import { Etiqueta } from '@/components/etiqueta';
 import { MensajeError } from '@/components/mensaje-error';
@@ -211,6 +212,13 @@ function Resumen({ edicion, jornada, partidos }: ResumenProps) {
   return (
     <>
       {partidos && <CompartirResumen datos={imagen} />}
+      <EquiposElegidos
+        jugadas={todas}
+        textoPartido={(jugada) => {
+          const partido = partidoDe(jugada);
+          return partido && textoPartido(partido);
+        }}
+      />
       {secciones.map(
         ({ titulo: seccion, jugadas }) =>
           jugadas.length > 0 && (

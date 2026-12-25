@@ -64,6 +64,33 @@ export function repartir(edicion: Edicion, numero: number) {
   return { siguen, caen, pierdenVida, pendientes };
 }
 
+export type EquipoElegido = {
+  /** undefined en el grupo de quienes no eligieron a tiempo. */
+  seleccion: Jugada['seleccion'];
+  jugadas: Jugada[];
+};
+
+/** Junta a quienes fueron con el mismo equipo: el más elegido, primero; sin equipo, al final. */
+export function porEquipo(jugadas: Jugada[]): EquipoElegido[] {
+  const equipos = new Map<number | undefined, EquipoElegido>();
+  for (const jugada of jugadas) {
+    const { seleccion } = jugada;
+    const equipo = equipos.get(seleccion?.equipo_id);
+    if (equipo) {
+      equipo.jugadas.push(jugada);
+    } else {
+      equipos.set(seleccion?.equipo_id, { seleccion, jugadas: [jugada] });
+    }
+  }
+  const nombre = ({ seleccion }: EquipoElegido) => seleccion?.equipos.nombre_corto ?? '';
+  return [...equipos.values()].sort(
+    (a, b) =>
+      Number(!a.seleccion) - Number(!b.seleccion) ||
+      b.jugadas.length - a.jugadas.length ||
+      nombre(a).localeCompare(nombre(b), 'es')
+  );
+}
+
 export type VidaPerdida = {
   /** Si ya ha vuelto a entrar o todavía está a tiempo de hacerlo. */
   haVuelto: boolean;
