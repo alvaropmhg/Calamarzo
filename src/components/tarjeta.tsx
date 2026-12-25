@@ -1,18 +1,20 @@
 import type { PropsWithChildren } from 'react';
 import { StyleSheet, View } from 'react-native';
 
-import { LineaDeMarco, usePlaca } from '@/components/marco';
 import { ThemedText } from '@/components/themed-text';
-import { Spacing } from '@/constants/theme';
+import { Radio, Spacing } from '@/constants/theme';
+import { useTheme } from '@/hooks/use-theme';
 
 type TarjetaProps = PropsWithChildren<{ titulo?: string }>;
 
 export function Tarjeta({ titulo, children }: TarjetaProps) {
-  const placa = usePlaca();
+  const theme = useTheme();
   return (
     <View
-      style={[placa, styles.tarjeta]}>
-      <LineaDeMarco />
+      style={[
+        styles.tarjeta,
+        { backgroundColor: theme.backgroundElement },
+      ]}>
       {titulo && (
         <ThemedText type="section" role="heading" aria-level={2}>
           {titulo}
@@ -26,6 +28,7 @@ export function Tarjeta({ titulo, children }: TarjetaProps) {
 const styles = StyleSheet.create({
   tarjeta: {
     padding: Spacing.three + Spacing.one,
+    borderRadius: Radio.grande,
     gap: Spacing.three - Spacing.one,
   },
 });

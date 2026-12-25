@@ -44,6 +44,6 @@ export function AyudaEquipo({ ayuda, elegido }: { ayuda: Ayuda; elegido: boolean
 const styles = StyleSheet.create({
   ayuda: { alignItems: 'center', gap: Spacing.one },
   letras: { flexDirection: 'row', gap: 3 },
-  letra: { width: 18, height: 18, borderRadius: 3, alignItems: 'center', justifyContent: 'center' },
+  letra: { width: 18, height: 18, borderRadius: 5, alignItems: 'center', justifyContent: 'center' },
   texto: { fontSize: 11, lineHeight: 14, fontWeight: 700 },
 });

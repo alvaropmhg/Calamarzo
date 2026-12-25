@@ -118,7 +118,7 @@ export function ElegirEquipo({
                     titulo={titulo}
                     detalle={ayuda && <AyudaEquipo ayuda={ayuda} elegido={esElegido} />}
                     aria-label={ayuda && `${titulo}, ${textoAyuda(ayuda)}`}
-                    imagen={<Camiseta equipoId={equipo.id} lado={48} />}
+                    imagen={<Camiseta equipoId={equipo.id} lado={56} />}
                     aria-pressed={esElegido}
                     tipo={esElegido ? 'principal' : 'secundario'}
                     disabled={

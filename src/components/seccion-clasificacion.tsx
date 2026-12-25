@@ -91,10 +91,10 @@ export function SeccionClasificacion({ grupo, fotos }: SeccionClasificacionProps
   );
 }
 
-/** El primer puesto va en amarillo. */
+/** El primer puesto va sobre el césped. */
 function Fila({ lider, children }: PropsWithChildren<{ lider: boolean }>) {
   return lider ? (
-    <Superficie fondo="sol" style={[styles.fila, styles.lider]}>
+    <Superficie fondo="campo" style={[styles.fila, styles.lider]}>
       {children}
     </Superficie>
   ) : (

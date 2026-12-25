@@ -5,7 +5,6 @@ import { Foto } from '@/components/foto';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
 import { Radio, Spacing } from '@/constants/theme';
-import { useTheme } from '@/hooks/use-theme';
 import type { Mensaje } from '@/lib/chat';
 import { fechaCorta } from '@/lib/fechas';
 
@@ -28,7 +27,6 @@ export function MensajeChat({
   onDenunciar,
   onBloquear,
 }: MensajeChatProps) {
-  const theme = useTheme();
   const [confirmando, setConfirmando] = useState(false);
   // En los mensajes de otras personas, las opciones salen al pulsar «Más».
   const [abierto, setAbierto] = useState(esMio);
@@ -38,7 +36,7 @@ export function MensajeChat({
   return (
     <View style={[styles.fila, esMio && styles.mia]}>
       {!esMio && <Foto uri={foto} nombre={nick} />}
-      <ThemedView type={esMio ? 'primarySoft' : 'backgroundElement'} style={[styles.burbuja, { borderColor: theme.marcoFino }]}>
+      <ThemedView type={esMio ? 'primarySoft' : 'backgroundElement'} style={styles.burbuja}>
         {!esMio && <ThemedText type="smallBold">{nick}</ThemedText>}
         <ThemedText selectable>{mensaje.texto}</ThemedText>
         <View style={styles.pie}>
@@ -102,7 +100,6 @@ const styles = StyleSheet.create({
     paddingVertical: Spacing.two,
     paddingHorizontal: Spacing.three,
     borderRadius: Radio.medio,
-    borderWidth: 1.5,
     gap: Spacing.half,
   },
   pie: { flexDirection: 'row', flexWrap: 'wrap', columnGap: Spacing.three },

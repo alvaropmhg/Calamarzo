@@ -8,14 +8,14 @@ import { Cabezal } from '@/components/cabezal';
 import { Foto } from '@/components/foto';
 import { Icono } from '@/components/icono';
 import { Medalla } from '@/components/medalla';
-import { usePlaca } from '@/components/marco';
 import { MensajeError } from '@/components/mensaje-error';
 import { Pantalla } from '@/components/pantalla';
 import { PonerEnMovil } from '@/components/poner-en-movil';
 import { ThemedText } from '@/components/themed-text';
-import { Spacing } from '@/constants/theme';
+import { Radio, Spacing } from '@/constants/theme';
 import { useConsulta } from '@/hooks/use-consulta';
 import { useFotos } from '@/hooks/use-fotos';
+import { useTheme } from '@/hooks/use-theme';
 import { mensajeDeError } from '@/lib/errores';
 import { porcentajeAcierto } from '@/lib/estadisticas';
 import { rutaFoto } from '@/lib/fotos';
@@ -32,7 +32,7 @@ export function generateMetadata(): Metadata {
 const pedirEstadisticas = () => supabase.rpc('mis_estadisticas').single();
 
 export default function PerfilScreen() {
-  const placa = usePlaca();
+  const theme = useTheme();
   const { sesion } = useSesion();
   const usuarioId = sesion?.user.id ?? '';
   const pedir = useCallback(() => pedirPerfil(usuarioId), [usuarioId]);
@@ -88,8 +88,8 @@ export default function PerfilScreen() {
         <Link href="/perfil/logros" asChild>
           <Pressable
             style={StyleSheet.flatten([
-              placa,
               styles.logros,
+              { backgroundColor: theme.backgroundElement },
             ])}>
             <View style={styles.resumen}>
               <View style={styles.medallas}>
@@ -139,12 +139,12 @@ export default function PerfilScreen() {
 }
 
 function Dato({ valor, texto }: { valor?: number | string | null; texto: string }) {
-  const placa = usePlaca();
+  const theme = useTheme();
   return (
     <View
       style={[
-        placa,
         styles.dato,
+        { backgroundColor: theme.backgroundElement },
       ]}>
       <ThemedText type="title" style={styles.cifra}>{valor ?? '–'}</ThemedText>
       <ThemedText type="small" themeColor="textSecondary">
@@ -160,14 +160,16 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: Spacing.three,
     padding: Spacing.three,
+    borderRadius: Radio.grande,
   },
   resumen: { flex: 1, gap: Spacing.two },
   medallas: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.one },
   datos: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.two },
-  cifra: { fontSize: 44, lineHeight: 48, fontVariant: ['tabular-nums'] },
+  cifra: { fontSize: 44, lineHeight: 58, fontVariant: ['tabular-nums'] },
   dato: {
     flexGrow: 1,
     flexBasis: 130,
     padding: Spacing.three,
+    borderRadius: Radio.grande,
   },
 });

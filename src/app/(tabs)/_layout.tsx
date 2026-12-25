@@ -41,10 +41,10 @@ function Menu() {
         ...cabecera,
         tabBarPosition: esAncho ? 'left' : 'bottom',
         tabBarLabelPosition: esAncho ? 'beside-icon' : 'below-icon',
-        tabBarActiveTintColor: esAncho ? theme.ink : theme.primary,
-        tabBarActiveBackgroundColor: esAncho ? theme.onInkAccent : undefined,
+        tabBarActiveTintColor: esAncho ? theme.ink : theme.accent,
+        tabBarActiveBackgroundColor: esAncho ? theme.onInk : undefined,
         tabBarInactiveTintColor: esAncho ? theme.onInkSecondary : theme.textSecondary,
-        tabBarLabelStyle: { fontSize: esAncho ? 15 : 12, fontWeight: 700 },
+        tabBarLabelStyle: { fontSize: esAncho ? 15 : 12, fontWeight: 600 },
         tabBarStyle: [
           // El alto de serie corta los nombres.
           esAncho
@@ -55,8 +55,7 @@ function Menu() {
               }
             : {
                 backgroundColor: theme.backgroundElement,
-                borderColor: theme.marco,
-                borderTopWidth: 2,
+                borderColor: theme.border,
                 height: ALTO_MENU + insets.bottom,
                 paddingTop: Spacing.one,
               },
@@ -88,7 +87,7 @@ function Menu() {
           headerShown: false,
           tabBarIcon: icono('campana'),
           tabBarBadge: sinLeer > 0 ? sinLeer : undefined,
-          tabBarBadgeStyle: { backgroundColor: theme.vida, color: theme.vidaOjos, fontWeight: 700 },
+          tabBarBadgeStyle: { backgroundColor: theme.roja, color: theme.onInk, fontWeight: 700 },
           tabBarAccessibilityLabel: sinLeer > 0 ? `Avisos, ${sinLeer} sin leer` : 'Avisos',
         }}
       />
@@ -101,5 +100,5 @@ function Menu() {
 }
 
 const styles = StyleSheet.create({
-  marca: { position: 'absolute', left: Spacing.four },
+  marca: { position: 'absolute', left: Spacing.four, textTransform: 'uppercase' },
 });

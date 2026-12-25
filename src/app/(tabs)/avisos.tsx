@@ -7,7 +7,6 @@ import { Boton } from '@/components/boton';
 import { Cabezal } from '@/components/cabezal';
 import { Cargando, Vacio } from '@/components/estado';
 import { Icono, type NombreIcono } from '@/components/icono';
-import { usePlaca } from '@/components/marco';
 import { MensajeError } from '@/components/mensaje-error';
 import { Pantalla } from '@/components/pantalla';
 import { ThemedText } from '@/components/themed-text';
@@ -102,16 +101,16 @@ function destinoDe({ tipo, grupo_id: id, jornada }: Aviso): Href {
 
 function FilaAviso({ aviso }: { aviso: Aviso }) {
   const theme = useTheme();
-  const placa = usePlaca();
   const { icono, color, fondo } = DIBUJOS[aviso.tipo] ?? NORMAL;
   const destino = destinoDe(aviso);
   return (
     <Link href={destino} withAnchor asChild>
       <Pressable
         style={StyleSheet.flatten([
-          placa,
           styles.aviso,
-          !aviso.leido && { backgroundColor: theme.primarySoft },
+          {
+            backgroundColor: aviso.leido ? theme.backgroundElement : theme.primarySoft,
+          },
         ])}>
         <View style={[styles.icono, { backgroundColor: aviso.leido ? theme[fondo] : theme.backgroundElement }]}>
           <Icono nombre={icono} color={color} />
@@ -135,6 +134,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: Spacing.three,
     padding: Spacing.three,
+    borderRadius: Radio.grande,
   },
   icono: {
     width: 44,

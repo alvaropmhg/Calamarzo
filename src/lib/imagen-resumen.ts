@@ -32,7 +32,7 @@ const ALTO_PIE = 150;
 const MAX_FILAS = 10;
 
 const LETRA = 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
-const COLOR = Colors.dark;
+const COLOR = { ...Colors.dark, primary: Colors.dark.accent };
 const TONOS: Record<Tono, { texto: string; fondo: string }> = {
   bien: { texto: COLOR.primary, fondo: COLOR.primarySoft },
   mal: { texto: COLOR.error, fondo: COLOR.errorSoft },
@@ -249,18 +249,8 @@ export async function crearImagen(datos: DatosImagen): Promise<File> {
     throw new Error('Sin lienzo');
   }
 
-  // Los titulares largos, con la letra más pequeña antes que cortados.
-  let ladoTitulo = 124;
-  const partirTitulo = () => {
-    c.font = titular(ladoTitulo);
-    return enLineas(c, datos.titulo.toUpperCase(), ANCHO - 2 * MARGEN);
-  };
-  let lineas = partirTitulo();
-  while (lineas.length > 2 && ladoTitulo > 72) {
-    ladoTitulo -= 4;
-    lineas = partirTitulo();
-  }
-  lineas = lineas.slice(0, 2);
+  c.font = titular(124);
+  const lineas = enLineas(c, datos.titulo.toUpperCase(), ANCHO - 2 * MARGEN).slice(0, 2);
   const secciones = datos.secciones.filter(({ jugadas }) => jugadas.length > 0);
   const filas = repartirFilas(secciones.map(({ jugadas }) => jugadas.length));
   const inicioListas = 402 + lineas.length * 118;
@@ -278,8 +268,7 @@ export async function crearImagen(datos: DatosImagen): Promise<File> {
   c.arc(ANCHO, 230, 250, 0, 2 * Math.PI);
   c.stroke();
 
-  const altoCalamar = (200 * calamar.height) / calamar.width;
-  c.drawImage(calamar, ANCHO - MARGEN - 200, 64, 200, altoCalamar);
+  c.drawImage(calamar, ANCHO - MARGEN - 200, 64, 200, 200);
 
   const anchoCabecera = ANCHO - 2 * MARGEN - 230;
   c.font = titular(52);
@@ -291,7 +280,7 @@ export async function crearImagen(datos: DatosImagen): Promise<File> {
   c.fillStyle = COLOR.onInkSecondary;
   c.fillText(`${datos.liga} · Jornada ${datos.jornada}`, MARGEN, 248);
 
-  c.font = titular(ladoTitulo);
+  c.font = titular(124);
   c.fillStyle = COLOR.primary;
   lineas.forEach((linea, i) => c.fillText(linea, MARGEN, 410 + i * 118));
 

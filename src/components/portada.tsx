@@ -1,11 +1,11 @@
 import { Link } from 'expo-router';
-import type { PropsWithChildren } from 'react';
+import type { PropsWithChildren, ReactNode } from 'react';
 import { Image, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Path } from 'react-native-svg';
 
-import { Azulejos } from '@/components/azulejos';
 import { Boton } from '@/components/boton';
+import { Cesped, Red } from '@/components/campo-de-juego';
 import { Camiseta } from '@/components/camiseta';
 import { EnlacesLegales } from '@/components/enlaces-legales';
 import { PonerEnMovil } from '@/components/poner-en-movil';
@@ -70,9 +70,9 @@ export function Portada() {
   return (
     <ScrollView style={{ backgroundColor: theme.background }} role="main">
       <View style={{ height: insets.top, backgroundColor: Colors.light.ink }} />
-      <Franja fondo="marca" sinMargenAbajo>
+      <Franja fondo="oscura" sinMargenAbajo dibujo={<Area />}>
         <View style={[styles.columnas, styles.apertura]}>
-          <View style={styles.presentacion}>
+          <View style={styles.presentacion} {...marca('presentacion')}>
             <ThemedText
               type="title"
               role="heading"
@@ -95,6 +95,10 @@ export function Portada() {
             </View>
           </View>
           <View style={styles.hueco}>
+            <View style={styles.porteria}>
+              <Red />
+            </View>
+            <View aria-hidden style={styles.sombra} />
             <Image
               source={require('@/assets/images/calamar.png')}
               style={styles.calamar}
@@ -104,9 +108,8 @@ export function Portada() {
           </View>
         </View>
       </Franja>
-      <Azulejos filas={2} />
 
-      <Franja fondo="oscura">
+      <Franja fondo="campo" dibujo={<Cesped sigueA={ALTO_CESPED} />}>
         <View style={styles.columnas}>
           <View style={styles.columna}>
             <Titulo>Cada jornada quedáis menos</Titulo>
@@ -164,7 +167,7 @@ export function Portada() {
         </View>
       </Franja>
 
-      <Franja fondo="sol">
+      <Franja fondo="oscura">
         <View style={styles.columnas}>
           <View style={styles.columna}>
             <Titulo>Monta un grupo con tus amigos</Titulo>
@@ -202,16 +205,28 @@ export function Portada() {
 function Franja({
   fondo,
   sinMargenAbajo,
+  dibujo,
   children,
-}: PropsWithChildren<{ fondo?: Fondo; sinMargenAbajo?: boolean }>) {
+}: PropsWithChildren<{ fondo?: Fondo; sinMargenAbajo?: boolean; dibujo?: ReactNode }>) {
   const estilo = [styles.franja, sinMargenAbajo && styles.sinMargenAbajo];
   const contenido = <View style={styles.centro}>{children}</View>;
   return fondo ? (
     <Superficie fondo={fondo} style={estilo}>
+      {dibujo}
       {contenido}
     </Superficie>
   ) : (
     <View style={estilo}>{contenido}</View>
+  );
+}
+
+/** El césped de delante de la portería, con la línea de gol. */
+function Area() {
+  return (
+    <View aria-hidden style={styles.area}>
+      <Cesped />
+      <View style={styles.lineaDeGol} />
+    </View>
   );
 }
 
@@ -260,7 +275,7 @@ function Ronda({ nombre, siguen }: (typeof RONDAS)[number]) {
                 />
                 <Path
                   d={CALAMAR.cuerpo}
-                  fill={sigue ? color : theme.background}
+                  fill={sigue ? color : 'none'}
                   stroke={color}
                   strokeWidth={sigue ? 0.8 : 1.4}
                   strokeLinejoin="round"
@@ -283,7 +298,10 @@ function Ronda({ nombre, siguen }: (typeof RONDAS)[number]) {
 }
 
 /** En la web, global.css ajusta el tamaño de lo que lleva esta marca. */
-const marca = (portada: 'nombre' | 'titulo') => ({ dataSet: { portada } });
+const marca = (portada: 'nombre' | 'presentacion' | 'titulo') => ({ dataSet: { portada } });
+
+/** Lo que se ve de césped por delante de la portería. */
+const ALTO_CESPED = 92;
 
 const styles = StyleSheet.create({
   franja: { alignItems: 'center', paddingHorizontal: Spacing.three, paddingVertical: Spacing.six },
@@ -296,19 +314,51 @@ const styles = StyleSheet.create({
   ancha: { flexGrow: 1.6, flexBasis: 440 },
   apertura: { alignItems: 'flex-end', rowGap: Spacing.four },
   presentacion: {
-    flexGrow: 1.2,
+    flexGrow: 1,
     flexShrink: 1,
     flexBasis: 440,
     gap: Spacing.three,
     paddingBottom: Spacing.three,
   },
-  nombre: { fontSize: 120, lineHeight: 104, textTransform: 'uppercase' },
+  nombre: { fontSize: 104, lineHeight: 118, textTransform: 'uppercase' },
   lema: { fontSize: 18, lineHeight: 27, maxWidth: 420 },
   botones: { gap: Spacing.two, maxWidth: 420 },
-  hueco: { flexGrow: 1, flexShrink: 1, flexBasis: 360, alignItems: 'center' },
+  hueco: { flexGrow: 1.6, flexShrink: 1, flexBasis: 360, alignItems: 'center' },
+  area: { position: 'absolute', left: 0, right: 0, bottom: 0, height: ALTO_CESPED },
+  lineaDeGol: { height: 5, backgroundColor: Colors.light.cal },
+  // Los postes se apoyan en la línea de gol, y el portero, un poco por delante.
+  porteria: {
+    width: '100%',
+    maxWidth: 640,
+    aspectRatio: 1.42,
+    marginBottom: ALTO_CESPED - 5,
+    // La red, iluminada: sin esto el portero no destacaría.
+    backgroundColor: 'rgba(255, 255, 255, 0.2)',
+    borderWidth: 9,
+    borderBottomWidth: 0,
+    borderColor: Colors.light.cal,
+    borderTopLeftRadius: 5,
+    borderTopRightRadius: 5,
+  },
+  sombra: {
+    position: 'absolute',
+    bottom: 26,
+    width: '56%',
+    maxWidth: 310,
+    height: 26,
+    borderRadius: '50%',
+    backgroundColor: 'rgba(4, 30, 15, 0.45)',
+  },
   // Sin `height`, la web usa el alto del archivo.
-  calamar: { width: '100%', height: 'auto', maxWidth: 480, aspectRatio: 824 / 830 },
-  titulo: { fontSize: 38, lineHeight: 42 },
+  calamar: {
+    position: 'absolute',
+    bottom: 36,
+    width: '66%',
+    height: 'auto',
+    maxWidth: 380,
+    aspectRatio: 824 / 830,
+  },
+  titulo: { fontSize: 38, lineHeight: 48, textTransform: 'uppercase' },
   fuerte: { fontWeight: 700 },
   ronda: { gap: Spacing.one },
   cuenta: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline' },
@@ -322,7 +372,7 @@ const styles = StyleSheet.create({
   tachado: { textDecorationLine: 'line-through' },
   ajuste: { gap: Spacing.half },
   nombreAjuste: { fontWeight: 600 },
-  valorAjuste: { fontSize: 30, lineHeight: 34 },
+  valorAjuste: { fontSize: 28, lineHeight: 40 },
   pie: {
     width: '100%',
     maxWidth: 512,

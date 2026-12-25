@@ -3,13 +3,13 @@ import { View, type ViewProps } from 'react-native';
 
 import { Colors } from '@/constants/theme';
 
-export type Fondo = 'marca' | 'sol' | 'oscura';
+export type Fondo = 'campo' | 'amarilla' | 'oscura';
 
 /** El fondo de marca sobre el que se está dibujando, o null si es el normal de la página. */
 export const SuperficieContext = createContext<Fondo | null>(null);
 
 /**
- * Bloque azul, amarillo u oscuro, igual en el modo claro y en el oscuro. Lo que lleva dentro usa los colores
+ * Bloque de césped, amarillo u oscuro, igual en el modo claro y en el oscuro. Lo que lleva dentro usa los colores
  * que se leen sobre él, sin tener que pedirlos.
  */
 export function Superficie({

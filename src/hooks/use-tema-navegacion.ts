@@ -25,7 +25,7 @@ export function useTemaNavegacion() {
     cabecera: {
       headerStyle: { backgroundColor: theme.ink },
       headerTintColor: theme.onInk,
-      headerTitleStyle: { fontFamily: FuenteTitulo, fontSize: 22 },
+      headerTitleStyle: { fontFamily: FuenteTitulo, fontSize: 20 },
       headerShadowVisible: false,
       headerLeft: Platform.OS === 'web' ? botonAtras : undefined,
     },

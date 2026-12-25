@@ -42,24 +42,24 @@ const styles = StyleSheet.create({
   },
   title: {
     fontFamily: FuenteTitulo,
-    fontSize: 56,
-    lineHeight: 58,
+    fontSize: 50,
+    lineHeight: 62,
   },
   subtitle: {
     fontFamily: FuenteTitulo,
-    fontSize: 32,
+    fontSize: 28,
     lineHeight: 38,
   },
   heading: {
     fontFamily: FuenteTitulo,
-    fontSize: 22,
-    lineHeight: 28,
+    fontSize: 19,
+    lineHeight: 27,
   },
   /** Título de un bloque dentro de una pantalla. */
   section: {
     fontFamily: FuenteTitulo,
-    fontSize: 28,
-    lineHeight: 30,
+    fontSize: 24,
+    lineHeight: 34,
   },
   link: {
     lineHeight: 30,

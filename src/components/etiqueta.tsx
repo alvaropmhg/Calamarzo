@@ -1,7 +1,8 @@
 import { StyleSheet, View } from 'react-native';
 
+import { TarjetaRoja } from '@/components/tarjeta-arbitro';
 import { ThemedText } from '@/components/themed-text';
-import { Radio, Spacing, type ThemeColor } from '@/constants/theme';
+import { Spacing, type ThemeColor } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 
 type Tono = 'normal' | 'bien' | 'mal' | 'oro';
@@ -18,6 +19,7 @@ export function Etiqueta({ children, tono = 'normal' }: { children: string; tono
   const { fondo, texto } = COLORES[tono];
   return (
     <View style={[styles.etiqueta, { backgroundColor: theme[fondo] }]}>
+      {tono === 'mal' && <TarjetaRoja />}
       <ThemedText style={styles.texto} themeColor={texto}>
         {children}
       </ThemedText>
@@ -26,6 +28,13 @@ export function Etiqueta({ children, tono = 'normal' }: { children: string; tono
 }
 
 const styles = StyleSheet.create({
-  etiqueta: { paddingHorizontal: Spacing.two + Spacing.half, paddingVertical: 3, borderRadius: Radio.pequeno },
-  texto: { fontSize: 12, lineHeight: 16, fontWeight: 700 },
+  etiqueta: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: Spacing.one + Spacing.half,
+    paddingHorizontal: Spacing.two + Spacing.half,
+    paddingVertical: 3,
+    borderRadius: 99,
+  },
+  texto: { fontSize: 12, lineHeight: 16, fontWeight: 600 },
 });

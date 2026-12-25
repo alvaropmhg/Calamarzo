@@ -15,7 +15,7 @@ export default function Root({ children }: PropsWithChildren) {
         {/* Para añadirla a la pantalla de inicio del móvil y abrirla a pantalla completa. */}
         <link rel="manifest" href="/manifest.json" />
         <link rel="apple-touch-icon" href="/iconos/apple-touch-icon.png" />
-        <meta name="theme-color" content="#1B3FC4" />
+        <meta name="theme-color" content="#0A3322" />
         <meta name="mobile-web-app-capable" content="yes" />
         <meta name="apple-mobile-web-app-capable" content="yes" />
         <meta name="apple-mobile-web-app-status-bar-style" content="black" />

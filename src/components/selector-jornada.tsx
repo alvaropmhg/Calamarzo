@@ -38,6 +38,6 @@ export function SelectorJornada({ numero, onAnterior, onSiguiente }: SelectorJor
 }
 
 const styles = StyleSheet.create({
-  selector: { flexDirection: 'row', alignItems: 'center', gap: Spacing.two },
-  titulo: { flex: 1, textAlign: 'center', fontSize: 30, lineHeight: 36 },
+  selector: { flexDirection: 'row', alignItems: 'center', gap: Spacing.three },
+  titulo: { flex: 1, textAlign: 'center', fontSize: 30, lineHeight: 42 },
 });

@@ -16,14 +16,14 @@ export const CALAMAR = {
 
 type VidasProps = {
   vidas: MisVidas;
-  /** En la cabecera, que es azul en los dos modos. */
+  /** En la cabecera, que es oscura también en el modo claro. */
   enCabecera?: boolean;
 };
 
 /** Mis vidas en un juego: un calamar lleno por cada una que me queda y vacío por cada gastada. */
 export function Vidas({ vidas: { quedan, total }, enCabecera = false }: VidasProps) {
   const tema = useTheme();
-  const { vida: lleno, vidaOjos: ojos, vidaVacia: vacio } = enCabecera ? Colors.marca : tema;
+  const { vida: lleno, vidaOjos: ojos, vidaVacia: vacio } = enCabecera ? Colors.oscura : tema;
   return (
     <View
       role="img"

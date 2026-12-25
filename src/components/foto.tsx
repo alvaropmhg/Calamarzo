@@ -12,11 +12,11 @@ export function Foto({ uri, nombre, lado = 32 }: FotoProps) {
   return (
     <View
       aria-hidden
-      style={[styles.marco, medidas, { backgroundColor: theme.backgroundSelected, borderColor: theme.marco }]}>
+      style={[styles.marco, medidas, { backgroundColor: theme.backgroundSelected }]}>
       {uri ? (
         <Image source={{ uri }} style={medidas} />
       ) : (
-        <ThemedText style={{ fontSize: lado * 0.45, lineHeight: lado - 3, fontWeight: 700 }}>
+        <ThemedText style={{ fontSize: lado * 0.45, lineHeight: lado, fontWeight: 700 }}>
           {[...nombre][0]?.toUpperCase()}
         </ThemedText>
       )}
@@ -25,5 +25,5 @@ export function Foto({ uri, nombre, lado = 32 }: FotoProps) {
 }
 
 const styles = StyleSheet.create({
-  marco: { alignItems: 'center', justifyContent: 'center', overflow: 'hidden', borderWidth: 1.5 },
+  marco: { alignItems: 'center', justifyContent: 'center', overflow: 'hidden' },
 });
