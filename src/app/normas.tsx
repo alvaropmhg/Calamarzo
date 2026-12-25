@@ -41,8 +41,8 @@ const APARTADOS = [
   {
     titulo: 'Si alguien se pasa',
     puntos: [
-      'Denuncia: en el chat, en «Más», debajo del mensaje; en la pestaña Grupo, junto a cada jugador o el propio grupo. Es confidencial.',
-      'Bloquea, también en «Más»: dejarás de ver los mensajes de esa persona en todos tus grupos.',
+      'Denuncia: en el chat, en los tres puntos de cada mensaje; en la pestaña Grupo, junto a cada jugador o el propio grupo. Es confidencial.',
+      'Bloquea, también en los tres puntos: dejarás de ver los mensajes de esa persona en todos tus grupos.',
       'Quien administra un grupo puede borrar mensajes y echar a gente.',
     ],
   },

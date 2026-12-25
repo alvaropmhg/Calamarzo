@@ -261,6 +261,7 @@ export type Database = {
           created_at: string;
           grupo_id: string;
           id: number;
+          responde_a: number | null;
           texto: string;
           usuario_id: string;
         };
@@ -268,6 +269,7 @@ export type Database = {
           created_at?: string;
           grupo_id: string;
           id?: never;
+          responde_a?: number | null;
           texto: string;
           usuario_id: string;
         };
@@ -275,6 +277,7 @@ export type Database = {
           created_at?: string;
           grupo_id?: string;
           id?: never;
+          responde_a?: number | null;
           texto?: string;
           usuario_id?: string;
         };
@@ -284,6 +287,13 @@ export type Database = {
             columns: ['grupo_id'];
             isOneToOne: false;
             referencedRelation: 'grupos';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'mensajes_responde_a_fkey';
+            columns: ['responde_a'];
+            isOneToOne: false;
+            referencedRelation: 'mensajes';
             referencedColumns: ['id'];
           },
           {
@@ -526,6 +536,34 @@ export type Database = {
           },
         ];
       };
+      reacciones: {
+        Row: {
+          created_at: string;
+          emoji: string;
+          grupo_id: string;
+          id: number;
+          mensaje_id: number;
+          usuario_id: string;
+        };
+        Insert: never;
+        Update: never;
+        Relationships: [
+          {
+            foreignKeyName: 'reacciones_mensaje_fkey';
+            columns: ['grupo_id', 'mensaje_id'];
+            isOneToOne: false;
+            referencedRelation: 'mensajes';
+            referencedColumns: ['grupo_id', 'id'];
+          },
+          {
+            foreignKeyName: 'reacciones_usuario_id_fkey';
+            columns: ['usuario_id'];
+            isOneToOne: false;
+            referencedRelation: 'usuarios';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
       temporadas: {
         Row: {
           fecha_fin: string;
@@ -630,6 +668,7 @@ export type Database = {
       };
       cambiar_vidas: { Args: { p_edicion_id: string; p_vidas: number }; Returns: undefined };
       ordenar_grupos: { Args: { p_grupos: string[] }; Returns: undefined };
+      reaccionar: { Args: { p_emoji?: string; p_mensaje_id: number }; Returns: undefined };
       resolver_denuncia: { Args: { p_accion: string; p_id: number }; Returns: undefined };
       ayuda_equipos: {
         Args: { p_temporada_id: number };

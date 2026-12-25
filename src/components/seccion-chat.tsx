@@ -1,19 +1,22 @@
 import { useFocusEffect } from 'expo-router';
 import { useHeaderHeight } from 'expo-router/react-navigation';
-import { Fragment, useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   KeyboardAvoidingView,
+  Pressable,
   ScrollView,
   StyleSheet,
   TextInput,
   View,
   type ScrollViewInstance,
+  type TextInputInstance,
 } from 'react-native';
 
 import { Bloquear } from '@/components/bloquear';
 import { Boton } from '@/components/boton';
 import { Denunciar, type Denunciado } from '@/components/denunciar';
 import { Cargando, Vacio } from '@/components/estado';
+import { Icono } from '@/components/icono';
 import { MensajeChat } from '@/components/mensaje-chat';
 import { MensajeError } from '@/components/mensaje-error';
 import { NormasChat } from '@/components/normas-chat';
@@ -24,7 +27,7 @@ import { useAhora } from '@/hooks/use-ahora';
 import { useConsulta } from '@/hooks/use-consulta';
 import { useFotos } from '@/hooks/use-fotos';
 import { useTheme } from '@/hooks/use-theme';
-import { escucharChat, MAX_TEXTO, pedirChat, type Mensaje } from '@/lib/chat';
+import { escucharChat, MAX_TEXTO, nickDe, pedirChat, reaccionar, type Mensaje } from '@/lib/chat';
 import { mensajeDeError } from '@/lib/errores';
 import { diaCercano } from '@/lib/fechas';
 import { rutaFoto } from '@/lib/fotos';
@@ -35,8 +38,7 @@ import { supabase } from '@/lib/supabase';
 const TANDA = 50;
 
 /** Para una frase, como «¿Bloquear a…?». */
-const nombrePara = (mensaje: Mensaje) =>
-  (mensaje.usuarios as Mensaje['usuarios'] | null)?.nick ?? 'esta persona';
+const nombrePara = (mensaje: Mensaje) => nickDe(mensaje) ?? 'esta persona';
 
 type SeccionChatProps = { grupoId: string; administro: boolean };
 
@@ -47,8 +49,16 @@ export function SeccionChat({ grupoId, administro }: SeccionChatProps) {
   const ahora = useAhora();
   const altoCabecera = useHeaderHeight();
   const lista = useRef<ScrollViewInstance>(null);
+  const entrada = useRef<TextInputInstance>(null);
+  /** Dónde empieza cada mensaje en la lista. */
+  const alturas = useRef(new Map<number, number>());
+  const alFinal = useRef(true);
+  const posicion = useRef(0);
+  /** Al abrir las opciones de un mensaje que no es el último, la lista no se mueve de aquí. */
+  const quieta = useRef<number | null>(null);
   const [cuantos, setCuantos] = useState(TANDA);
   const [texto, setTexto] = useState('');
+  const [respondiendoA, setRespondiendoA] = useState<number | null>(null);
   const [enviando, setEnviando] = useState(false);
   const [errorEnviar, setErrorEnviar] = useState<string | null>(null);
 
@@ -58,6 +68,8 @@ export function SeccionChat({ grupoId, administro }: SeccionChatProps) {
   const { datos: perfil, recargar: recargarPerfil } = useConsulta(pedirMio, 'perfil');
   const [denunciado, setDenunciado] = useState<Denunciado | null>(null);
   const [aBloquear, setABloquear] = useState<{ usuarioId: string; nombre: string } | null>(null);
+  // Si lo borran mientras tanto, deja de ser una respuesta.
+  const respondiendo = datos?.mensajes.find((m) => m.id === respondiendoA);
   const autores = [...new Set(datos?.mensajes.map((m) => m.usuario_id))].sort();
   const { fotos } = useFotos(autores.map((autor) => rutaFoto('usuarios', autor)));
 
@@ -82,15 +94,19 @@ export function SeccionChat({ grupoId, administro }: SeccionChatProps) {
     }
     setErrorEnviar(null);
     setEnviando(true);
-    const { error: fallo } = await supabase
-      .from('mensajes')
-      .insert({ grupo_id: grupoId, usuario_id: usuarioId, texto: texto.trim() });
+    const { error: fallo } = await supabase.from('mensajes').insert({
+      grupo_id: grupoId,
+      usuario_id: usuarioId,
+      texto: texto.trim(),
+      responde_a: respondiendo?.id,
+    });
     setEnviando(false);
     if (fallo) {
       setErrorEnviar(mensajeDeError(fallo));
       return;
     }
     setTexto('');
+    setRespondiendoA(null);
     recargar();
   }
 
@@ -104,10 +120,20 @@ export function SeccionChat({ grupoId, administro }: SeccionChatProps) {
     }
   }
 
+  async function alReaccionar(mensajeId: number, emoji: string | null) {
+    setErrorEnviar(null);
+    const { error: fallo } = await reaccionar(mensajeId, emoji);
+    if (fallo) {
+      setErrorEnviar(mensajeDeError(fallo));
+    }
+    recargar();
+  }
+
   if (!datos) {
     return <Pantalla>{error ? <MensajeError>{error}</MensajeError> : <Cargando />}</Pantalla>;
   }
   const { mensajes, hayAnteriores } = datos;
+  const enPantalla = new Set(mensajes.map((m) => m.id));
 
   return (
     <KeyboardAvoidingView
@@ -118,6 +144,22 @@ export function SeccionChat({ grupoId, administro }: SeccionChatProps) {
         ref={lista}
         style={styles.lista}
         keyboardShouldPersistTaps="handled"
+        scrollEventThrottle={16}
+        onScroll={({ nativeEvent: { contentOffset, contentSize, layoutMeasurement } }) => {
+          posicion.current = contentOffset.y;
+          alFinal.current =
+            contentOffset.y + layoutMeasurement.height > contentSize.height - Spacing.four;
+        }}
+        // Si se estaba al final, sigue ahí al llegar una reacción o abrir las opciones del último.
+        onContentSizeChange={() => {
+          if (quieta.current !== null) {
+            // El navegador puede haberla movido por su cuenta.
+            lista.current?.scrollTo({ y: quieta.current, animated: false });
+          } else if (alFinal.current) {
+            lista.current?.scrollToEnd({ animated: false });
+          }
+          quieta.current = null;
+        }}
         contentContainerStyle={styles.contenido}>
         <View style={styles.columna}>
           {hayAnteriores && (
@@ -137,8 +179,14 @@ export function SeccionChat({ grupoId, administro }: SeccionChatProps) {
             const fecha = diaCercano(mensaje.created_at, ahora);
             const cambiaElDia = i === 0 || diaCercano(mensajes[i - 1].created_at, ahora) !== fecha;
             const esMio = mensaje.usuario_id === usuarioId;
+            const { responde_a: originalId } = mensaje;
             return (
-              <Fragment key={mensaje.id}>
+              <View
+                key={mensaje.id}
+                style={styles.mensaje}
+                onLayout={({ nativeEvent }) => {
+                  alturas.current.set(mensaje.id, nativeEvent.layout.y);
+                }}>
                 {cambiaElDia && (
                   <ThemedText type="smallBold" themeColor="textSecondary" style={styles.dia}>
                     {fecha}
@@ -146,7 +194,20 @@ export function SeccionChat({ grupoId, administro }: SeccionChatProps) {
                 )}
                 <MensajeChat
                   mensaje={mensaje}
-                  esMio={esMio}
+                  usuarioId={usuarioId}
+                  onOpciones={() => {
+                    quieta.current = mensaje.id === ultimo ? null : posicion.current;
+                  }}
+                  onResponder={() => {
+                    setRespondiendoA(mensaje.id);
+                    entrada.current?.focus();
+                  }}
+                  onReaccionar={(emoji) => alReaccionar(mensaje.id, emoji)}
+                  onVerOriginal={
+                    originalId && enPantalla.has(originalId)
+                      ? () => lista.current?.scrollTo({ y: alturas.current.get(originalId) })
+                      : undefined
+                  }
                   foto={fotos[rutaFoto('usuarios', mensaje.usuario_id)]}
                   onBorrar={esMio || administro ? () => borrar(mensaje.id) : undefined}
                   onDenunciar={
@@ -170,7 +231,7 @@ export function SeccionChat({ grupoId, administro }: SeccionChatProps) {
                           })
                   }
                 />
-              </Fragment>
+              </View>
             );
           })}
         </View>
@@ -185,34 +246,58 @@ export function SeccionChat({ grupoId, administro }: SeccionChatProps) {
           {perfil && !perfil.normas_aceptadas_en ? (
             <NormasChat onAceptadas={recargarPerfil} />
           ) : (
-            <View style={styles.escribir}>
-              <TextInput
-                aria-label="Mensaje"
-                placeholder="Escribe un mensaje"
-                placeholderTextColor={theme.textSecondary}
-                value={texto}
-                onChangeText={setTexto}
-                maxLength={MAX_TEXTO}
-                submitBehavior="submit"
-                returnKeyType="send"
-                onSubmitEditing={enviar}
-                style={[
-                  styles.entrada,
-                  {
-                    color: theme.text,
-                    backgroundColor: theme.background,
-                    borderColor: theme.border,
-                  },
-                ]}
-              />
-              <Boton
-                titulo="Enviar"
-                icono="enviar"
-                soloIcono
-                disabled={enviando || !texto.trim()}
-                onPress={enviar}
-              />
-            </View>
+            <>
+              {respondiendo && (
+                <View style={[styles.respuesta, { borderColor: theme.primary }]}>
+                  <View style={styles.respondido}>
+                    <ThemedText type="smallBold" themeColor="accent">
+                      {respondiendo.usuario_id === usuarioId
+                        ? 'Respondes a tu mensaje'
+                        : `Respondes a ${nombrePara(respondiendo)}`}
+                    </ThemedText>
+                    <ThemedText type="small" themeColor="textSecondary" numberOfLines={1}>
+                      {respondiendo.texto}
+                    </ThemedText>
+                  </View>
+                  <Pressable
+                    role="button"
+                    aria-label="No responder"
+                    onPress={() => setRespondiendoA(null)}
+                    style={styles.quitar}>
+                    <Icono nombre="cerrar" lado={18} color="textSecondary" />
+                  </Pressable>
+                </View>
+              )}
+              <View style={styles.escribir}>
+                <TextInput
+                  ref={entrada}
+                  aria-label="Mensaje"
+                  placeholder="Escribe un mensaje"
+                  placeholderTextColor={theme.textSecondary}
+                  value={texto}
+                  onChangeText={setTexto}
+                  maxLength={MAX_TEXTO}
+                  submitBehavior="submit"
+                  returnKeyType="send"
+                  onSubmitEditing={enviar}
+                  style={[
+                    styles.entrada,
+                    {
+                      color: theme.text,
+                      backgroundColor: theme.background,
+                      borderColor: theme.border,
+                    },
+                  ]}
+                />
+                <Boton
+                  titulo="Enviar"
+                  icono="enviar"
+                  soloIcono
+                  disabled={enviando || !texto.trim()}
+                  onPress={enviar}
+                />
+              </View>
+            </>
           )}
         </View>
       </View>
@@ -242,6 +327,15 @@ const styles = StyleSheet.create({
     paddingVertical: Spacing.two,
     paddingHorizontal: Spacing.three,
   },
+  mensaje: { gap: Spacing.two },
+  respuesta: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    borderLeftWidth: 3,
+    paddingLeft: Spacing.two,
+  },
+  respondido: { flex: 1, minWidth: 0 },
+  quitar: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
   escribir: { flexDirection: 'row', gap: Spacing.two },
   entrada: {
     flex: 1,

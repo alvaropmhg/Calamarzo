@@ -23,7 +23,7 @@ const APARTADOS = [
       'Tu cuenta: email, nick y contraseña. La contraseña se guarda cifrada y no podemos leerla.',
       'Tu foto de perfil y la de los grupos que administras, si las pones.',
       'Lo que haces en el juego: tus grupos, los equipos que eliges, tus resultados, logros y avisos.',
-      'Los mensajes que escribes en el chat de tus grupos.',
+      'Los mensajes que escribes en el chat de tus grupos y tus reacciones.',
       'Si activas las notificaciones, la dirección que da tu navegador para enviarlas a cada dispositivo y cuáles quieres recibir.',
       'Las personas a las que bloqueas o que quien administra echa de un grupo, las denuncias y la fecha en que aceptas las normas.',
       'Datos técnicos de cada conexión, como la dirección IP, el navegador y la hora. Los registran los servicios que alojan la web y la base de datos.',
@@ -45,7 +45,7 @@ const APARTADOS = [
   {
     titulo: 'Quién ve qué',
     puntos: [
-      'Las personas de tus grupos ven tu nick, tu foto, tus mensajes, tus elecciones cuando toca y tus resultados.',
+      'Las personas de tus grupos ven tu nick, tu foto, tus mensajes y reacciones, tus elecciones cuando toca y tus resultados.',
       'Cualquiera de tu grupo puede compartir fuera una imagen con el resumen de una jornada: el nombre del grupo, los nicks, los equipos y los resultados.',
       'Tu email no lo ven los demás jugadores.',
       'El nombre, la descripción y la foto de un grupo público los puede ver cualquiera con cuenta. El nombre y la descripción de un grupo privado, quien tenga su código.',
@@ -69,7 +69,7 @@ const APARTADOS = [
     titulo: 'Cuánto tiempo los guardamos',
     puntos: [
       'Los de tu cuenta, hasta que la elimines.',
-      'Los mensajes, hasta que los borres, se elimine el grupo o elimines tu cuenta.',
+      'Los mensajes y sus reacciones, hasta que los borres, se elimine el grupo o elimines tu cuenta.',
       'Los datos para enviarte notificaciones a un dispositivo, hasta que las desactives en él. Si cierras la sesión o quitas el permiso, dejan de llegar y se borran al intentar enviar la siguiente.',
       'Las denuncias, un año como mucho. Incluyen una copia del mensaje denunciado, aunque su autor lo borre. Si la persona denunciada elimina su cuenta, se borran.',
       'Las copias de seguridad, 30 días como mucho. Lo que borras desaparece también de ellas al pasar ese tiempo. Solo se usan para recuperar los datos si algo falla.',
@@ -82,7 +82,7 @@ const APARTADOS = [
       'En la app: Perfil, Ajustes del perfil, Eliminar mi cuenta. Sin la app: abre «Eliminar mi cuenta» en la portada de la web. Es inmediato y no se puede deshacer.',
     ],
     puntos: [
-      'Se borra tu perfil, tu email, tu foto, tus elecciones, tus logros, tus avisos, tus notificaciones y todos tus mensajes.',
+      'Se borra tu perfil, tu email, tu foto, tus elecciones, tus logros, tus avisos, tus notificaciones y todos tus mensajes y reacciones.',
       'Si administras un grupo, pasa a la persona que lleve más tiempo en él. El grupo y la foto que tenga se quedan. Si solo estabas tú, se borra.',
       'Si habías denunciado algo, la denuncia sigue, pero ya sin tu nombre.',
       'En las copias de seguridad, tus datos tardan como mucho 30 días en desaparecer.',

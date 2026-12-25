@@ -6,13 +6,22 @@ import { Icono } from '@/components/icono';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
 import { Radio, Spacing } from '@/constants/theme';
-import type { Mensaje } from '@/lib/chat';
+import { useTheme } from '@/hooks/use-theme';
+import { nickDe, REACCIONES, type Mensaje } from '@/lib/chat';
 import { hora } from '@/lib/fechas';
+import { enLista } from '@/lib/textos';
 
 type MensajeChatProps = {
   mensaje: Mensaje;
-  esMio: boolean;
+  usuarioId: string;
   foto?: string;
+  /** Al abrir o cerrar las opciones, que cambia lo que ocupa. */
+  onOpciones: () => void;
+  onResponder: () => void;
+  /** Con `null`, quita la reacción. */
+  onReaccionar: (emoji: string | null) => void;
+  /** Solo si el mensaje al que responde está en pantalla. */
+  onVerOriginal?: () => void;
   /** Solo si esta persona puede borrarlo. */
   onBorrar?: () => void;
   /** Solo en los mensajes de otras personas. */
@@ -22,39 +31,117 @@ type MensajeChatProps = {
 
 export function MensajeChat({
   mensaje,
-  esMio,
+  usuarioId,
   foto,
+  onOpciones,
+  onResponder,
+  onReaccionar,
+  onVerOriginal,
   onBorrar,
   onDenunciar,
   onBloquear,
 }: MensajeChatProps) {
   const [confirmando, setConfirmando] = useState(false);
   const [abierto, setAbierto] = useState(false);
-  // Quien sale del grupo deja de verse, aunque sus mensajes sigan aquí.
-  const nick = (mensaje.usuarios as Mensaje['usuarios'] | null)?.nick ?? 'Ya no está en el grupo';
+  const theme = useTheme();
+  const esMio = mensaje.usuario_id === usuarioId;
+  const nick = nickDe(mensaje) ?? 'Ya no está en el grupo';
+  const { original } = mensaje;
+  const mia = mensaje.reacciones.find((r) => r.usuario_id === usuarioId)?.emoji;
+  const reacciones = REACCIONES.map(({ emoji, nombre }) => ({
+    emoji,
+    nombre,
+    de: mensaje.reacciones.filter((r) => r.emoji === emoji),
+  })).filter(({ de }) => de.length > 0);
+
+  /** Pone el emoji o, si ya era el mío, lo quita. */
+  function elegir(emoji: string) {
+    onReaccionar(emoji === mia ? null : emoji);
+    setAbierto(false);
+  }
 
   return (
     <View style={[styles.fila, esMio && styles.mia]}>
       {!esMio && <Foto uri={foto} nombre={nick} />}
       <ThemedView type={esMio ? 'primarySoft' : 'backgroundElement'} style={styles.burbuja}>
         {!esMio && <ThemedText type="smallBold">{nick}</ThemedText>}
+        {mensaje.responde_a && (
+          <Pressable
+            role={onVerOriginal && 'button'}
+            aria-label={onVerOriginal && 'Ver el mensaje al que responde'}
+            disabled={!onVerOriginal}
+            onPress={onVerOriginal}
+            style={[
+              styles.cita,
+              { backgroundColor: theme.background, borderColor: theme.primary },
+            ]}>
+            {original ? (
+              <>
+                <ThemedText type="smallBold" themeColor="accent">
+                  {nickDe(original) ?? 'Ya no está en el grupo'}
+                </ThemedText>
+                <ThemedText type="small" numberOfLines={2}>
+                  {original.texto}
+                </ThemedText>
+              </>
+            ) : (
+              <ThemedText type="small" themeColor="textSecondary">
+                No puedes ver este mensaje
+              </ThemedText>
+            )}
+          </Pressable>
+        )}
         <ThemedText selectable>{mensaje.texto}</ThemedText>
+        {reacciones.length > 0 && (
+          <View style={styles.reacciones}>
+            {reacciones.map(({ emoji, nombre, de }) => (
+              <Pressable
+                key={emoji}
+                role="button"
+                aria-label={`${emoji === mia ? 'Quitar' : 'Añadir'} ${nombre}. Hay ${de.length}`}
+                hitSlop={Spacing.one}
+                onPress={() => elegir(emoji)}
+                style={({ pressed }) => [
+                  styles.reaccion,
+                  {
+                    backgroundColor: theme.background,
+                    borderColor: theme[emoji === mia ? 'primary' : 'border'],
+                  },
+                  pressed && styles.pulsado,
+                ]}>
+                <ThemedText type="smallBold">{`${emoji} ${de.length}`}</ThemedText>
+              </Pressable>
+            ))}
+          </View>
+        )}
         <View style={styles.pie}>
           <ThemedText type="small" themeColor="textSecondary">
             {hora(mensaje.created_at)}
           </ThemedText>
-          {(onBorrar || onDenunciar || onBloquear) && (
+          <Pressable
+            role="button"
+            aria-label={esMio ? 'Opciones de tu mensaje' : `Opciones del mensaje de ${nick}`}
+            aria-expanded={abierto}
+            hitSlop={Spacing.three}
+            onPress={() => {
+              onOpciones();
+              setAbierto(!abierto);
+              setConfirmando(false);
+            }}
+            style={styles.menu}>
+            <Icono nombre="menu" lado={18} color="textSecondary" />
+          </Pressable>
+          {abierto && !confirmando && (
             <Pressable
               role="button"
-              aria-label={esMio ? 'Opciones de tu mensaje' : `Opciones del mensaje de ${nick}`}
-              aria-expanded={abierto}
-              hitSlop={Spacing.three}
+              hitSlop={Spacing.two}
               onPress={() => {
-                setAbierto(!abierto);
-                setConfirmando(false);
-              }}
-              style={styles.menu}>
-              <Icono nombre="menu" lado={18} color="textSecondary" />
+                setAbierto(false);
+                onResponder();
+              }}>
+              <ThemedText type="smallBold" themeColor="accent">
+                Responder
+              </ThemedText>
             </Pressable>
           )}
           {abierto && onBorrar && (
@@ -89,6 +176,35 @@ export function MensajeChat({
             </Pressable>
           )}
         </View>
+        {abierto && !confirmando && (
+          <>
+            <View style={styles.elegir}>
+              {REACCIONES.map(({ emoji, nombre }) => (
+                <Pressable
+                  key={emoji}
+                  role="button"
+                  aria-label={`${emoji === mia ? 'Quitar' : 'Reaccionar con'} ${nombre}`}
+                  onPress={() => elegir(emoji)}
+                  style={({ pressed }) => [
+                    styles.opcion,
+                    emoji === mia && { backgroundColor: theme.backgroundSelected },
+                    pressed && styles.pulsado,
+                  ]}>
+                  <ThemedText style={styles.emoji}>{emoji}</ThemedText>
+                </Pressable>
+              ))}
+            </View>
+            {reacciones.map(({ emoji, de }) => (
+              <ThemedText key={emoji} type="small" themeColor="textSecondary">
+                {`${emoji} ${enLista(
+                  de.map((r) =>
+                    r.usuario_id === usuarioId ? 'Tú' : (nickDe(r) ?? 'alguien que ya no está')
+                  )
+                )}`}
+              </ThemedText>
+            ))}
+          </>
+        )}
       </ThemedView>
     </View>
   );
@@ -109,6 +225,37 @@ const styles = StyleSheet.create({
     borderRadius: Radio.medio,
     gap: Spacing.half,
   },
+  cita: {
+    borderLeftWidth: 3,
+    borderRadius: Spacing.one,
+    paddingVertical: Spacing.one,
+    paddingHorizontal: Spacing.two,
+    marginVertical: Spacing.half,
+  },
+  reacciones: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: Spacing.one,
+    marginVertical: Spacing.one,
+  },
+  reaccion: {
+    minHeight: 32,
+    justifyContent: 'center',
+    paddingHorizontal: Spacing.two,
+    borderWidth: 1,
+    borderRadius: 16,
+  },
+  elegir: { flexDirection: 'row' },
+  opcion: {
+    flexBasis: 38,
+    flexShrink: 1,
+    height: 44,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderRadius: Radio.pequeno,
+  },
+  emoji: { fontSize: 24, lineHeight: 32 },
+  pulsado: { opacity: 0.6 },
   menu: { width: 24, height: 24, alignItems: 'center', justifyContent: 'center' },
   pie: { flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', columnGap: Spacing.three },
 });
