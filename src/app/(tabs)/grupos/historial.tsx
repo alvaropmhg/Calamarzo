@@ -15,6 +15,7 @@ import { useConsulta } from '@/hooks/use-consulta';
 import { useFotos } from '@/hooks/use-fotos';
 import { rutaFoto } from '@/lib/fotos';
 import { pedirJuegoTerminado, porJornada, textoGanadores, textoJornadas } from '@/lib/historial';
+import { nombreJornada } from '@/lib/jornadas';
 import type { Edicion, Participante } from '@/lib/juego';
 import { useSesion } from '@/lib/sesion';
 import { enLista } from '@/lib/textos';
@@ -55,10 +56,12 @@ function JuegoTerminado({ edicion, error }: { edicion: Edicion; error: string | 
   const { ganadores, caidos } = porJornada(edicion);
   const titulo = textoGanadores(edicion.participantes, sesion?.user.id);
   const yo = edicion.participantes.find((p) => p.usuario_id === sesion?.user.id);
+  const { liga } = edicion.temporadas;
 
   const fila = (participante: Participante) => (
     <Fila
       key={participante.id}
+      liga={liga}
       participante={participante}
       soyYo={participante === yo}
       foto={fotos[rutaFoto('usuarios', participante.usuario_id)]}
@@ -72,9 +75,9 @@ function JuegoTerminado({ edicion, error }: { edicion: Edicion; error: string | 
           sobre={`${edicion.temporadas.ligas.nombre} · ${textoJornadas(edicion)}`}
           titulo={titulo}
           tituloLargo={titulo.length > 14}>
-          {yo?.estado === 'eliminado' && (
+          {yo?.estado === 'eliminado' && yo.eliminado_en !== null && (
             <ThemedText themeColor="textSecondary">
-              Tú caíste en la jornada {yo.eliminado_en}.
+              Tú caíste en la {nombreJornada(liga, yo.eliminado_en)}.
             </ThemedText>
           )}
         </Cabezal>
@@ -90,8 +93,8 @@ function JuegoTerminado({ edicion, error }: { edicion: Edicion; error: string | 
           key={jornada}
           titulo={
             quienes.length === 1
-              ? `Cayó en la jornada ${jornada}`
-              : `Cayeron en la jornada ${jornada} (${quienes.length})`
+              ? `Cayó en la ${nombreJornada(liga, jornada)}`
+              : `Cayeron en la ${nombreJornada(liga, jornada)} (${quienes.length})`
           }>
           {quienes.map(fila)}
         </Tarjeta>
@@ -104,12 +107,12 @@ function JuegoTerminado({ edicion, error }: { edicion: Edicion; error: string | 
   );
 }
 
-type FilaProps = { participante: Participante; soyYo: boolean; foto?: string };
+type FilaProps = { liga: string; participante: Participante; soyYo: boolean; foto?: string };
 
-function Fila({ participante, soyYo, foto }: FilaProps) {
+function Fila({ liga, participante, soyYo, foto }: FilaProps) {
   const { usuarios, selecciones, eliminado_en: caida, perdonadas } = participante;
   const ultima = selecciones.find((s) => s.jornadas.numero === caida);
-  const vidas = [...perdonadas].sort((a, b) => a - b).map(String);
+  const vidas = [...perdonadas].sort((a, b) => a - b).map((numero) => nombreJornada(liga, numero));
   return (
     <ConFoto uri={foto} nombre={usuarios.nick}>
       <ThemedText style={styles.nick}>
@@ -118,20 +121,20 @@ function Fila({ participante, soyYo, foto }: FilaProps) {
       </ThemedText>
       {caida !== null && (
         <ThemedText type="small">
-          {participante.estado === 'ganador' && `Aguantó hasta la jornada ${caida}. `}
+          {participante.estado === 'ganador' && `Aguantó hasta la ${nombreJornada(liga, caida)}. `}
           {ultima ? `Falló con ${ultima.equipos.nombre_corto}` : 'No eligió equipo a tiempo'}
         </ThemedText>
       )}
       {vidas.length > 0 && (
         <ThemedText type="small" themeColor="gold">
           {vidas.length === 1
-            ? `Gastó una vida en la jornada ${vidas[0]}`
-            : `Gastó ${vidas.length} vidas, en las jornadas ${enLista(vidas)}`}
+            ? `Gastó una vida en la ${vidas[0]}`
+            : `Gastó ${vidas.length} vidas: ${enLista(vidas)}`}
         </ThemedText>
       )}
       <View style={styles.elecciones}>
         {/* Lo que alguien eligió para después del final no llegó a jugarse. */}
-        <Elecciones selecciones={selecciones.filter((s) => s.resultado !== 'pendiente')} />
+        <Elecciones liga={liga} selecciones={selecciones.filter((s) => s.resultado !== 'pendiente')} />
       </View>
     </ConFoto>
   );

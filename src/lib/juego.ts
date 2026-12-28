@@ -3,7 +3,7 @@ import { supabase } from '@/lib/supabase';
 /** Un juego con quien participa y lo que ha elegido cada uno. */
 export const CAMPOS_EDICION =
   `id, estado, permite_empate, vidas, temporada_id, inicio:jornadas!grupo_ediciones_jornada_inicio_id_fkey(numero),
-  grupos(nombre), temporadas(ligas(nombre)),
+  grupos(nombre), temporadas(liga, ligas(nombre)),
   participantes(id, usuario_id, estado, eliminado_en, perdonadas, usuarios(nick),
     vuelta:jornadas!participantes_vuelta_id_fkey(numero, limite),
     selecciones(jornada_id, equipo_id, resultado, equipos(nombre_corto), jornadas(numero)))`;

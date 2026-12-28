@@ -58,7 +58,7 @@ const EQUIPOS: { id: number; nombre: string; usado?: number }[] = [
 ];
 
 const AJUSTES = [
-  { nombre: 'Liga', valor: 'LaLiga, Premier League o Serie\u00A0A' },
+  { nombre: 'Liga', valor: 'LaLiga, Premier, Serie\u00A0A o Champions' },
   { nombre: 'Empate', valor: 'Sigues o caes' },
   { nombre: 'Vidas', valor: 'Ninguna o hasta 5' },
 ];

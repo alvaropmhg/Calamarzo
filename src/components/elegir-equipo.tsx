@@ -10,12 +10,14 @@ import { Spacing } from '@/constants/theme';
 import { useConsulta } from '@/hooks/use-consulta';
 import { mensajeDeError } from '@/lib/errores';
 import { fechaYHora } from '@/lib/fechas';
+import { rondaDe, tituloJornada } from '@/lib/jornadas';
 import { pedirAyuda, type Jornada, type Participante } from '@/lib/juego';
 import { supabase } from '@/lib/supabase';
 
 type ElegirEquipoProps = {
   edicionId: string;
   temporadaId: number;
+  liga: string;
   jornada: Jornada;
   yo: Participante;
   /** Le quedan vidas para volver si falla. */
@@ -28,6 +30,7 @@ type ElegirEquipoProps = {
 export function ElegirEquipo({
   edicionId,
   temporadaId,
+  liga,
   jornada,
   yo,
   conVidas,
@@ -42,6 +45,7 @@ export function ElegirEquipo({
   const { datos: ayudas, error: errorAyuda } = useConsulta(pedir, `ayuda:${temporadaId}`);
 
   const elegido = yo.selecciones.find((s) => s.jornada_id === jornada.id);
+  const ronda = rondaDe(liga, jornada.numero);
   const usados = new Set(
     yo.selecciones.filter((s) => s.jornada_id !== jornada.id).map((s) => s.equipo_id)
   );
@@ -64,11 +68,20 @@ export function ElegirEquipo({
 
   return (
     <Tarjeta
-      titulo={`Jornada ${jornada.numero}: ${elegido ? 'cambia si quieres' : 'elige tu equipo'}`}>
+      titulo={`${tituloJornada(liga, jornada.numero)}: ${elegido ? 'cambia si quieres' : 'elige tu equipo'}`}>
       <ThemedText>{reglas}</ThemedText>
+      {ronda && (
+        <ThemedText themeColor="textSecondary">
+          Cuenta el resultado de este partido a los 90 minutos: sin prórroga, penaltis ni el global
+          de la eliminatoria.
+        </ThemedText>
+      )}
+      {ronda && jornada.partidos.length < ronda.partidos && (
+        <ThemedText themeColor="textSecondary">Todavía faltan cruces por decidir.</ThemedText>
+      )}
       {jornada.partidos.some((partido) => !partido.hora_confirmada) && (
         <ThemedText themeColor="textSecondary">
-          La liga aún no ha confirmado todos los horarios, así que la hora límite puede adelantarse.
+          Aún no están confirmados todos los horarios, así que la hora límite puede adelantarse.
         </ThemedText>
       )}
       {!elegido && (

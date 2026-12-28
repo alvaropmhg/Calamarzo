@@ -1,6 +1,6 @@
 import { pedirJuego, plazoVuelta, type Edicion, type Participante } from '@/lib/juego';
 import { supabase } from '@/lib/supabase';
-import { enLista } from '@/lib/textos';
+import { conMayuscula, enLista } from '@/lib/textos';
 
 /** El último juego de un grupo y sus jornadas con el plazo cerrado, de la primera a la última. */
 export async function pedirResumen(grupoId: string) {
@@ -122,8 +122,6 @@ export function textoVidaPerdida({ haVuelto, quedan }: VidaPerdida) {
   }
   return quedan === 0 ? 'Si vuelve, será su última vida' : `Si vuelve, ${cuantas}`;
 }
-
-const conMayuscula = (frase: string) => frase.charAt(0).toUpperCase() + frase.slice(1);
 
 /** El titular de una jornada y una frase que lo explica. */
 export function textoResumen(

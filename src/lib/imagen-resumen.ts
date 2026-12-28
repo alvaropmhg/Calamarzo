@@ -8,7 +8,8 @@ import type { EtiquetaJugada, Jugada, VidaPerdida } from '@/lib/resumen';
 export type DatosImagen = {
   grupo: string;
   liga: string;
-  jornada: number;
+  /** Por ejemplo: "Jornada 7" o "Ida de octavos". */
+  jornada: string;
   titulo: string;
   secciones: { titulo: string; tono: Tono; jugadas: JugadaImagen[] }[];
   web: string;
@@ -278,7 +279,7 @@ export async function crearImagen(datos: DatosImagen): Promise<File> {
   escribirNombre(c, datos.grupo, { x: MARGEN, y: 192, ancho: anchoCabecera, lado: 64 });
   c.font = normal(34, 600);
   c.fillStyle = COLOR.onInkSecondary;
-  c.fillText(`${datos.liga} · Jornada ${datos.jornada}`, MARGEN, 248);
+  c.fillText(`${datos.liga} · ${datos.jornada}`, MARGEN, 248);
 
   c.font = titular(124);
   c.fillStyle = COLOR.primary;
@@ -322,5 +323,5 @@ export async function crearImagen(datos: DatosImagen): Promise<File> {
   if (!imagen) {
     throw new Error('Sin imagen');
   }
-  return new File([imagen], `ultima-ronda-jornada-${datos.jornada}.png`, { type: 'image/png' });
+  return new File([imagen], `ultima-ronda-${datos.jornada.toLowerCase().replaceAll(' ', '-')}.png`, { type: 'image/png' });
 }

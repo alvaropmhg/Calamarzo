@@ -1,3 +1,4 @@
+import { nombreJornada, rondaDe, tituloJornada } from '@/lib/jornadas';
 import { CAMPOS_EDICION, type Edicion, type Participante } from '@/lib/juego';
 import { ultimaJornada } from '@/lib/resumen';
 import { supabase } from '@/lib/supabase';
@@ -51,11 +52,18 @@ export function textoGanadores(
   return yo ? `Ganaste con ${enLista(nicks)}` : `Ganaron ${enLista(nicks)}`;
 }
 
-/** Por ejemplo: "Jornada 17" o "Jornadas 17 a 21". */
+/** Por ejemplo: "Jornada 17", "Jornadas 17 a 21" o "De la jornada 7 a la final". */
 export function textoJornadas(edicion: Edicion) {
   const desde = edicion.inicio.numero;
   const hasta = Math.max(desde, ultimaJornada(edicion));
-  return desde === hasta ? `Jornada ${desde}` : `Jornadas\u00a0${desde}\u00a0a\u00a0${hasta}`;
+  const { liga } = edicion.temporadas;
+  if (desde === hasta) {
+    return tituloJornada(liga, desde);
+  }
+  if (rondaDe(liga, hasta)) {
+    return `De la ${nombreJornada(liga, desde)} a la ${nombreJornada(liga, hasta)}`;
+  }
+  return `Jornadas\u00a0${desde}\u00a0a\u00a0${hasta}`;
 }
 
 /** Quien ganó y quien cayó en cada jornada, de la última a la primera. */

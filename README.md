@@ -38,6 +38,10 @@ La función `supabase/functions/sincronizar-liga` trae el calendario, los result
 Para añadir otra liga, inserta su código de football-data.org en la tabla `ligas`. Cuando tenga los
 partidos cargados y las camisetas en `src/lib/camisetas.ts`, pon `activa` a `true` para mostrarla.
 
+La Champions (`CL`) tiene eliminatorias, y sus cruces no llegan hasta cada sorteo. Cada temporada, cuando
+estén cargadas las 8 jornadas de la fase de liga, inserta las jornadas 9 a 17 con las fechas de la UEFA,
+como en la migración `eliminatorias_de_champions`. Sin ellas, los juegos acabarían en la jornada 8.
+
 ### Notificaciones
 
 La función `supabase/functions/enviar-notificaciones` las envía a los móviles con Web Push. Despliégala

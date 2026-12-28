@@ -4,7 +4,7 @@ import { StyleSheet, View } from 'react-native';
 
 import { Cabezal } from '@/components/cabezal';
 import { Camiseta } from '@/components/camiseta';
-import { Cargando } from '@/components/estado';
+import { Cargando, Vacio } from '@/components/estado';
 import { MensajeError } from '@/components/mensaje-error';
 import { Opciones } from '@/components/opciones';
 import { Pantalla } from '@/components/pantalla';
@@ -15,6 +15,7 @@ import { Radio, Spacing } from '@/constants/theme';
 import { useConsulta } from '@/hooks/use-consulta';
 import { useTheme } from '@/hooks/use-theme';
 import { dia } from '@/lib/fechas';
+import { nombreJornada, tituloJornada } from '@/lib/jornadas';
 import { marcador, pedirMisEquipos, pedirPartidos, type Partido } from '@/lib/partidos';
 import { enLista } from '@/lib/textos';
 import { useSesion } from '@/lib/sesion';
@@ -78,11 +79,15 @@ export default function CalendarioScreen() {
         />
       )}
       <SelectorJornada
-        numero={jornada.numero}
+        titulo={tituloJornada(liga, jornada.numero)}
         onAnterior={posicion > 0 ? () => setElegida(posicion - 1) : undefined}
         onSiguiente={posicion < jornadas.length - 1 ? () => setElegida(posicion + 1) : undefined}
       />
-      <Partidos key={jornada.id} jornadaId={jornada.id} />
+      <Partidos
+        key={jornada.id}
+        jornadaId={jornada.id}
+        nombre={nombreJornada(liga, jornada.numero)}
+      />
       {/* Lo exigen las condiciones de football-data.org. */}
       <ThemedText type="small" themeColor="textSecondary">
         Football data provided by the Football-Data.org API
@@ -107,7 +112,7 @@ function porDias(partidos: Partido[]) {
   return dias;
 }
 
-function Partidos({ jornadaId }: { jornadaId: number }) {
+function Partidos({ jornadaId, nombre }: { jornadaId: number; nombre: string }) {
   const theme = useTheme();
   const pedir = useCallback(() => pedirPartidos(jornadaId), [jornadaId]);
   const { datos: partidos, error } = useConsulta(pedir, `partidos:${jornadaId}`);
@@ -136,6 +141,12 @@ function Partidos({ jornadaId }: { jornadaId: number }) {
     <>
       <MensajeError>{error}</MensajeError>
       {!partidos && !error && <Cargando />}
+      {partidos?.length === 0 && (
+        <Vacio
+          titulo="Faltan los cruces"
+          texto={`Los partidos saldrán cuando se sepa quién juega la ${nombre}.`}
+        />
+      )}
       {porDias(partidos ?? []).map(({ titulo, partidos: delDia }) => (
         <Tarjeta key={titulo} titulo={titulo}>
           {delDia.map((partido) => {

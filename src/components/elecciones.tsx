@@ -3,12 +3,15 @@ import { StyleSheet, View } from 'react-native';
 import { Camiseta } from '@/components/camiseta';
 import { ThemedText } from '@/components/themed-text';
 import { Spacing } from '@/constants/theme';
+import { tituloJornada } from '@/lib/jornadas';
 import type { Participante } from '@/lib/juego';
 
 const MARCAS: Record<string, string> = { superada: '✓', fallada: '✗', pendiente: '…' };
 
+type EleccionesProps = Pick<Participante, 'selecciones'> & { liga: string };
+
 /** Los equipos que ha elegido alguien en un juego, de la primera jornada a la última. */
-export function Elecciones({ selecciones }: Pick<Participante, 'selecciones'>) {
+export function Elecciones({ liga, selecciones }: EleccionesProps) {
   if (selecciones.length === 0) {
     return null;
   }
@@ -20,7 +23,7 @@ export function Elecciones({ selecciones }: Pick<Participante, 'selecciones'>) {
           <View
             key={s.jornada_id}
             role="img"
-            aria-label={`Jornada ${s.jornadas.numero}: ${s.equipos.nombre_corto}, ${s.resultado}`}
+            aria-label={`${tituloJornada(liga, s.jornadas.numero)}: ${s.equipos.nombre_corto}, ${s.resultado}`}
             style={styles.seleccion}>
             <Camiseta equipoId={s.equipo_id} lado={20} />
             <ThemedText type="small" themeColor="textSecondary">

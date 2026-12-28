@@ -35,6 +35,11 @@ export function CampoLiga({ datos, onCambio }: CamposJuegoProps) {
           onCambio={(liga) => onCambio({ ...datos, liga })}
         />
       )}
+      {datos.liga === 'CL' && (
+        <ThemedText type="small" themeColor="textSecondary">
+          Incluye las eliminatorias hasta la final. La ida y la vuelta son dos jornadas distintas.
+        </ThemedText>
+      )}
     </>
   );
 }
