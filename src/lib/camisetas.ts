@@ -53,6 +53,26 @@ export const CAMISETAS: Record<number, Diseno> = {
   1044: { color: '#111111', borde: '#D8202F', dibujo: rayas('#D8202F') }, // Bournemouth
   1076: { color: '#7CC0EC', borde: '#1C2F5C' }, // Coventry City
   5335: { color: '#FFFFFF', borde: '#111111', mangas: '#0B8A43' }, // Racing
+  98: { color: '#C8202F', borde: '#111111', dibujo: rayas('#111111') }, // Milan
+  99: { color: '#5B2C86', borde: '#FFFFFF' }, // Fiorentina
+  100: { color: '#8E1F2F', borde: '#F2B632' }, // Roma
+  102: { color: '#1E5AA8', borde: '#111111', mangas: '#111111', dibujo: rayas('#111111') }, // Atalanta
+  103: { color: '#1B2F5C', borde: '#FFFFFF', dibujo: rayas('#B3202E') }, // Bologna
+  104: { color: '#B01E35', borde: '#FFFFFF', mangas: '#14284F' }, // Cagliari
+  107: { color: '#B01E2E', borde: '#F2C230', mangas: '#14284F', dibujo: rayas('#14284F') }, // Genoa
+  108: { color: '#1356B0', borde: '#F2C230', dibujo: rayas('#111111') }, // Inter
+  109: { color: '#FFFFFF', borde: '#C9A227', mangas: '#111111', dibujo: rayas('#111111') }, // Juventus
+  110: { color: '#9AD3F0', borde: '#FFFFFF' }, // Lazio
+  112: { color: '#FFFFFF', borde: '#F2C230', dibujo: { tipo: 'franja', color: '#111111' } }, // Parma
+  113: { color: '#1794D8', borde: '#FFFFFF' }, // Napoli
+  115: { color: '#FFFFFF', borde: '#111111', mangas: '#FFFFFF', dibujo: rayas('#111111') }, // Udinese
+  454: { color: '#111111', borde: '#F07D1A', dibujo: { tipo: 'franja', color: '#0B7A4B' } }, // Venezia
+  470: { color: '#FFDD33', borde: '#1C4C9C' }, // Frosinone
+  471: { color: '#0B9A4B', borde: '#111111', dibujo: rayas('#111111') }, // Sassuolo
+  586: { color: '#7A1F2B', borde: '#FFFFFF' }, // Torino
+  5890: { color: '#FFD92E', borde: '#1C4C9C', dibujo: rayas('#D8202F') }, // Lecce
+  5911: { color: '#D8202F', borde: '#FFFFFF' }, // Monza
+  7397: { color: '#1B4FC0', borde: '#FFFFFF', mangas: '#FFFFFF' }, // Como
 };
 
 /** Para un equipo que aún no tiene camiseta, por ejemplo uno recién ascendido. */
