@@ -21,6 +21,7 @@ import { useFotos } from '@/hooks/use-fotos';
 import { urlWeb } from '@/lib/compartir';
 import { rutaFoto } from '@/lib/fotos';
 import type { DatosImagen } from '@/lib/imagen-resumen';
+import { tituloJornada } from '@/lib/jornadas';
 import type { Edicion } from '@/lib/juego';
 import { marcador, pedirPartidos, type Partido } from '@/lib/partidos';
 import {
@@ -87,7 +88,7 @@ export default function ResumenScreen() {
       <MensajeError>{errorPartidos}</MensajeError>
       <MensajeError>{error}</MensajeError>
       <SelectorJornada
-        numero={jornada.numero}
+        titulo={tituloJornada(edicion.temporadas.liga, jornada.numero)}
         onAnterior={irA(posicion - 1)}
         onSiguiente={irA(posicion + 1)}
       />
@@ -132,7 +133,8 @@ function CabezalResumen({ edicion, jornada, partidos }: ResumenProps) {
   const { sesion } = useSesion();
   const { titulo, texto } = resumir(edicion, jornada.numero);
   const mio = miResultado(edicion, jornada.numero, sesion?.user.id);
-  const sobre = `${edicion.temporadas.ligas.nombre} · Jornada ${jornada.numero}`;
+  const { liga, ligas } = edicion.temporadas;
+  const sobre = `${ligas.nombre} · ${tituloJornada(liga, jornada.numero)}`;
   if (!mio) {
     return (
       <Cabezal sobre={sobre} titulo={titulo} tituloLargo={titulo.length > 20}>
@@ -189,7 +191,7 @@ function Resumen({ edicion, jornada, partidos }: ResumenProps) {
   const imagen: DatosImagen = {
     grupo: edicion.grupos.nombre,
     liga: edicion.temporadas.ligas.nombre,
-    jornada: jornada.numero,
+    jornada: tituloJornada(edicion.temporadas.liga, jornada.numero),
     titulo,
     web: urlWeb()?.replace(/^https?:\/\//, '') ?? '',
     secciones: [

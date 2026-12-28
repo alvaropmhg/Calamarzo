@@ -14,7 +14,7 @@ const APARTADOS = [
   {
     titulo: 'El juego',
     parrafos: [
-      `Última Ronda es un juego entre amigos, gratuito y sin dinero real. Lo lleva ${RESPONSABLE}. No tiene relación con LaLiga, la Premier League, la Serie\u00A0A ni los clubes.`,
+      `Última Ronda es un juego entre amigos, gratuito y sin dinero real. Lo lleva ${RESPONSABLE}. No tiene relación con LaLiga, la Premier League, la Serie\u00A0A, la UEFA ni los clubes.`,
       'No organices apuestas ni cobres por participar usando la app.',
     ],
   },

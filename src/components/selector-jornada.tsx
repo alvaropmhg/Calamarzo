@@ -5,13 +5,14 @@ import { ThemedText } from '@/components/themed-text';
 import { Spacing } from '@/constants/theme';
 
 type SelectorJornadaProps = {
-  numero: number;
+  /** Por ejemplo: "Jornada 7" o "Ida de octavos". */
+  titulo: string;
   /** Sin función, el botón queda desactivado. */
   onAnterior?: () => void;
   onSiguiente?: () => void;
 };
 
-export function SelectorJornada({ numero, onAnterior, onSiguiente }: SelectorJornadaProps) {
+export function SelectorJornada({ titulo, onAnterior, onSiguiente }: SelectorJornadaProps) {
   return (
     <View style={styles.selector}>
       <Boton
@@ -23,7 +24,7 @@ export function SelectorJornada({ numero, onAnterior, onSiguiente }: SelectorJor
         onPress={onAnterior}
       />
       <ThemedText type="title" role="heading" aria-level={2} style={styles.titulo}>
-        Jornada {numero}
+        {titulo}
       </ThemedText>
       <Boton
         titulo="Jornada siguiente"

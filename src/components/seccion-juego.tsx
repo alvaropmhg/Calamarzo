@@ -26,6 +26,7 @@ import { fechaYHora, tiempoQueQueda } from '@/lib/fechas';
 import { rutaFoto } from '@/lib/fotos';
 import { textoVidas, type Grupo } from '@/lib/grupos';
 import { guiaVista, recordarGuiaVista } from '@/lib/guia';
+import { jornadaCorta, nombreJornada, tituloJornada } from '@/lib/jornadas';
 import { pedirJuego, plazoVuelta, type Edicion, type Participante } from '@/lib/juego';
 import { useSesion } from '@/lib/sesion';
 import { supabase } from '@/lib/supabase';
@@ -52,14 +53,15 @@ function textoEstado(edicion: Edicion, yo: Participante | undefined) {
         ganadores > 1 ? 'Compartes la victoria con otros jugadores.' : 'Nadie aguantó más que tú.',
     };
   }
+  const caida = nombreJornada(edicion.temporadas.liga, yo.eliminado_en ?? 0);
   if (yo.estado === 'eliminado' && edicion.estado === 'activa' && plazoVuelta(yo)) {
     return {
       titulo: 'Has caído, pero puedes volver',
-      texto: `Fallaste la jornada ${yo.eliminado_en} y te quedan vidas.`,
+      texto: `Fallaste la ${caida} y te quedan vidas.`,
     };
   }
   if (yo.estado === 'eliminado') {
-    return { titulo: 'Has quedado fuera', texto: `Caíste en la jornada ${yo.eliminado_en}.` };
+    return { titulo: 'Has quedado fuera', texto: `Caíste en la ${caida}.` };
   }
   return { titulo: 'Sigues en juego', texto: textoReglas(edicion) };
 }
@@ -87,7 +89,7 @@ function Plazo({ limite, elegido }: { limite: string; elegido: boolean }) {
   );
 }
 
-function EstadoParticipante({ participante }: { participante: Participante }) {
+function EstadoParticipante({ liga, participante }: { liga: string; participante: Participante }) {
   switch (participante.estado) {
     case 'ganador':
       return <Etiqueta tono="oro">Ha ganado</Etiqueta>;
@@ -97,7 +99,7 @@ function EstadoParticipante({ participante }: { participante: Participante }) {
       if (plazoVuelta(participante)) {
         return <Etiqueta tono="oro">Puede volver</Etiqueta>;
       }
-      return <Etiqueta tono="mal">{`Fuera en J${participante.eliminado_en}`}</Etiqueta>;
+      return <Etiqueta tono="mal">{`Fuera en ${jornadaCorta(liga, participante.eliminado_en ?? 0)}`}</Etiqueta>;
   }
 }
 
@@ -169,6 +171,7 @@ export function SeccionJuego({ grupo, administro, fotos, onCambio }: SeccionJueg
     );
   }
 
+  const { liga } = edicion.temporadas;
   const heCaido = yo?.estado === 'eliminado';
   const misVidas = yo ? edicion.vidas - yo.perdonadas.length : 0;
   const plazo = activa && yo?.estado === 'eliminado' ? plazoVuelta(yo) : null;
@@ -176,8 +179,10 @@ export function SeccionJuego({ grupo, administro, fotos, onCambio }: SeccionJueg
   const hayResumen = jornada?.numero !== edicion.inicio.numero;
   const vivos = edicion.participantes.filter((p) => p.estado === 'vivo').length;
 
+  // En las eliminatorias, hasta el sorteo no se sabe quién juega.
+  const sinCruces = jornada?.partidos.length === 0;
   // Con una jornada abierta, la cabecera dice lo que toca hacer.
-  const meToca = activa && yo?.estado === 'vivo' && jornada !== null;
+  const meToca = activa && yo?.estado === 'vivo' && jornada !== null && !sinCruces;
   const miEquipo = meToca && yo.selecciones.find((s) => s.jornada_id === jornada.id);
   const { titulo, texto } = meToca
     ? {
@@ -187,7 +192,7 @@ export function SeccionJuego({ grupo, administro, fotos, onCambio }: SeccionJueg
     : textoEstado(edicion, yo);
 
   // Quién ha elegido solo importa mientras hay una jornada abierta.
-  const eligiendo = activa && jornada && elegidos;
+  const eligiendo = activa && jornada && !sinCruces && elegidos;
   const yaEligieron = edicion.participantes.filter(
     (p) => p.estado === 'vivo' && elegidos?.includes(p.id)
   ).length;
@@ -238,10 +243,17 @@ export function SeccionJuego({ grupo, administro, fotos, onCambio }: SeccionJueg
         />
       )}
       {empezar}
-      {activa && yo?.estado === 'vivo' && jornada && (
+      {activa && jornada && sinCruces && (
+        <Vacio
+          titulo="Faltan los cruces"
+          texto={`Podrás elegir cuando se sepa quién juega la ${nombreJornada(liga, jornada.numero)}.`}
+        />
+      )}
+      {meToca && (
         <ElegirEquipo
           edicionId={edicion.id}
           temporadaId={edicion.temporada_id}
+          liga={liga}
           jornada={jornada}
           yo={yo}
           conVidas={misVidas > 0}
@@ -252,7 +264,7 @@ export function SeccionJuego({ grupo, administro, fotos, onCambio }: SeccionJueg
       <Tarjeta titulo="Jugadores">
         {eligiendo && (
           <ThemedText type="smallBold">
-            Jornada {jornada.numero}: {yaEligieron === 1 ? 'ha' : 'han'} elegido {yaEligieron} de{' '}
+            {tituloJornada(liga, jornada.numero)}: {yaEligieron === 1 ? 'ha' : 'han'} elegido {yaEligieron} de{' '}
             {vivos}
           </ThemedText>
         )}
@@ -279,9 +291,9 @@ export function SeccionJuego({ grupo, administro, fotos, onCambio }: SeccionJueg
                   }}
                 />
               )}
-              <Elecciones selecciones={participante.selecciones} />
+              <Elecciones liga={liga} selecciones={participante.selecciones} />
             </ConFoto>
-            <EstadoParticipante participante={participante} />
+            <EstadoParticipante liga={liga} participante={participante} />
           </View>
         ))}
       </Tarjeta>

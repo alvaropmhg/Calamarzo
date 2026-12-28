@@ -73,6 +73,28 @@ export const CAMISETAS: Record<number, Diseno> = {
   5890: { color: '#FFD92E', borde: '#1C4C9C', dibujo: rayas('#D8202F') }, // Lecce
   5911: { color: '#D8202F', borde: '#FFFFFF' }, // Monza
   7397: { color: '#1B4FC0', borde: '#FFFFFF', mangas: '#FFFFFF' }, // Como
+  4: { color: '#FDE100', borde: '#111111', mangas: '#111111' }, // Dortmund
+  5: { color: '#DC052D', borde: '#FFFFFF' }, // Bayern
+  10: { color: '#FFFFFF', borde: '#D8202F', dibujo: { tipo: 'franja', color: '#D8202F' } }, // Stuttgart
+  498: { color: '#FFFFFF', borde: '#111111', mangas: '#0B8A43', dibujo: rayas('#0B8A43') }, // Sporting CP
+  503: { color: '#FFFFFF', borde: '#1553A6', dibujo: rayas('#1553A6') }, // Porto
+  521: { color: '#D8202F', borde: '#14284F', mangas: '#14284F' }, // Lille
+  524: { color: '#14284F', borde: '#FFFFFF', dibujo: { tipo: 'franja', color: '#D8202F' } }, // PSG
+  546: { color: '#FFD92E', borde: '#D8202F', dibujo: rayas('#D8202F') }, // Lens
+  610: { color: '#F5A12D', borde: '#A01B2E', mangas: '#A01B2E' }, // Galatasaray
+  613: { color: '#FFE14A', borde: '#14284F', dibujo: rayas('#14284F') }, // Fenerbahçe
+  674: { color: '#FFFFFF', borde: '#111111', dibujo: rayas('#E0202B') }, // PSV
+  675: { color: '#FFFFFF', borde: '#111111', mangas: '#D8202F' }, // Feyenoord
+  721: { color: '#FFFFFF', borde: '#D8202F', mangas: '#D8202F' }, // RB Leipzig
+  851: { color: '#1553A6', borde: '#111111', mangas: '#111111', dibujo: rayas('#111111') }, // Club Brugge
+  930: { color: '#D8202F', borde: '#FFFFFF', mangas: '#FFFFFF' }, // Slavia Praga
+  1887: { color: '#F07D1A', borde: '#111111' }, // Shakhtar
+  1899: { color: '#FFE14A', borde: '#111111' }, // AEK
+  2016: { color: '#111111', borde: '#FFFFFF' }, // LASK
+  5720: { color: '#14284F', borde: '#FFFFFF' }, // Viking
+  5721: { color: '#FFDD33', borde: '#111111' }, // Bodø/Glimt
+  7509: { color: '#7CC0EC', borde: '#FFFFFF', mangas: '#FFFFFF' }, // Slovan Bratislava
+  10233: { color: '#1E8AC9', borde: '#FFFFFF' }, // Sabah
 };
 
 /** Para un equipo que aún no tiene camiseta, por ejemplo uno recién ascendido. */

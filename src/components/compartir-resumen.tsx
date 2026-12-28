@@ -85,7 +85,7 @@ export function CompartirResumen({ datos }: { datos: DatosImagen }) {
               </ThemedText>
               <Image
                 source={{ uri: imagen.url }}
-                alt={`Resumen de la jornada ${datos.jornada} de ${datos.grupo}`}
+                alt={`Resumen de ${datos.grupo}: ${datos.jornada}`}
                 resizeMode="contain"
                 style={[styles.imagen, { aspectRatio: imagen.proporcion }]}
               />
